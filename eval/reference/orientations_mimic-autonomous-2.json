@@ -1,0 +1,8 @@
+{
+  "_about": "Arm orientations for the autonomous arm's second run (runs/mimic-autonomous-2, SCORING.md items 30 and 36), confirmed by the user before any estimate was opened. The Concordance agent matched all 12 trials itself (none unconfirmed). The user reviewed the five analysed trials' calls, laid out in chat with each emulated arm beside the published contrast, and replied 'Yes, all five same' on 2026-12-03. For eval/score_concordance.py --confirm. The other seven trials are failures or excluded_s8, so their orientation does not change any score.",
+  "NCT00299650": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-03", "note": "ACURASYS: emulated cisatracurium vs placebo; published HR cisatracurium vs placebo"},
+  "NCT01448109": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-03", "note": "ADRENAL: emulated hydrocortisone vs 'sterile air filled vial' (the placebo); published OR hydrocortisone vs placebo"},
+  "NCT02517489": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-03", "note": "CAPE COD: emulated hydrocortisone vs placebo; published RD in death, hydrocortisone minus placebo"},
+  "NCT02568722": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-03", "note": "STARRT-AKI: emulated accelerated vs standard RRT initiation; published RR accelerated vs standard"},
+  "NCT02643381": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-03", "note": "EvK: emulated etomidate vs ketamine, not swapped by R-arm-registry. Published RD in day-7 survival, etomidate minus ketamine (-7.8 pp); the agent compares it with minus the emulation's RD in death"}
+}
