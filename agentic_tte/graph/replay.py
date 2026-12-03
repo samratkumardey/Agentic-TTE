@@ -115,6 +115,7 @@ class ReplayState(TypedDict, total=False):
     audit_rounds: int  # failed audits so far
     audit_override: dict  # {"checks": [...], "reason": ..., "reviewer": ..., "auto": bool}
     autonomy_md: str  # the autonomous rules' choices (concepts from the data, time zero)
+    rulebook_md: str  # the secondary arm's rule book: what it decided and flagged (item 38)
     repair: dict  # the Repair agent's report (rules applied, flags)
     repair_md: str
     clinician: dict  # the Clinician's confounder sheet
@@ -227,11 +228,17 @@ def _version(p: TargetTrialProtocol, why: str) -> dict:
     return {"protocol": d, "versions": [d], "log": [f"protocol v{p.version}: {why}"]}
 
 
-def _record(stage: str, answer: dict, auto: bool, decision: str) -> dict:
+def _record(stage: str, answer: dict, auto: bool | str, decision: str) -> dict:
+    """``auto``: True (AutoApprove, no person), "rule" (the rule book decided, item 38) or
+    False (a person answered; with the rule book, the flags and the person's reasons)."""
     who = answer.get("reviewer") or (answer.get("decisions") or {}).get("reviewer")
+    note = answer.get("note") or ""
+    reasons = answer.get("rulebook_reasons") or {}
+    if reasons:
+        decision += " (rule-book flags: " + ", ".join(reasons) + ")"
+        note = "; ".join([*(f"{k}: {v}" for k, v in reasons.items()), *([note] if note else [])])
     return {"stage": stage, "reviewer": who or "reviewer", "auto": auto, "decision": decision,
-            "note": answer.get("note") or "",
-            "at": datetime.now(UTC).isoformat(timespec="seconds")}
+            "note": note, "at": datetime.now(UTC).isoformat(timespec="seconds")}
 
 
 def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = None,
@@ -241,7 +248,8 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                  budget: Budget | None = None, balance_advice: bool = False,
                  s8: bool = False, clinician_sheet=None,
                  clinician_source: str | None = None, repair: bool = False,
-                 contrast: str | None = None, autonomy: bool = False):  # fmt: skip
+                 contrast: str | None = None, autonomy: bool = False,
+                 rulebook: bool = False):  # fmt: skip
     """Compile the Replay graph over an open OMOP connection. A checkpointer is needed for
     the human reviews (``InMemorySaver`` in tests, ``SqliteSaver`` for the CLI); with
     ``auto`` covering every stage, the run needs none. ``abbreviations``: an
@@ -261,8 +269,13 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
     is the trial's published comparison ("A vs B"), used only to pick the arms.
     ``autonomy``: the autonomous arm's rules (SCORING.md item 34): concept proposals with no
     records in the data move to candidates that have them (``choose_in_data``), and a concept
-    answer without a compile spec gets time zero from ``time_zero_spec``."""
+    answer without a compile spec gets time zero from ``time_zero_spec``.
+    ``rulebook``: the secondary arm (SCORING.md item 38): the design, concept, gate and sign-off
+    reviews are answered by ``agents.rulebook``; a stage with flags pauses for the user, who
+    answers them with a reason each. Needs ``autonomy`` (data-v2 and tz-v1 are its start)."""
     context = context or DataContext()
+    if rulebook and (auto is not None or not autonomy):
+        raise ValueError("the rule book needs autonomy=True and no AutoApprove policy")
     with_clinician = literature is not None or clinician_sheet is not None
     sup = Supervisor(budget, clinician=with_clinician, balance_advice=balance_advice,
                      repair=repair,
@@ -270,10 +283,36 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                      | ({"propose_concepts"} if surrogates else set())
                      | ({"balance_advice"} if balance_advice else set()))  # fmt: skip
 
-    def review(stage: Stage, payload: dict) -> tuple[dict, bool]:
+    def review(stage: Stage, payload: dict, rule=None) -> tuple[dict, bool | str]:
         if auto is not None and stage in auto.stages:
             return auto.answer(stage, payload), True
+        if rule is not None:
+            from agentic_tte.agents.rulebook import RULES_VERSION, check_reasons
+
+            if not rule.flags:
+                return rule.answer, "rule"
+            flags = [f.model_dump(mode="json") for f in rule.flags]
+            payload = {**payload, "rulebook": {
+                "version": RULES_VERSION, "answer": rule.answer, "flags": flags,
+                "md": rule.to_markdown(), **({"spec": payload.pop("rulebook_spec")}
+                                             if "rulebook_spec" in payload else {})}}
+            payload["ask"] = ("The rule book flagged " + ", ".join(f["id"] for f in flags)
+                              + ". Answer them, starting from the rule-written answer, and give "
+                              "a reason for each flag in rulebook.json.")  # fmt: skip
+            answer = interrupt(payload) or {}
+            missing = check_reasons(flags, answer.get("rulebook_reasons"))
+            if missing:
+                raise ValueError(f"no reason given for the rule-book flags {missing}")
+            return answer, False
         return interrupt(payload) or {}, False
+
+    def _rb_gate():
+        from agentic_tte.agents import rulebook as rb
+
+        return rb.gate()
+
+    def rule_md(state: ReplayState, rule) -> dict:
+        return {"rulebook_md": (state.get("rulebook_md") or "") + rule.to_markdown() + "\n"}
 
     def draft(state: ReplayState) -> dict:
         if state.get("protocol"):
@@ -362,13 +401,25 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
             payload["ask"] = ("The Protocol Auditor failed checks " + ", ".join(failed) + ". "
                               "Change the design ({\"changes\": ...}), or override with "
                               "{\"override_audit\": {\"reason\": \"...\"}, \"reviewer\": \"...\"}")
-        answer, is_auto = review("design", payload)
+        rule, extra = None, {}
+        if rulebook:
+            from agentic_tte.agents import rulebook as rb
+
+            rule = rb.design(p, repair=state.get("repair"), failed_checks=failed,
+                             balance_confounders=payload.get("proposed_confounders")
+                             if pending_advice else None)  # fmt: skip
+            extra = rule_md(state, rule)
+        answer, is_auto = review("design", payload, rule)
+        if rule is not None and rule.flags:  # the user's answer starts from the rule answer
+            answer = {**answer, "changes": {**(rule.answer.get("changes") or {}),
+                                            **(answer.get("changes") or {})}}  # fmt: skip
         if failed and answer.get("override_audit"):
             reason = (answer["override_audit"] or {}).get("reason") or ""
             if not reason.strip():
                 raise ValueError("overriding the Protocol Auditor needs a reason")
             who = answer.get("reviewer") or "reviewer"
-            return {"audit_override": {"checks": sorted({*overridden, *failed}), "reason": reason,
+            return {**extra,
+                    "audit_override": {"checks": sorted({*overridden, *failed}), "reason": reason,
                                        "reviewer": who, "auto": is_auto},
                     "reviews": [_record("design", {**answer, "note": reason}, is_auto,
                                         "audit overridden: " + ", ".join(failed))],
@@ -380,10 +431,10 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
             changes["assignment"] = {**p.assignment.model_dump(mode="json"), "confounders": refs,
                                      "origin": Origin.USER.value}  # fmt: skip
         what = ("changed " + ", ".join(sorted(changes))) if changes else "approved as drafted"
-        rec = {"reviews": [_record("design", answer, is_auto, what)]}
+        rec = {**extra, "reviews": [_record("design", answer, is_auto, what)]}
         if pending_advice:
             what = "balance advice applied" if changes else "balance advice declined"
-            rec = {"reviews": [_record("design", answer, is_auto, what)],
+            rec = {**extra, "reviews": [_record("design", answer, is_auto, what)],
                    "balance_pending": False, "balance_kept": not changes}
         if not changes:
             return {**rec, "log": [f"design approved by {answer.get('reviewer') or 'reviewer'}"]}
@@ -438,7 +489,19 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
             payload["surrogates"] = state["surrogates_md"]
             payload["ask"] += (". Entries with action \"surrogate\" are the Clinician's "
                                "proposals: keep, change or replace them.")
-        answer, is_auto = review("concepts", payload)
+        rule, rmd = None, {}
+        if rulebook:
+            from agentic_tte.agents import rulebook as rb
+            from agentic_tte.agents.autonomy import time_zero_spec
+
+            rule = rb.concepts(con, p, book, template)
+            rmd = rule_md(state, rule)
+            if rule.flags:  # tz-v1's spec for the rule decisions, for spec.json
+                payload["rulebook_spec"] = time_zero_spec(p, apply_decisions(
+                    book, rule.answer["decisions"]).gate_sets())[0]
+        answer, is_auto = review("concepts", payload, rule)
+        if rule is not None and rule.flags and not any(f.rule == "RB-D2" for f in rule.flags):
+            answer = {**answer, "spec": None}  # tz-v1 again, on the user's final sets
         reviewed = apply_decisions(book, answer["decisions"])
         extra = {}
         if answer.get("spec") is None:
@@ -455,7 +518,7 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
             **reviewed.gate_sets(), **(answer["spec"].get("concept_sets") or {})}})
         v = apply_to_protocol(p, reviewed)
         out = _version(v, f"concept sets reviewed: {reviewed.summary()}")
-        return {**out, **extra, "log": [*out["log"], *extra.get("log", [])],
+        return {**out, **extra, **rmd, "log": [*out["log"], *extra.get("log", [])],
                 "book": reviewed.model_dump(mode="json"), "spec": spec.model_dump(mode="json"),
                 "reviews": [_record("concepts", answer, is_auto, str(reviewed.summary()))]}
 
@@ -530,7 +593,8 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                             "attrition": state["attrition_md"],
                             "ask": "Amber: proceed with these limitations? "
                                    "{\"proceed\": true|false, \"reviewer\": \"...\", "
-                                   "\"note\": \"...\"}"})  # fmt: skip
+                                   "\"note\": \"...\"}"},
+                                 _rb_gate() if rulebook else None)  # fmt: skip
         who = answer.get("reviewer") or "reviewer"
         if not answer.get("proceed"):
             return {"status": "stopped", "log": [f"stopped at the gate by {who}"],
@@ -588,16 +652,22 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
         cc = CompiledCohort.model_validate(state["compiled"]) if state.get("compiled") else None
         parts = [f"# Replay: {p.source.nct_id or p.protocol_id}"
                  + (f" — {p.source.title}" if p.source.title else ""), ""]
-        autos = [r["stage"] for r in reviews if r["auto"]]
+        autos = [r["stage"] for r in reviews if r["auto"] is True]
         if autos:
             parts += [f"> **AUTO-APPROVED BENCHMARK RUN.** No person reviewed: "
                       f"{', '.join(autos)}. Not for clinical use.", ""]
+        if rulebook:
+            parts += ["> **RULE-GUIDED REVIEW** (secondary arm, rulebook-v1, SCORING.md item 38): "
+                      "the reviews were answered by fixed rules; the user answered only the "
+                      "items the rules flagged, each with a reason. Investigator review "
+                      "following rules, not clinician review.", ""]
         parts += [f"Status: **{status}**. Protocol v{p.version} (hash "
                   f"`{p.content_hash()[:12]}`); data classification "
                   f"{context.data_classification}.", "",
                   "## Reviews", "", "| Stage | Reviewer | Automatic | Decision | Note | Time |",
                   "|---|---|---|---|---|---|"]  # fmt: skip
-        parts += [f"| {r['stage']} | {r['reviewer']} | {'yes' if r['auto'] else 'no'} | "
+        parts += [f"| {r['stage']} | {r['reviewer']} | "
+                  f"{'rule' if r['auto'] == 'rule' else 'yes' if r['auto'] else 'no'} | "
                   f"{r['decision']} | {r['note'] or '–'} | {r['at']} |" for r in reviews]
         parts += ["", "## Run log", ""] + [f"- {m}" for m in state.get("log", [])]
         parts += ["", sup.to_markdown(state).rstrip()]
@@ -605,6 +675,8 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
             parts += ["", state["repair_md"].rstrip()]
         if state.get("autonomy_md"):
             parts += ["", state["autonomy_md"].rstrip()]
+        if state.get("rulebook_md"):
+            parts += ["", state["rulebook_md"].rstrip()]
         if state.get("clinician_md"):
             parts += ["", state["clinician_md"].rstrip()]
         if state.get("surrogates_md"):
@@ -641,12 +713,17 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
         return {"report": render(state, status, state.get("reviews", [])), "status": status}
 
     def signoff(state: ReplayState) -> dict:
+        rule = None
+        if rulebook:
+            from agentic_tte.agents import rulebook as rb
+
+            rule = rb.signoff(state["report"])
         answer, is_auto = review("signoff", {
             "stage": "signoff", "report": state["report"],
             "ask": "Sign off the report? {\"approve\": true|false, \"reviewer\": \"...\", "
-                   "\"note\": \"...\"}"})  # fmt: skip
+                   "\"note\": \"...\"}"}, rule)  # fmt: skip
         ok = bool(answer.get("approve"))
-        status = ("auto_approved" if is_auto else "signed_off") if ok else "returned"
+        status = ("auto_approved" if is_auto is True else "signed_off") if ok else "returned"
         rec = _record("signoff", answer, is_auto, "approve" if ok else "return")
         reviews = [*state.get("reviews", []), rec]
         return {"report": render(state, status, reviews), "status": status, "reviews": [rec],

@@ -759,7 +759,8 @@ def _replay_graph(run: dict, llm=None):
                                            if sheet else None),
                          repair=bool(run.get("repair")),
                          contrast=run.get("contrast"),
-                         autonomy=bool(run.get("autonomy")))  # fmt: skip
+                         autonomy=bool(run.get("autonomy")),
+                         rulebook=bool(run.get("rulebook")))  # fmt: skip
     return graph, {"configurable": {"thread_id": "replay"}}
 
 
@@ -789,9 +790,15 @@ def _replay_pause(graph, cfg, out: Path) -> None:
         typer.echo(f"run {state.get('status')}: report in {out}/report.md", err=True)
         return
     stage = ask["stage"]
+    rb = ask.get("rulebook")  # the secondary arm's rule book flagged items (item 38)
     if stage == "design":
-        (out / "protocol.json").write_text(json.dumps(ask["protocol"], indent=2), "utf-8")
+        protocol = ask["protocol"]
         tmpl = {"reviewer": "", "confounders": None, "changes": {}}
+        if rb:  # start from the rule-written answer, with its edits in protocol.json
+            protocol = {**protocol, **(rb["answer"].get("changes") or {})}
+            tmpl = {**tmpl, **{k: v for k, v in rb["answer"].items() if k != "changes"},
+                    "reviewer": ""}  # fmt: skip
+        (out / "protocol.json").write_text(json.dumps(protocol, indent=2), "utf-8")
         files = ["protocol.json", "design.json"]
         if ask.get("repair"):  # the Repair agent's rules and flags
             (out / "repair.md").write_text(ask["repair"], encoding="utf-8")
@@ -805,9 +812,11 @@ def _replay_pause(graph, cfg, out: Path) -> None:
             files.insert(0, "audit.md")
     elif stage == "concepts":
         (out / "review.md").write_text(ask["review_sheet"], encoding="utf-8")
-        (out / "decisions.json").write_text(json.dumps(ask["decisions_template"], indent=2),
-                                            encoding="utf-8")  # fmt: skip
-        (out / "spec.json").write_text(json.dumps(ask["spec_template"], indent=2), "utf-8")
+        decisions = ({**rb["answer"]["decisions"], "reviewer": ""} if rb
+                     else ask["decisions_template"])  # fmt: skip
+        (out / "decisions.json").write_text(json.dumps(decisions, indent=2), encoding="utf-8")
+        spec = rb.get("spec") if rb and rb.get("spec") else ask["spec_template"]
+        (out / "spec.json").write_text(json.dumps(spec, indent=2), "utf-8")
         tmpl, files = None, ["review.md", "decisions.json", "spec.json"]
         if ask.get("book"):  # each set's domain, for `agentic-tte concepts counts`
             (out / "book.json").write_text(json.dumps(ask["book"], indent=2), encoding="utf-8")
@@ -824,6 +833,12 @@ def _replay_pause(graph, cfg, out: Path) -> None:
         files = ["report_draft.md", "signoff.json"]
     if tmpl is not None:
         (out / f"{stage}.json").write_text(json.dumps(tmpl, indent=2), encoding="utf-8")
+    if rb:
+        (out / "rulebook.md").write_text(rb["md"], encoding="utf-8")
+        (out / "rulebook.json").write_text(json.dumps({f["id"]: "" for f in rb["flags"]},
+                                                      indent=2), encoding="utf-8")  # fmt: skip
+        (out / "rulebook_flags.json").write_text(json.dumps(rb["flags"], indent=2), "utf-8")
+        files = ["rulebook.md", "rulebook.json", *files]
     (out / "pending.txt").write_text(stage, encoding="utf-8")
     typer.echo(f"waiting for the {stage} review: {ask['ask']}\nfiles in {out}: "
                f"{', '.join(files)}\nthen run: agentic-tte replay resume --out {out}",
@@ -875,6 +890,10 @@ def replay_start(
                                               "34): concepts chosen from record counts, and "
                                               "time zero by rule when the concept answer has "
                                               "no spec."),
+    rulebook: bool = typer.Option(False, help="The secondary arm (SCORING.md item 38): the "
+                                              "reviews are answered by rulebook-v1, and a "
+                                              "stage pauses only for the items it flags. "
+                                              "Needs --autonomy, not --auto."),
 ):
     """Start a Replay. It stops at each clinician review; continue with `replay resume`."""
     if (nct is None) == (protocol is None):
@@ -916,6 +935,15 @@ def replay_start(
         typer.echo(f"Repair agent on; contrast: {run['contrast'] or 'none (arms flagged)'}",
                    err=True)  # fmt: skip
     run["autonomy"] = autonomy
+    if rulebook and (not autonomy or policy is not None):
+        typer.echo("--rulebook needs --autonomy and no --auto", err=True)
+        raise typer.Exit(2)
+    if rulebook:
+        from agentic_tte.agents.rulebook import RULES_VERSION
+
+        run["rulebook"] = RULES_VERSION
+        typer.echo(f"RULE BOOK {RULES_VERSION}: reviews answered by rules; the run pauses "
+                   "only for flagged items", err=True)  # fmt: skip
     (out / "run.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
     if nct is not None or literature is not None or surrogates or balance_advice:
         from agentic_tte.llm import make_client
@@ -947,6 +975,16 @@ def replay_resume(
     if not (who or "").strip():
         typer.echo(f"the {stage} answer needs a reviewer", err=True)
         raise typer.Exit(2)
+    flags_file = out / "rulebook_flags.json"
+    if flags_file.exists():  # the rule book flagged items: a reason for each (item 38)
+        from agentic_tte.agents.rulebook import check_reasons
+
+        reasons = json.loads((out / "rulebook.json").read_text(encoding="utf-8"))
+        missing = check_reasons(json.loads(flags_file.read_text(encoding="utf-8")), reasons)
+        if missing:
+            typer.echo(f"give a reason in {out}/rulebook.json for {missing}", err=True)
+            raise typer.Exit(2)
+        value["rulebook_reasons"] = reasons
     llm = None
     if run.get("surrogates") or run.get("balance_advice"):  # the Clinician can run again
         from agentic_tte.llm import make_client
@@ -955,6 +993,12 @@ def replay_resume(
     graph, cfg = _replay_graph(run, llm)
     graph.invoke(Command(resume=value), cfg)
     (out / "pending.txt").unlink()
+    if flags_file.exists():  # keep the answered flags, by stage and time
+        from datetime import UTC, datetime
+
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+        flags_file.rename(out / f"rulebook_{stage}_{stamp}_flags.json")
+        (out / "rulebook.json").rename(out / f"rulebook_{stage}_{stamp}_reasons.json")
     _replay_pause(graph, cfg, out)
 
 
