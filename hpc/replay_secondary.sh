@@ -14,6 +14,9 @@
 # `agentic-tte concepts decide` (check concepts with `agentic-tte concepts counts`); write a
 # reason for every flag in rulebook.json; then `resume`. Never use counts by arm, outcomes or
 # estimates (item 38). No estimate of either arm is opened until every trial here has finished.
+# When a rule says the trial fails (RB-C2, RB-C3: no concept for the same event), end the
+# paused run instead of resuming it, with reasons in rulebook.json (no GPU needed):
+#   uv run agentic-tte replay stop --out runs/<label>/<NCT> --reviewer "<you>" --reason "<why>"
 #
 # Each trial: runs/<label>/<NCT>/ (label $ATTE_REPLAY_LABEL, default mimic-secondary) with
 # report.md, result.json, run.json, checkpoints.sqlite (aggregates, no patient rows), the

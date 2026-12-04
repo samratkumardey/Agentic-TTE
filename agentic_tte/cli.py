@@ -1002,6 +1002,61 @@ def replay_resume(
     _replay_pause(graph, cfg, out)
 
 
+@replay_app.command("stop")
+def replay_stop(
+    out: Path = typer.Option(..., "--out", "-o", help="Run directory waiting for a review."),
+    reviewer: str = typer.Option(..., help="Your name, recorded with the stop."),
+    reason: str = typer.Option(..., help="Why the run ends here, in your words."),
+):
+    """End a run that waits for a review as a failure (status `stopped`), with your reason:
+    for example when a rule says the trial fails (SCORING.md item 38, RB-C2 and RB-C3). Writes
+    result.json and report.md; the checkpoints and review files are kept. Nothing else runs."""
+    from datetime import UTC, datetime
+
+    from agentic_tte.graph.replay import result
+
+    pending_file = out / "pending.txt"
+    if not pending_file.exists():
+        typer.echo(f"{out} is not waiting for a review: nothing to stop", err=True)
+        raise typer.Exit(2)
+    if not reviewer.strip() or not reason.strip():
+        typer.echo("a stop needs a reviewer and a reason", err=True)
+        raise typer.Exit(2)
+    stage = pending_file.read_text(encoding="utf-8").strip()
+    flags_file = out / "rulebook_flags.json"
+    flags = json.loads(flags_file.read_text(encoding="utf-8")) if flags_file.exists() else []
+    if flags:  # the rule book flagged items: a reason for each, as for a resume (item 38)
+        from agentic_tte.agents.rulebook import check_reasons
+
+        reasons = json.loads((out / "rulebook.json").read_text(encoding="utf-8"))
+        missing = check_reasons(flags, reasons)
+        if missing:
+            typer.echo(f"give a reason in {out}/rulebook.json for {missing}", err=True)
+            raise typer.Exit(2)
+    run = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    graph, cfg = _replay_graph(run)
+    state = graph.get_state(cfg).values
+    now = datetime.now(UTC)
+    why = f"stopped at the {stage} review by {reviewer}: {reason}"
+    res = {**result(state), "status": "stopped", "stop_reason": why, "analysis": None}
+    (out / "result.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
+    (out / "stop.json").write_text(json.dumps({
+        "stage": stage, "reviewer": reviewer, "reason": reason, "at": now.isoformat(),
+        "flags": [f["id"] for f in flags]}, indent=2), encoding="utf-8")  # fmt: skip
+    (out / "report.md").write_text(
+        f"# Replay stopped\n\n**Status:** stopped (a failure; SCORING.md item 33)\n\n"
+        f"The run ended at the {stage} review, by {reviewer} on {now:%Y-%m-%d}: {reason}\n\n"
+        + ("Flags answered: " + ", ".join(f["id"] for f in flags) + "\n\n" if flags else "")
+        + "No analysis was run. The checkpoints and the review files are kept in this "
+          "directory.\n", encoding="utf-8")  # fmt: skip
+    pending_file.unlink()
+    if flags:
+        stamp = now.strftime("%Y%m%dT%H%M%S")
+        flags_file.rename(out / f"rulebook_{stage}_{stamp}_flags.json")
+        (out / "rulebook.json").rename(out / f"rulebook_{stage}_{stamp}_reasons.json")
+    typer.echo(f"run stopped: report in {out}/report.md", err=True)
+
+
 @replay_app.command("design-answer")
 def replay_design_answer(
     out: Path = typer.Option(..., "--out", "-o", help="Run directory waiting for design review."),

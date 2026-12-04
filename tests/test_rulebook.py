@@ -290,3 +290,23 @@ def test_cli_pauses_on_flags_and_refuses_a_resume_without_reasons(tmp_path):
     assert dec["reviewer"] == ""
     assert dec["decisions"]["T:B:norepinephrine"]["action"] == "unmappable"
     assert json.loads((out / "spec.json").read_text("utf-8"))["time_zero"]["concept_ids"]
+    # `replay stop`: a rule says the trial fails, so the user ends the run with a reason
+    flags = json.loads((out / "rulebook_flags.json").read_text("utf-8"))
+    assert flags, "the concepts stage is flagged (RB-C2: no norepinephrine in the data)"
+    r = run(app, ["replay", "stop", "-o", str(out), "--reviewer", "SKD",
+                  "--reason", "no concept for the comparator: the trial fails (RB-C2)"])
+    assert r.exit_code == 2 and "give a reason" in r.output
+    (out / "rulebook.json").write_text(json.dumps({f["id"]: "absent" for f in flags}), "utf-8")
+    r = run(app, ["replay", "stop", "-o", str(out), "--reviewer", "SKD",
+                  "--reason", "no concept for the comparator: the trial fails (RB-C2)"])
+    assert r.exit_code == 0, r.output
+    res = json.loads((out / "result.json").read_text("utf-8"))
+    assert res["status"] == "stopped" and res["analysis"] is None
+    assert "concepts review by SKD" in res["stop_reason"]
+    assert not (out / "pending.txt").exists() and list(out.glob("rulebook_concepts_*_reasons.json"))
+    assert "Replay stopped" in (out / "report.md").read_text("utf-8")
+    from agentic_tte.agents.concordance import Emulation
+
+    assert Emulation.model_validate({**res, "nct_id": "NCT0"}).status == "stopped"
+    r = run(app, ["replay", "stop", "-o", str(out), "--reviewer", "SKD", "--reason", "again"])
+    assert r.exit_code == 2 and "not waiting" in r.output
