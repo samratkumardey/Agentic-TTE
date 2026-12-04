@@ -1,0 +1,8 @@
+{
+  "_about": "Arm orientations for the secondary arm (runs/mimic-secondary, SCORING.md items 30 and 38), confirmed by the user before any estimate of either arm was opened. The Concordance agent matched all five analysed trials itself (none unconfirmed). The user reviewed each emulated arm beside the published contrast, laid out in chat without any analysis number, and replied 'Yes, all five same' on 2026-12-04. For eval/score_concordance.py --confirm. The other seven trials are failures (stopped, blocked, no analysis frame) or excluded_s8, so their orientation does not change any score.",
+  "NCT00318942": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-04", "note": "CRISTAL: emulated arm 2 (colloids: albumin, hetastarch, dextran 40) vs arm 1 (the crystalloid arm; the emulation's comparator is no colloid initiation); published RR colloids vs crystalloids"},
+  "NCT01448109": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-04", "note": "ADRENAL: emulated hydrocortisone vs 'sterile air filled vial' (the placebo); published OR hydrocortisone vs placebo"},
+  "NCT02517489": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-04", "note": "CAPE COD: emulated hydrocortisone vs placebo; published RD in death, hydrocortisone minus placebo"},
+  "NCT02568722": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-04", "note": "STARRT-AKI: emulated accelerated vs standard RRT initiation; published RR accelerated vs standard"},
+  "NCT02643381": {"orientation": "same", "by": "SKD (Samrat Kumar Dey), 2026-12-04", "note": "EvK: emulated etomidate vs ketamine. Published RD in day-7 survival, etomidate minus ketamine; the agent compares it with minus the emulation's RD in death"}
+}
