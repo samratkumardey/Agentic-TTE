@@ -1057,6 +1057,71 @@ def replay_stop(
     typer.echo(f"run stopped: report in {out}/report.md", err=True)
 
 
+@replay_app.command("sensitivity")
+def replay_sensitivity(
+    out: Path = typer.Option(..., "--out", "-o", help="A finished, analysed Replay run."),
+    quick: bool = typer.Option(False, hidden=True, help="Tests only: tiny MI and bootstrap."),
+):
+    """SCORING.md item 37 on one finished run: S-P, S-W and S-MI from its own analysis frame
+    and settings, written to <run>/sensitivity/. The Replay is not rerun and its result is
+    unchanged. Prints no estimate: they stay in sensitivity.json for the Concordance agent."""
+    import os
+    import socket
+    import sqlite3
+    import subprocess
+    from datetime import UTC, datetime
+
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
+    from agentic_tte.agents.statistician import sensitivity
+    from agentic_tte.graph.replay import _confounders, _p
+    from agentic_tte.omop.compiler import CompiledCohort
+    from agentic_tte.stats import sensitivity as sens
+
+    res_file, dest = out / "result.json", out / "sensitivity"
+    if not res_file.exists() or not json.loads(res_file.read_text("utf-8")).get("analysis"):
+        typer.echo(f"{out}: no analysed result, nothing to do", err=True)
+        raise typer.Exit(0)
+    if dest.exists():
+        typer.echo(f"{dest} exists: item 37 runs once per run (move it aside, with its reason, "
+                   "to run it again)", err=True)  # fmt: skip
+        raise typer.Exit(2)
+    run = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    saver = SqliteSaver(sqlite3.connect(str(out / "checkpoints.sqlite"), check_same_thread=False))
+    state = saver.get_tuple({"configurable": {"thread_id": "replay"}}).checkpoint[
+        "channel_values"]
+    cc = CompiledCohort.model_validate(state["compiled"])
+    con = _open_db(Path(run["db"]), Path(run["vocab"]) if run.get("vocab") else None)
+    frame = con.execute(cc.frame_sql).df()  # stays here; only aggregates are written
+    started = datetime.now(UTC)
+    settings = ({"sw_bootstrap": 10, "mi": {"m": 2, "iterations": 2, "n_bootstrap": 10}}
+                if quick else {})  # fmt: skip
+    res = sensitivity(frame, _p(state), confounders=_confounders(cc),
+                      horizon_days=cc.horizon_days,
+                      active_comparator=cc.design == "active_comparator", **settings)
+    dest.mkdir()
+    (dest / "sensitivity.json").write_text(res.model_dump_json(indent=2), encoding="utf-8")
+    (dest / "sensitivity.md").write_text(res.to_markdown(), encoding="utf-8")
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
+                                text=True, check=False).stdout.strip() or "unknown"  # fmt: skip
+    except OSError:
+        commit = "unknown"
+    mi = settings.get("mi") or {"m": sens.MI_IMPUTATIONS, "iterations": sens.MI_ITERATIONS,
+                                "n_bootstrap": sens.MI_BOOTSTRAP}  # fmt: skip
+    (dest / "manifest.txt").write_text("\n".join([
+        "item=SCORING.md 37 (confirmed 2026-12-04)",
+        f"job={os.environ.get('SLURM_JOB_ID', 'local')}", f"node={socket.gethostname()}",
+        f"git_commit={commit}", f"run={out}", f"cdm={run['db']}",
+        f"settings={'QUICK (tests only, not scored)' if quick else 'pre-registered'}",
+        f"mi_imputations={mi['m']} mi_iterations={mi['iterations']} "
+        f"mi_bootstrap={mi['n_bootstrap']} mi_seed={sens.MI_SEED}",
+        f"sw_bootstrap={settings.get('sw_bootstrap') or sens.SW_BOOTSTRAP}",
+        f"started={started.isoformat()}", f"finished={datetime.now(UTC).isoformat()}",
+        ""]), encoding="utf-8")  # fmt: skip
+    typer.echo(f"sensitivity done: {dest}/ (S-P, S-W, S-MI; no estimate printed)", err=True)
+
+
 @replay_app.command("design-answer")
 def replay_design_answer(
     out: Path = typer.Option(..., "--out", "-o", help="Run directory waiting for design review."),

@@ -129,6 +129,12 @@ def _est(hr, method: str) -> Estimate:
                     events=hr.events)  # fmt: skip
 
 
+def _grace_days(protocol: TargetTrialProtocol) -> float | None:
+    arm = next((a for a in protocol.treatment_strategies if not a.is_comparator), None)
+    grace = arm.grace_period if arm else None
+    return grace.amount * _DAYS[grace.unit] if grace else None
+
+
 def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: list[str],
             horizon_days: float | None = None, n_bootstrap: int = 0,
             active_comparator: bool = False) -> AnalysisResult:  # fmt: skip
@@ -149,9 +155,7 @@ def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: 
     if not confounders:
         res.notes.append("no confounders: estimates are unadjusted")
 
-    arm = next((a for a in protocol.treatment_strategies if not a.is_comparator), None)
-    grace = arm.grace_period if arm else None
-    grace_days = grace.amount * _DAYS[grace.unit] if grace else None
+    grace_days = _grace_days(protocol)
     plan = protocol.analysis_plan
     if active_comparator:
         primary = "psm" if protocol.assignment.method == "psm" else "iptw"
@@ -297,3 +301,46 @@ def balance(frame: pd.DataFrame, confounders: list[str]) -> BalanceReport:
         if v >= SMD_THRESHOLD:
             rep.flagged.setdefault(c, []).append(f"SMD {v:.2f} after weighting")
     return rep
+
+
+def sensitivity(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: list[str],
+                horizon_days: float | None = None, active_comparator: bool = False,
+                sw_bootstrap: int | None = None, mi: dict | None = None):  # fmt: skip
+    """SCORING.md item 37 for one analysed frame: S-P and S-W on the complete cases, S-MI on
+    the whole frame with the trial's primary method unchanged (``analyze``). ``mi`` overrides
+    the S-MI settings (tests only); ``sw_bootstrap`` the S-W resamples (tests only)."""
+    from agentic_tte.stats import sensitivity as sens
+
+    d = frame.dropna(subset=confounders).reset_index(drop=True)
+    out = sens.Sensitivity(n_frame=len(frame), n_complete=len(d))
+    n1 = int(d.treated.sum())
+    if not confounders:
+        out.notes.append("no confounders: nothing to weight or impute")
+        return out
+    if min(n1, len(d) - n1) < SMALL_CELL or d.event.sum() < SMALL_CELL:
+        out.notes.append(f"fewer than {SMALL_CELL} complete cases in an arm or events: "
+                         "S-P and S-W not computed")
+    else:
+        out.positivity = sens.positivity(propensity_scores(d, confounders, "treated"),
+                                         d["treated"])  # fmt: skip
+        out.weighting = sens.s_w(d, confounders, horizon_days,
+                                 n_bootstrap=sw_bootstrap or sens.SW_BOOTSTRAP)
+
+    def primary(df: pd.DataFrame):
+        r = analyze(df, protocol, confounders=confounders, horizon_days=horizon_days,
+                    n_bootstrap=0, active_comparator=active_comparator)
+        p = r.primary
+        if p is None:
+            raise ValueError("no primary estimate in an imputed set: " + "; ".join(r.notes))
+        return r.primary_method, p.model_dump()
+
+    first = analyze(d, protocol, confounders=confounders, horizon_days=horizon_days,
+                    n_bootstrap=0, active_comparator=active_comparator)
+    risk_method = "ccw" if first.primary_method == "clone-censor-weight" else "iptw"
+    try:
+        out.imputation = sens.s_mi(frame, confounders, horizon_days, primary,
+                                   risk_method=risk_method, grace=_grace_days(protocol),
+                                   **(mi or {}))  # fmt: skip
+    except ValueError as e:
+        out.notes.append(f"S-MI not computed: {e}")
+    return out

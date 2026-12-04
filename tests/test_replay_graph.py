@@ -263,6 +263,19 @@ def test_cli_replay_resumes_from_checkpoints(tmp_path, nct03872011_study):
     assert "run signed_off" in r.output
     report = (out / "report.md").read_text(encoding="utf-8")
     assert "Status: **signed_off**" in report and "clone-censor-weight (primary)" in report
+    # SCORING.md item 37 on the finished run: aggregates beside it, no estimate printed
+    r = run(app, ["replay", "sensitivity", "-o", str(out), "--quick"])
+    assert r.exit_code == 0, r.output
+    assert "no estimate printed" in r.output
+    sens = json.loads((out / "sensitivity" / "sensitivity.json").read_text("utf-8"))
+    assert sens["positivity"]["support"] and len(sens["weighting"]) == 3
+    assert "QUICK" in (out / "sensitivity" / "manifest.txt").read_text("utf-8")
+    md = (out / "sensitivity" / "sensitivity.md").read_text("utf-8")
+    for w in sens["weighting"]:
+        if w["analysis"]:
+            assert f"{w['analysis']['estimates'][0]['hr']:.3f}" not in md + r.output
+    r = run(app, ["replay", "sensitivity", "-o", str(out)])
+    assert r.exit_code == 2 and "runs once per run" in r.output
     r = run(app, ["replay", "start", "-o", str(out), "--db", str(db), "--protocol", str(proto),
                   "--classification", "synthetic"])  # fmt: skip
     assert r.exit_code == 2  # a run directory is never reused
@@ -291,6 +304,8 @@ def test_cli_auto_approve_policy(tmp_path):
     report = (out / "report.md").read_text(encoding="utf-8")
     assert "AUTO-APPROVED BENCHMARK RUN" in report and not (out / "pending.txt").exists()
     assert json.loads((out / "run.json").read_text("utf-8"))["bootstrap"] == 20  # R4 setting
+    r = CliRunner().invoke(app, ["replay", "sensitivity", "-o", str(out), "--quick"])
+    assert r.exit_code == 0 and "no analysed result" in r.output  # item 37: nothing to do
 
 
 def _to_audit(con, study):
