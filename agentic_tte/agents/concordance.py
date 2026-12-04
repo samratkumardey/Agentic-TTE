@@ -112,6 +112,42 @@ class Emulation(BaseModel):
     stop_reason: str | None = None
 
 
+SENSITIVITY = {"S-W untruncated": "untruncated", "S-W per-arm truncation": "per_arm",
+               "S-W overlap weights (ATO)": "overlap", "S-MI": None}
+
+
+def sensitivity_emulations(emu: Emulation | None,
+                           sens: dict | None) -> dict[str, Emulation | None]:  # fmt: skip
+    """SCORING.md item 37: one emulation per sensitivity analysis, scored under the same
+    rules as the primary. A trial without a primary estimate keeps its status (a failure or
+    an S8 exclusion) in every variant; an analysed run without ``sensitivity.json``, or a
+    variant that could not be estimated, is a failure of that variant. S-MI equals the
+    primary when no confounder was missing. The overlap-weights estimand is the ATO."""
+    out: dict[str, Emulation | None] = {}
+    for name, scheme in SENSITIVITY.items():
+        if emu is None or not emu.analysis:
+            out[name] = emu
+            continue
+        why, analysis = "", None
+        if sens is None:
+            why = "item 37 not run"
+        elif scheme is not None:
+            w = next((x for x in sens.get("weighting") or [] if x["scheme"] == scheme), None)
+            analysis = (w or {}).get("analysis")
+            why = "" if analysis else ((w or {}).get("note") or "not estimable")
+        else:
+            imp = sens.get("imputation") or {}
+            if imp.get("analysis"):
+                analysis = imp["analysis"]
+            elif "no confounder is missing" in (imp.get("note") or ""):
+                analysis = emu.analysis
+            else:
+                why = imp.get("note") or "not computed"
+        out[name] = emu.model_copy(update={"analysis": analysis,
+                                           "stop_reason": why or emu.stop_reason})
+    return out
+
+
 class TrialAgreement(BaseModel):
     nct_id: str
     trial: str | None = None
@@ -191,7 +227,7 @@ def agree(ref: Reference, emu: Emulation | None, *, confirmed: str | None = None
         out.notes.append("auto-approved run: not reviewed by a person")
     got = _emulated(kind, emu.analysis or {})
     if isinstance(got, str):
-        out.reason = got
+        out.reason = got if emu.analysis or not emu.stop_reason else emu.stop_reason
         return out
     v, lo, hi = got
     if kind != "RD" and min(v, lo, hi) <= 0:
@@ -223,12 +259,12 @@ def agree(ref: Reference, emu: Emulation | None, *, confirmed: str | None = None
     out.emulation = f"{back(te):.3g} ({back(lo_e):.3g} to {back(hi_e):.3g})"
     out.theta_e, out.se_e, out.theta_r, out.se_r = te, se_e, tr, se_r
     out.z = (te - tr) / math.sqrt(se_e ** 2 + se_r ** 2)
-    out.standardized = abs(out.z) < Z
+    out.standardized = bool(abs(out.z) < Z)
     r_lo, r_hi = _scale(kind, ref.ci[0]), _scale(kind, ref.ci[1])
-    out.estimate = r_lo <= te <= r_hi
+    out.estimate = bool(r_lo <= te <= r_hi)
     sig_e, sig_r = not (lo_e <= 0 <= hi_e), not (r_lo <= 0 <= r_hi)
-    out.regulatory = (sig_e == sig_r) and (not sig_e or np.sign(te) == np.sign(tr))
-    out.direction = (np.sign(te) == np.sign(tr) and te != 0) or (not sig_e and not sig_r)
+    out.regulatory = bool((sig_e == sig_r) and (not sig_e or np.sign(te) == np.sign(tr)))
+    out.direction = bool((np.sign(te) == np.sign(tr) and te != 0) or (not sig_e and not sig_r))
     if kind != "RD":
         d, s = te - tr, math.sqrt(se_e ** 2 + se_r ** 2)
         out.ror = (math.exp(d), math.exp(d - Z * s), math.exp(d + Z * s))

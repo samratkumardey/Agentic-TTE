@@ -25,9 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from agentic_tte.agents.concordance import (  # noqa: E402
+    SENSITIVITY,
     Emulation,
     Reference,
     agree,
+    sensitivity_emulations,
     summarize,
     to_markdown,
 )
@@ -71,24 +73,48 @@ def main(argv: list[str]) -> int:
     run = Path(args[0])
     refs = references()
     scored = {}
+    sens: dict[str, dict] = {v: {} for v in SENSITIVITY}  # item 37: variant -> set -> rows
+    any_sens = False
     for name, ids in sets(refs).items():
         rows = []
+        variants: dict[str, list] = {v: [] for v in SENSITIVITY}
         for nct in ids:
             path = run / nct / "result.json"
             emu = (Emulation.model_validate_json(path.read_text(encoding="utf-8"))
                    if path.exists() else None)  # fmt: skip
-            rows.append(agree(refs[nct], emu, confirmed=(confirm.get(nct) or {}).get(
-                "orientation")))  # fmt: skip
+            ok = (confirm.get(nct) or {}).get("orientation")
+            rows.append(agree(refs[nct], emu, confirmed=ok))
+            sp = run / nct / "sensitivity" / "sensitivity.json"
+            any_sens |= sp.exists()
+            sj = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else None
+            for v, e in sensitivity_emulations(emu, sj).items():
+                variants[v].append(agree(refs[nct], e, confirmed=ok))
         scored[name] = rows
+        for v in SENSITIVITY:
+            sens[v][name] = variants[v]
     label = run.name
     out = EVAL / "results"
     out.mkdir(exist_ok=True)
     md = to_markdown(scored, run=run.as_posix())
+    if any_sens:  # SCORING.md item 37: the same rules, beside the primary, never instead of it
+        md += ("\n# Sensitivity analyses (SCORING.md item 37)\n\nSecondary and pre-specified; "
+               "the primary above stays the scored result. Overlap weights estimate the "
+               "average effect in the overlap population (ATO), not the ATE.\n")
+        for v, by_set in sens.items():
+            md += "\n" + to_markdown(by_set, run=run.as_posix()).replace(
+                "# Agreement with the trials (eval/SCORING.md R4)", f"## {v}").replace(
+                "\n## ", "\n### ")
     (out / f"e5_agreement_{label}.md").write_text(md, encoding="utf-8")
     (out / f"e5_agreement_{label}.json").write_text(json.dumps(
         {name: {"summary": summarize(name, rows).model_dump(mode="json"),
                 "trials": [r.model_dump(mode="json") for r in rows]}
-         for name, rows in scored.items()}, indent=2), encoding="utf-8")  # fmt: skip
+         for name, rows in scored.items()}
+        | ({"sensitivity": {v: {name: {"summary": summarize(name, rows).model_dump(mode="json"),
+                                       "trials": [r.model_dump(mode="json") for r in rows]}
+                                for name, rows in by_set.items()}
+                            for v, by_set in sens.items()}} if any_sens else {}),
+        indent=2), encoding="utf-8")  # fmt: skip
+    sys.stdout.reconfigure(encoding="utf-8")  # τ and dashes on a Windows console
     print(md)
     return 0
 

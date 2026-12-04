@@ -149,3 +149,28 @@ def test_sets_come_from_the_selection_file():
     assert len(core) == 12 and "NCT00299650" in core and "NCT02856698" not in core
     assert len(s["Breadth set (secondary, exploratory)"]) == 10
     assert all(measure_kind(refs[n].measure)[0] for ids in s.values() for n in ids)
+
+
+def test_sensitivity_variants_are_scored_under_the_same_rules():
+    from agentic_tte.agents.concordance import SENSITIVITY, sensitivity_emulations
+
+    emu = _emu()
+    sw = {"scheme": "overlap", "analysis": _emu(v=0.66, lo=0.50, hi=0.87).analysis}
+    sens = {"weighting": [{"scheme": "untruncated", "analysis": None,
+                           "note": "infinite weights: a propensity of 0 or 1"},
+                          {"scheme": "per_arm", "analysis": emu.analysis}, sw],
+            "imputation": {"analysis": None, "note": "no confounder is missing"}}  # fmt: skip
+    v = sensitivity_emulations(emu, sens)
+    assert set(v) == set(SENSITIVITY)
+    rows = {k: agree(ACURASYS, e) for k, e in v.items()}
+    assert rows["S-W overlap weights (ATO)"].standardized
+    assert rows["S-W overlap weights (ATO)"].emulation.startswith("0.66 ")
+    assert rows["S-MI"].emulation == agree(ACURASYS, emu).emulation  # nothing to impute
+    un = rows["S-W untruncated"]  # not estimable: a failure of that variant, with the reason
+    assert not un.scored and "infinite weights" in un.reason
+    # no sensitivity.json for an analysed run: every variant fails, never silently skipped
+    assert all("item 37 not run" in agree(ACURASYS, e).reason
+               for e in sensitivity_emulations(emu, None).values())  # fmt: skip
+    # a trial with no primary estimate keeps its own status in every variant
+    gone = Emulation(nct_id="NCT0", status="excluded_s8")
+    assert all(agree(ACURASYS, e).excluded for e in sensitivity_emulations(gone, None).values())
