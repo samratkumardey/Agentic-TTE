@@ -16,6 +16,15 @@ On Hellbender, after ``hpc/export_mimic_derived.sbatch`` (which now exports firs
 
     uv run python eval/e2b_sofa.py --db "$ATTE_OMOP_DIR/<cdm>.duckdb" \\
         --derived "$ATTE_MIMIC_DERIVED" -o runs/e2b
+
+``--concepts`` (no ``--derived`` needed) writes ``e2b_concepts.md`` instead: where the SOFA
+measurements are in the CDM. Counts only, small cells suppressed:
+- each SOFA item's concepts as resolved, with records and patients;
+- the MIMIC-IV items that hold those measurements (``ITEMS``, by item ID, the source value),
+  with the table and concept each was converted to;
+- the most-recorded measurement concepts whose names mention oxygen, inspired, arterial or
+  mean pressure, or Glasgow.
+A diagnostic only: ``ITEMS`` is not used by any rule.
 """
 
 from __future__ import annotations
@@ -32,6 +41,16 @@ from agentic_tte.omop.severity import SOFA_COMPONENTS, resolve, sofa_sql
 
 ICU = 32037
 PARTS = (*SOFA_COMPONENTS, "sofa")
+# MIMIC-IV item IDs of SOFA's measurements (mimic-code's sources), for the diagnostic only.
+ITEMS = {
+    "50821": "pO2 (blood gas, lab)", "50816": "oxygen / FiO2 (blood gas, lab)",
+    "223835": "Inspired O2 Fraction (chart)", "220052": "Arterial BP mean (chart)",
+    "220181": "Non-invasive BP mean (chart)", "225312": "ART BP mean (chart)",
+    "220739": "GCS eye (chart)", "223900": "GCS verbal (chart)", "223901": "GCS motor (chart)",
+    "51265": "platelets (lab)", "50885": "bilirubin total (lab)", "50912": "creatinine (lab)",
+}
+NAMES = ("oxygen", "inspired", "fio2", "arterial", "mean blood pressure", "mean arterial",
+         "glasgow")  # fmt: skip
 
 
 def omop_sofa(con) -> pd.DataFrame:
@@ -117,14 +136,67 @@ def to_markdown(rows: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _n(x) -> int | str:
+    return suppress(int(x)) if x else 0
+
+
+def diagnose(con) -> str:
+    """Markdown: where SOFA's measurements are in the CDM (counts only)."""
+    from agentic_tte.omop.compiler import _in_set
+
+    sev = resolve(con)
+    lines = ["## E2 (b) diagnostic: where SOFA's measurements are", "",
+             "Counts below 11 suppressed.", "", "### SOFA items as resolved", "",
+             "| Item | Concepts | Records | Patients |", "|---|---|---|---|"]  # fmt: skip
+    for name, item in sev.items.items():
+        if item.domain != "Measurement":
+            continue
+        n, p = con.execute(f"SELECT count(*), count(DISTINCT person_id) FROM measurement WHERE "
+                           f"{_in_set('measurement_concept_id', item.concept_ids, False)}"
+                           ).fetchone()  # fmt: skip
+        lines.append(f"| {name} | {item.note} | {_n(n)} | {_n(p)} |")
+    ids = ", ".join(f"'{i}'" for i in ITEMS)
+    lines += ["", "### MIMIC-IV items and the concepts they became", "",
+              "| Item | Table | Concept | Name | Vocabulary | Code | Records | Patients |",
+              "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+    for table in ("measurement", "observation"):
+        rows = con.execute(f"""
+SELECT r.{table}_source_value, r.{table}_concept_id, c.concept_name, c.vocabulary_id,
+       c.concept_code, count(*), count(DISTINCT r.person_id)
+FROM {table} r LEFT JOIN concept c ON c.concept_id = r.{table}_concept_id
+WHERE r.{table}_source_value IN ({ids}) GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 6 DESC""").fetchall()
+        lines += [f"| {r[0]} {ITEMS.get(str(r[0]), '')} | {table} | {r[1]} | {r[2] or '–'} | "
+                  f"{r[3] or '–'} | {r[4] or '–'} | {_n(r[5])} | {_n(r[6])} |" for r in rows]
+    like = " OR ".join(f"lower(c.concept_name) LIKE '%{w}%'" for w in NAMES)
+    rows = con.execute(f"""
+SELECT r.measurement_concept_id, c.concept_name, c.vocabulary_id, c.concept_code, count(*),
+       count(DISTINCT r.person_id)
+FROM measurement r JOIN concept c ON c.concept_id = r.measurement_concept_id
+WHERE {like} GROUP BY 1, 2, 3, 4 ORDER BY 5 DESC LIMIT 25""").fetchall()
+    lines += ["", "### Most-recorded measurement concepts with these names", "",
+              "| Concept | Name | Vocabulary | Code | Records | Patients |",
+              "|---|---|---|---|---|---|"]  # fmt: skip
+    lines += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {_n(r[4])} | {_n(r[5])} |" for r in rows]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     import duckdb
 
     a = sys.argv[1:]
-    db, derived = Path(a[a.index("--db") + 1]), Path(a[a.index("--derived") + 1])
-    out = Path(a[a.index("-o") + 1])
+    db, out = Path(a[a.index("--db") + 1]), Path(a[a.index("-o") + 1])
     con = duckdb.connect(str(db), read_only=True)
     out.mkdir(parents=True, exist_ok=True)
+    sys.stdout.reconfigure(encoding="utf-8")
+    if "--concepts" in a:
+        try:
+            md = diagnose(con)
+        finally:
+            con.close()
+        (out / "e2b_concepts.md").write_text(md, encoding="utf-8")
+        print(md)
+        return
+    derived = Path(a[a.index("--derived") + 1])
     try:
         rows = compare(omop_sofa(con), reference_sofa(derived))
     finally:

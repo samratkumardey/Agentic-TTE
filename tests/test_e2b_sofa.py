@@ -124,3 +124,19 @@ def test_frame_has_sofa():
     # person 1: vasopressor running (cardiovascular 3) and creatinine none -> 3; person 2:
     # creatinine 1.1 (renal 0) and nothing else -> 0
     assert f.loc[1, "sofa"] == 3 and f.loc[2, "sofa"] == 0
+
+
+def test_concept_diagnostic():
+    con = _db()
+    con.execute("ALTER TABLE measurement ADD COLUMN measurement_source_value VARCHAR")
+    con.execute("UPDATE measurement SET measurement_source_value = '50821' "
+                "WHERE measurement_concept_id = 1")
+    con.execute("CREATE TABLE observation (person_id BIGINT, observation_concept_id BIGINT, "
+                "observation_source_value VARCHAR)")
+    con.execute("INSERT INTO observation VALUES (1, 0, '220052')")
+    md = e2b.diagnose(con)
+    assert "| sofa_pao2 | LOINC 2703-7 Oxygen [Partial pressure] in Arterial blood | <11 | <11 |" \
+        in md  # fmt: skip
+    assert "| 50821 pO2 (blood gas, lab) | measurement | 1 | Oxygen [Partial pressure]" in md
+    assert "| 220052 Arterial BP mean (chart) | observation | 0 | – |" in md
+    assert "| 2 | Inhaled oxygen concentration | LOINC | 3150-0 |" in md
