@@ -3,6 +3,9 @@
 # Postgres build of MIMIC-IV (eval/SCORING.md, Phase 3 changelog item 17). Submit from the
 # repository root after `source hpc/env.sh`:
 #   sbatch -p "$SLURM_CPU_PARTITION" hpc/export_mimic_derived.sbatch
+# Only some tables (the others are left as they are), e.g. the SOFA check E2 (b), item 39:
+#   sbatch -p "$SLURM_CPU_PARTITION" --export=ALL,ATTE_EXPORT_ONLY=first_day_sofa \
+#     hpc/export_mimic_derived.sbatch
 #
 # Starts the Postgres server on this node only for the export, on a private socket in
 # node-local scratch (no TCP), then stops it. Refuses to start if a postmaster.pid shows the
@@ -88,6 +91,10 @@ echo "[atte] database $DB has mimiciv_derived"
 
 export_table() {  # name, query
   local name="$1" query="$2"
+  if [ -n "${ATTE_EXPORT_ONLY:-}" ] && [[ " ${ATTE_EXPORT_ONLY//,/ } " != *" $name "* ]]; then
+    echo "[atte] $name: skipped (ATTE_EXPORT_ONLY=$ATTE_EXPORT_ONLY)"
+    return
+  fi
   "${PSQL[@]}" -d "$DB" -c "\copy ($query) TO PROGRAM 'gzip > $ATTE_MIMIC_DERIVED/$name.csv.gz' WITH CSV HEADER"
   local n
   n=$("${PSQL[@]}" -d "$DB" -Atc "SELECT count(*) FROM ($query) q")
@@ -101,6 +108,7 @@ export_table first_day_lab "SELECT stay_id, creatinine_max FROM mimiciv_derived.
 export_table first_day_bg "SELECT stay_id, lactate_max FROM mimiciv_derived.first_day_bg"
 export_table ventilation "SELECT stay_id, starttime, endtime, ventilation_status FROM mimiciv_derived.ventilation"
 export_table norepinephrine "SELECT stay_id, starttime, endtime FROM mimiciv_derived.norepinephrine"
+export_table first_day_sofa "SELECT stay_id, sofa, respiration, coagulation, liver, cardiovascular, cns, renal FROM mimiciv_derived.first_day_sofa"
 
 {
   echo "job=$JOB"
@@ -110,6 +118,7 @@ export_table norepinephrine "SELECT stay_id, starttime, endtime FROM mimiciv_der
   echo "database=$DB"
   echo "data_directory=$PGDATA"
   echo "output=$ATTE_MIMIC_DERIVED"
+  echo "export_only=${ATTE_EXPORT_ONLY:-all}"
   echo "mimic_code=$(git -C "${ATTE_MIMIC_CODE:-/cluster/pixstor/data/$USER/mimic-code}" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "finished=$(date -u +%FT%TZ)"
 } > "$RUN_DIR/manifest.txt"

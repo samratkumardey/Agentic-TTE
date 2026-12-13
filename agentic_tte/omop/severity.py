@@ -15,7 +15,13 @@ if any is missing or misnamed.
 - ventilation: invasive ventilation started in the 24 h before time zero (procedure_occurrence;
   the concept E2 (a) validated);
 - lactate, creatinine: the latest value in the 24 h before time zero (measurement; LOINC);
-- sofa: SOFA at time zero, not built yet (SCORING item 39's build log).
+- sofa: SOFA at time zero from what OMOP records (``sofa_sql``; the user's decision of
+  2026-12-13, SCORING item 39): the worst value of each component in the 24 h before time zero,
+  scored as in mimic-code, except that the cardiovascular score cannot be graded by vasopressor
+  dose (OMOP keeps no infusion rate: any vasopressor or inotrope running scores 3, otherwise a
+  mean arterial pressure below 70 mmHg scores 1) and the renal score uses creatinine only (no
+  urine output). A component with no value scores 0, as in mimic-code. Checked against
+  mimic-code's ``first_day_sofa`` by ``eval/e2b_sofa.py``.
 
 Admission type is MIMIC-IV's ``admission_type``, kept by our ETL in the hospital visit's
 ``visit_source_value``; another OMOP source records it differently, and the column is then
@@ -37,8 +43,22 @@ VENTILATION = (37158404, "ventilation")
 LOOKBACK_HOURS = 24
 ELECTIVE = ("elective", "same day")  # admission_type values that are planned admissions
 COLUMNS = ["age", "female", "emergency_admission", "vasopressor", "ventilation", "lactate",
-           "creatinine"]  # fmt: skip
+           "creatinine", "sofa"]  # fmt: skip
 TIME_VARYING = ["vasopressor", "ventilation", "lactate", "creatinine"]
+# SOFA's measurements (LOINC; an item needs at least one of its codes in the vocabulary). The
+# Glasgow Coma Scale is its total, or the sum of its three parts charted at the same time.
+SOFA_CODES: dict[str, tuple[tuple[str, ...], str]] = {
+    "sofa_pao2": (("2703-7",), "oxygen"),
+    "sofa_fio2": (("3150-0", "19994-3", "19996-8"), "oxygen"),
+    "sofa_platelets": (("777-3", "26515-7", "778-1"), "platelet"),
+    "sofa_bilirubin": (("1975-2",), "bilirubin"),
+    "sofa_map": (("8478-0",), "pressure"),
+    "sofa_gcs": (("9269-2",), "glasgow"),
+    "sofa_gcs_eye": (("9267-6",), "glasgow"),
+    "sofa_gcs_verbal": (("9270-0",), "glasgow"),
+    "sofa_gcs_motor": (("9268-4",), "glasgow"),
+}
+SOFA_COMPONENTS = ("respiration", "coagulation", "liver", "cardiovascular", "cns", "renal")
 
 
 class SeverityItem(BaseModel):
@@ -55,8 +75,9 @@ class SeveritySet(BaseModel):
     items: dict[str, SeverityItem]
 
 
-def resolve(con) -> SeveritySet:
-    """Concept IDs for every item, from the vocabulary; raises if any is missing or misnamed."""
+def resolve(con, *, sofa: bool = True) -> SeveritySet:
+    """Concept IDs for every item, from the vocabulary; raises if any is missing or misnamed.
+    ``sofa=False`` leaves SOFA's measurements out (tests of the other items)."""
     items: dict[str, SeverityItem] = {}
     for name, (domain, vocab, codes, desc, must) in CODES.items():
         marks = ", ".join("?" * len(codes))
@@ -81,4 +102,96 @@ def resolve(con) -> SeveritySet:
                          f"{row[0] if row else 'missing'!r}, not {must!r}")
     items["ventilation"] = SeverityItem(domain="Procedure", concept_ids=[cid],
                                         note=f"{cid} {row[0]} (E2 (a))")  # fmt: skip
+    for name, (codes, must) in (SOFA_CODES.items() if sofa else ()):
+        marks = ", ".join("?" * len(codes))
+        rows = con.execute(f"SELECT concept_id, concept_name, concept_code FROM concept "
+                           f"WHERE vocabulary_id = 'LOINC' AND concept_code IN ({marks})",
+                           list(codes)).fetchall()  # fmt: skip
+        bad = [r[1] for r in rows if must not in r[1].lower()]
+        if bad:
+            raise ValueError(f"severity '{name}': {bad} do not name {must!r}")
+        if rows:
+            items[name] = SeverityItem(domain="Measurement",
+                                       concept_ids=sorted(int(r[0]) for r in rows),
+                                       note="; ".join(f"LOINC {r[2]} {r[1]}" for r in rows))
+    gcs = "sofa_gcs" in items or all(f"sofa_gcs_{k}" in items for k in ("eye", "verbal", "motor"))
+    need = [n for n in ("sofa_pao2", "sofa_fio2", "sofa_platelets", "sofa_bilirubin", "sofa_map")
+            if n not in items] + ([] if gcs else ["sofa_gcs"])  # fmt: skip
+    if need and sofa:
+        raise ValueError(f"SOFA: no LOINC concept for {', '.join(need)} in the vocabulary")
     return SeveritySet(items=items)
+
+
+def _in(col: str, item: SeverityItem, descendants: bool) -> str:
+    ids = ", ".join(str(i) for i in sorted(set(item.concept_ids)))
+    if not (item.descendants or descendants):
+        return f"{col} IN ({ids})"
+    return (f"({col} IN ({ids}) OR {col} IN (SELECT descendant_concept_id FROM concept_ancestor "
+            f"WHERE ancestor_concept_id IN ({ids})))")
+
+
+def sofa_sql(sev: SeveritySet, *, person: str = "c.person_id", t0: str = "c.t0",
+             hours: float = LOOKBACK_HOURS, descendants: bool = True) -> dict[str, str]:
+    """SQL for each SOFA component and the total ("sofa") over the ``hours`` before ``t0``."""
+    it = sev.items
+    win = f"INTERVAL '{round(hours * 3600)} seconds'"
+    mt = "coalesce(r.measurement_datetime, CAST(r.measurement_date AS TIMESTAMP))"
+
+    def agg(fn: str, name: str) -> str:
+        return (f"(SELECT {fn}(r.value_as_number) FROM measurement r WHERE r.person_id = "
+                f"{person} AND {_in('r.measurement_concept_id', it[name], descendants)} AND "
+                f"{mt} <= {t0} AND {mt} >= {t0} - {win} AND r.value_as_number IS NOT NULL)")
+
+    dt = mt.replace("r.", "d.")
+    fio2 = ("(SELECT CASE WHEN d.value_as_number > 1 THEN d.value_as_number / 100.0 ELSE "
+            f"d.value_as_number END FROM measurement d WHERE d.person_id = r.person_id AND "
+            f"{_in('d.measurement_concept_id', it['sofa_fio2'], descendants)} AND {dt} <= {mt} "
+            f"AND {dt} >= {mt} - INTERVAL '14400 seconds' AND d.value_as_number > 0 "
+            f"ORDER BY {dt} DESC LIMIT 1)")  # fmt: skip
+    pf = (f"(SELECT min(r.value_as_number / {fio2}) FROM measurement r WHERE r.person_id = "
+          f"{person} AND {_in('r.measurement_concept_id', it['sofa_pao2'], descendants)} AND "
+          f"{mt} <= {t0} AND {mt} >= {t0} - {win} AND r.value_as_number IS NOT NULL)")
+    pt = "coalesce(r.procedure_datetime, CAST(r.procedure_date AS TIMESTAMP))"
+    vent = (f"EXISTS (SELECT 1 FROM procedure_occurrence r WHERE r.person_id = {person} AND "
+            f"{_in('r.procedure_concept_id', it['ventilation'], descendants)} AND {pt} <= {t0} "
+            f"AND {pt} >= {t0} - {win})")
+    xt = "coalesce(r.drug_exposure_start_datetime, CAST(r.drug_exposure_start_date AS TIMESTAMP))"
+    vaso = (f"EXISTS (SELECT 1 FROM drug_exposure r WHERE r.person_id = {person} AND "
+            f"{_in('r.drug_concept_id', it['vasopressor'], descendants)} AND {xt} <= {t0} AND "
+            f"coalesce(r.drug_exposure_end_datetime, {xt}) >= {t0} - {win})")
+    gcs_parts = []
+    if "sofa_gcs" in it:
+        gcs_parts.append(agg("min", "sofa_gcs"))
+    if all(f"sofa_gcs_{k}" in it for k in ("eye", "verbal", "motor")):
+        def part(k: str, a: str) -> str:
+            t = mt.replace("r.", f"{a}.")
+            return (f"measurement {a} ON {a}.person_id = r.person_id AND "
+                    f"{_in(f'{a}.measurement_concept_id', it[f'sofa_gcs_{k}'], descendants)} "
+                    f"AND {t} = {mt} AND {a}.value_as_number IS NOT NULL")
+        gcs_parts.append(
+            f"(SELECT min(r.value_as_number + v.value_as_number + m.value_as_number) "
+            f"FROM measurement r JOIN {part('verbal', 'v')} JOIN {part('motor', 'm')} "
+            f"WHERE r.person_id = {person} AND "
+            f"{_in('r.measurement_concept_id', it['sofa_gcs_eye'], descendants)} AND "
+            f"{mt} <= {t0} AND {mt} >= {t0} - {win} AND r.value_as_number IS NOT NULL)")
+    gcs = gcs_parts[0] if len(gcs_parts) == 1 else f"least({', '.join(gcs_parts)})"
+
+    def grade(x: str, cuts: list[tuple[str, int]]) -> str:
+        whens = " ".join(f"WHEN {x} {c} THEN {g}" for c, g in cuts)
+        return f"(CASE {whens} ELSE 0 END)"
+
+    out = {
+        "respiration": (f"(CASE WHEN {pf} < 100 AND {vent} THEN 4 WHEN {pf} < 200 AND {vent} "
+                        f"THEN 3 WHEN {pf} < 300 THEN 2 WHEN {pf} < 400 THEN 1 ELSE 0 END)"),
+        "coagulation": grade(agg("min", "sofa_platelets"),
+                             [("< 20", 4), ("< 50", 3), ("< 100", 2), ("< 150", 1)]),
+        "liver": grade(agg("max", "sofa_bilirubin"),
+                       [(">= 12", 4), (">= 6", 3), (">= 2", 2), (">= 1.2", 1)]),
+        "cardiovascular": (f"(CASE WHEN {vaso} THEN 3 WHEN {agg('min', 'sofa_map')} < 70 "
+                           "THEN 1 ELSE 0 END)"),
+        "cns": grade(gcs, [("< 6", 4), ("< 10", 3), ("< 13", 2), ("< 15", 1)]),
+        "renal": grade(agg("max", "creatinine"),
+                       [(">= 5", 4), (">= 3.5", 3), (">= 2", 2), (">= 1.2", 1)]),
+    }  # fmt: skip
+    out["sofa"] = "(" + " + ".join(out[k] for k in SOFA_COMPONENTS) + ")"
+    return out

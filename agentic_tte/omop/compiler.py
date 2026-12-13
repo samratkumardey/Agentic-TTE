@@ -64,7 +64,13 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from agentic_tte.omop.gate import concept_key
-from agentic_tte.omop.severity import ELECTIVE, LOOKBACK_HOURS, TIME_VARYING, SeveritySet
+from agentic_tte.omop.severity import (
+    ELECTIVE,
+    LOOKBACK_HOURS,
+    TIME_VARYING,
+    SeveritySet,
+    sofa_sql,
+)
 from agentic_tte.protocol.models import (
     Comparator,
     ConceptRef,
@@ -1002,6 +1008,8 @@ def _severity_baseline(sev: SeveritySet, descendants: bool) -> dict[str, str]:
         "AND v.visit_start_datetime <= c.t0 "
         "ORDER BY v.visit_start_datetime DESC LIMIT 1)")  # fmt: skip
     for name, item in sev.items.items():
+        if name.startswith("sofa_"):
+            continue  # SOFA's parts: scored together below
         dom = Domain(item.domain)
         table, col, _, _ = EVENT_TABLE[dom]
         x = _time("r", dom)
@@ -1017,6 +1025,8 @@ def _severity_baseline(sev: SeveritySet, descendants: bool) -> dict[str, str]:
         else:
             out[name] = (f"CAST(EXISTS (SELECT 1 FROM {table} r WHERE r.person_id = c.person_id "
                          f"AND {ids} AND {x} <= c.t0 AND {x} >= c.t0 - {lb}) AS INTEGER)")
+    if any(n.startswith("sofa_") for n in sev.items):
+        out["sofa"] = sofa_sql(sev, descendants=descendants)["sofa"]
     return out
 
 

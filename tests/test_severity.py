@@ -95,17 +95,17 @@ def _db():
 
 
 def test_resolve_from_codes_and_checks_names():
-    sev = resolve(_db())
+    sev = resolve(_db(), sofa=False)
     assert sev.items["vasopressor"].concept_ids == [ATC_C01CA, ATC_H01BA01]
     assert sev.items["vasopressor"].descendants
     assert sev.items["lactate"].concept_ids == [LACT, LACT2]
     assert sev.items["ventilation"].concept_ids == [VENT]
     bad = so.write_duckdb({"concept": _vocab(**{str(VENT): "Oxygen therapy"})})
     with pytest.raises(ValueError, match="ventilation"):
-        resolve(bad)
+        resolve(bad, sofa=False)
     gone = so.write_duckdb({"concept": _vocab().query("concept_code != '2160-0'")})
     with pytest.raises(ValueError, match="2160-0"):
-        resolve(gone)
+        resolve(gone, sofa=False)
 
 
 def _protocol():
@@ -123,7 +123,7 @@ def _protocol():
 def test_frame_has_the_severity_columns_and_tv_rows():
     con = _db()
     spec = CompileSpec(time_zero=EventDef(domain="Visit", concept_ids=[10]), version="v2",
-                       severity=resolve(con))  # fmt: skip
+                       severity=resolve(con, sofa=False))  # fmt: skip
     cc = compile_protocol(_protocol(), spec)
     f = con.execute(cc.frame_sql).df().set_index("person_id")
     for col in ("age", "female", "emergency_admission", "vasopressor", "ventilation", "lactate",
