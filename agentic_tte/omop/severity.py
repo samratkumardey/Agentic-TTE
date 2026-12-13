@@ -19,11 +19,12 @@ if any is missing or misnamed.
   2026-12-13, SCORING item 39): the worst value of each component in the 24 h before time zero,
   scored as in mimic-code (PaO2 from arterial samples only: an arterial-blood code, or a
   blood code with a same-time sample-type record reading "art…"; mean arterial pressure
-  invasive or non-invasive), except that the cardiovascular score cannot be graded by vasopressor
-  dose (OMOP keeps no infusion rate: any vasopressor or inotrope running scores 3, otherwise a
-  mean arterial pressure below 70 mmHg scores 1) and the renal score uses creatinine only (no
-  urine output). A component with no value scores 0, as in mimic-code. Checked against
-  mimic-code's ``first_day_sofa`` by ``eval/e2b_sofa.py``.
+  invasive or non-invasive; a Glasgow Coma Scale whose verbal score reads "…-ETT", a patient
+  with a breathing tube, taken as normal, 15), except that the cardiovascular score cannot
+  be graded by vasopressor dose (OMOP keeps no infusion rate: any vasopressor or inotrope
+  running scores 3, otherwise a mean arterial pressure below 70 mmHg scores 1) and the renal
+  score uses creatinine only (no urine output). A component with no value scores 0, as in
+  mimic-code. Checked against mimic-code's ``first_day_sofa`` by ``eval/e2b_sofa.py``.
 
 Admission type is MIMIC-IV's ``admission_type``, kept by our ETL in the hospital visit's
 ``visit_source_value``; another OMOP source records it differently, and the column is then
@@ -65,6 +66,9 @@ SOFA_CODES: dict[str, tuple[tuple[str, ...], str]] = {
 # A blood-gas sample's type is its own record at the same time; arterial values start "art"
 # (MIMIC-IV: "ART."), as mimic-code's blood-gas table reads it.
 SPECIMEN_ARTERIAL = "art"
+# A verbal score charted as not testable because of a breathing tube ("No Response-ETT" in
+# MIMIC-IV): mimic-code then takes the Glasgow Coma Scale as normal (15).
+INTUBATED_VERBAL = "-ett"
 SOFA_COMPONENTS = ("respiration", "coagulation", "liver", "cardiovascular", "cns", "renal")
 
 
@@ -181,13 +185,17 @@ def sofa_sql(sev: SeveritySet, *, person: str = "c.person_id", t0: str = "c.t0",
     if "sofa_gcs" in it:
         gcs_parts.append(agg("min", "sofa_gcs"))
     if all(f"sofa_gcs_{k}" in it for k in ("eye", "verbal", "motor")):
+        ett = f"lower(coalesce(v.value_source_value, '')) LIKE '%{INTUBATED_VERBAL}%'"
+
         def part(k: str, a: str) -> str:
             t = mt.replace("r.", f"{a}.")
+            known = f"{a}.value_as_number IS NOT NULL" + (f" OR {ett}" if a == "v" else "")
             return (f"measurement {a} ON {a}.person_id = r.person_id AND "
                     f"{_in(f'{a}.measurement_concept_id', it[f'sofa_gcs_{k}'], descendants)} "
-                    f"AND {t} = {mt} AND {a}.value_as_number IS NOT NULL")
-        gcs_parts.append(
-            f"(SELECT min(r.value_as_number + v.value_as_number + m.value_as_number) "
+                    f"AND {t} = {mt} AND ({known})")
+        gcs_parts.append(  # intubated: the scale is taken as normal (15), as in mimic-code
+            f"(SELECT min(CASE WHEN {ett} THEN 15 ELSE "
+            f"r.value_as_number + v.value_as_number + m.value_as_number END) "
             f"FROM measurement r JOIN {part('verbal', 'v')} JOIN {part('motor', 'm')} "
             f"WHERE r.person_id = {person} AND "
             f"{_in('r.measurement_concept_id', it['sofa_gcs_eye'], descendants)} AND "

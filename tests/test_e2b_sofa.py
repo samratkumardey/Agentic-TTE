@@ -61,15 +61,20 @@ def _db():
         # cuff mean pressure of 60 -> cardiovascular 1
         (4, 15, t, 60.0), (4, 17, t, "ART."), (4, 2, t - H, 50.0),
         (5, 15, t, 30.0), (5, 17, t, "VEN."), (5, 2, t - H, 50.0), (5, 16, t, 60.0),
+        # person 6: eye 1, verbal 1 charted "No Response-ETT", motor 4: intubated, so the scale
+        # is taken as 15 (cns 0) rather than 6 (cns 3)
+        (6, 7, t, 1.0), (6, 8, t, (1.0, "No Response-ETT")), (6, 9, t, 4.0),
     ]
     meas = pd.DataFrame([{"person_id": p, "measurement_concept_id": c, "measurement_datetime": x,
                           "measurement_date": x.date(),
-                          "value_as_number": None if isinstance(v, str) else v,
-                          "value_source_value": v if isinstance(v, str) else None}
+                          "value_as_number": v[0] if isinstance(v, tuple)
+                          else None if isinstance(v, str) else v,
+                          "value_source_value": v[1] if isinstance(v, tuple)
+                          else v if isinstance(v, str) else None}
                          for p, c, x, v in m])  # fmt: skip
     detail = pd.DataFrame([{"person_id": i, "visit_detail_concept_id": 32037,
                             "visit_detail_start_datetime": INTIME,
-                            "visit_detail_start_date": INTIME.date()} for i in (1, 2, 3, 4, 5)])
+                            "visit_detail_start_date": INTIME.date()} for i in (1, 2, 3, 4, 5, 6)])
     drug = pd.DataFrame([{"person_id": 1, "drug_concept_id": 1321341,
                           "drug_exposure_start_datetime": t, "drug_exposure_start_date": t.date(),
                           "drug_exposure_end_datetime": t + 5 * H}])
@@ -90,6 +95,7 @@ def test_sofa_scored_by_hand():
     assert s.loc[3, "sofa"] == 0  # the platelet count is outside the window; nothing else
     assert s.loc[4, ["respiration", "sofa"]].tolist() == [2, 2]  # arterial sample, capped at 2
     assert s.loc[5, ["respiration", "cardiovascular", "sofa"]].tolist() == [0, 1, 1]
+    assert s.loc[6, ["cns", "sofa"]].tolist() == [0, 0]  # intubated: GCS taken as 15
 
 
 def test_resolve_needs_sofa_concepts():
@@ -154,3 +160,4 @@ def test_concept_diagnostic():
     assert "| 220052 Arterial BP mean (chart) | observation | 0 | – |" in md
     assert "| 2 | Inhaled oxygen concentration | LOINC | 3150-0 |" in md
     assert "### Blood gas specimen types (item 52033)" in md
+    assert "### GCS verbal values (item 223900)" in md

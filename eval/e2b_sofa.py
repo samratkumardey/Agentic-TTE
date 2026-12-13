@@ -6,7 +6,8 @@ Ours (``omop.severity.sofa_sql``) takes the worst value of each component from 6
 admission to 24 hours after it, mimic-code's first-day window. Known differences, named before
 the run: our cardiovascular score cannot use vasopressor doses (any vasopressor or inotrope
 scores 3), our renal score has no urine output, our ventilation is procedureevents (E2 (a)),
-and our Glasgow Coma Scale does not apply mimic-code's rule for intubated patients' verbal score.
+and our Glasgow Coma Scale applies mimic-code's rule for intubated patients only when the verbal
+score's text reads "-ETT" (added 2026-12-13 after the second result, item 39).
 
 Reported per component and for the total: patients compared, exact agreement, quadratic-
 weighted kappa (components), mean difference (ours minus mimic-code), and for the total the
@@ -37,7 +38,13 @@ import numpy as np
 import pandas as pd
 
 from agentic_tte.omop.gate import suppress
-from agentic_tte.omop.severity import SOFA_COMPONENTS, SPECIMEN_ARTERIAL, resolve, sofa_sql
+from agentic_tte.omop.severity import (
+    INTUBATED_VERBAL,
+    SOFA_COMPONENTS,
+    SPECIMEN_ARTERIAL,
+    resolve,
+    sofa_sql,
+)
 
 ICU = 32037
 PARTS = (*SOFA_COMPONENTS, "sofa")
@@ -174,6 +181,14 @@ FROM measurement WHERE measurement_source_value = '52033' GROUP BY 1, 2 ORDER BY
 LIMIT 15""").fetchall()
     lines += ["", "### Blood gas specimen types (item 52033)", "",
               "| Read as arterial | Value | Records |", "|---|---|---|"]
+    lines += [f"| {'yes' if r[0] else 'no'} | {r[1]} | {_n(r[2])} |" for r in rows]
+    rows = con.execute(f"""
+SELECT lower(coalesce(value_source_value, '')) LIKE '%{INTUBATED_VERBAL}%', value_source_value,
+       count(*)
+FROM measurement WHERE measurement_source_value = '223900' GROUP BY 1, 2 ORDER BY 3 DESC
+LIMIT 15""").fetchall()
+    lines += ["", "### GCS verbal values (item 223900)", "",
+              "| Read as intubated (GCS 15) | Value | Records |", "|---|---|---|"]
     lines += [f"| {'yes' if r[0] else 'no'} | {r[1]} | {_n(r[2])} |" for r in rows]
     like = " OR ".join(f"lower(c.concept_name) LIKE '%{w}%'" for w in NAMES)
     rows = con.execute(f"""
