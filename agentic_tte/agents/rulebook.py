@@ -7,7 +7,15 @@ each flag; both are recorded. Nothing here reads an outcome, a count by arm or a
 the design rules read the protocol, the concept rules the vocabulary and whole-database
 aggregates.
 
-Fixed rules, no LLM. A change is ``rulebook-v2`` in a new SCORING item (item 38)."""
+Fixed rules, no LLM. A change is ``rulebook-v2`` in a new SCORING item (item 38).
+
+``rulebook-v2`` (``rules="rulebook-v2"``, pipeline v2, SCORING item 39) is rulebook-v1 with:
+- RB-C1 from data-v3's choices (A1 ratio parts, A3 composite parts, A4 unit check);
+- RB-D5-v2: a composite primary outcome is defined by A3 (the first of its component events)
+  when every component has concepts, and the trial fails otherwise; the components are chosen
+  by data-v3's rule, so neither the whole composite nor its components are flagged (RB-C2);
+- a ratio criterion whose two parts data-v3 found is compiled by A1 and is not flagged (RB-C3).
+Everything else is rulebook-v1's."""
 
 from __future__ import annotations
 
@@ -20,7 +28,16 @@ from agentic_tte.protocol import TargetTrialProtocol
 from agentic_tte.protocol.models import Domain
 
 RULES_VERSION = "rulebook-v1"
+RULES_VERSION_V2 = "rulebook-v2"
 REVIEWER = f"{RULES_VERSION} (investigator review following rules; SCORING.md item 38)"
+
+
+def _reviewer(rules: str) -> str:
+    if rules == RULES_VERSION:
+        return REVIEWER
+    if rules == RULES_VERSION_V2:
+        return f"{rules} (investigator review following rules; SCORING.md items 38 and 39)"
+    raise ValueError(f"unknown rule book {rules!r}")
 _NULL = re.compile(r"\b(placebo|control|usual care|standard care|standard of care|sham|"
                    r"vehicle|no intervention)\b|^no\b", re.I)  # fmt: skip
 # data-v2 notes that mean the set is not the drafted concept (item 34): a name match, a
@@ -41,9 +58,10 @@ class RuleAnswer(BaseModel):
     answer: dict
     flags: list[Flag] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)  # what the rules did
+    rules: str = RULES_VERSION
 
     def to_markdown(self) -> str:
-        lines = [f"## Rule book ({RULES_VERSION}): {self.stage} review", ""]
+        lines = [f"## Rule book ({self.rules}): {self.stage} review", ""]
         lines += [f"- {n}" for n in self.notes] or ["- nothing to change"]
         if self.flags:
             lines += ["", "**Flagged for the user** (answer each, with a reason, in "
@@ -94,19 +112,19 @@ def _d3_edits(crit: dict) -> list[tuple[str, str]]:
 
 
 def design(protocol: TargetTrialProtocol, *, repair: dict | None = None,
-           failed_checks: list[str] = (), balance_confounders: list | None = None
-           ) -> RuleAnswer:  # fmt: skip
+           failed_checks: list[str] = (), balance_confounders: list | None = None,
+           rules: str = RULES_VERSION) -> RuleAnswer:  # fmt: skip
     """RB-D1 to RB-D7 on the protocol at design review."""
     from agentic_tte.graph.answers import compile_problems, edit_criteria
 
     notes: list[str] = []
     flags: list[Flag] = []
-    answer: dict = {"reviewer": REVIEWER, "confounders": None, "changes": {}}
+    answer: dict = {"reviewer": _reviewer(rules), "confounders": None, "changes": {}}
     if balance_confounders is not None and not failed_checks:  # RB-D6: the balance advice
         answer["confounders"] = balance_confounders
         answer["note"] = "RB-D6: the Clinician's balance advice applied"
         notes.append("RB-D6: the Clinician's balance advice applied (labelled)")
-        return RuleAnswer(stage="design", answer=answer, notes=notes)
+        return RuleAnswer(stage="design", answer=answer, notes=notes, rules=rules)
 
     arms = protocol.treatment_strategies
     n_t, n_c = sum(not a.is_comparator for a in arms), sum(a.is_comparator for a in arms)
@@ -143,8 +161,13 @@ def design(protocol: TargetTrialProtocol, *, repair: dict | None = None,
         else:
             notes.append(f"RB-D3/D4: {kind} {cid} does not compile ({why}); reported, not "
                          "applied")
-    notes.append("RB-D5: the primary outcome as drafted (a composite or an outcome with no "
-                 "concept fails the trial in this arm)")
+    if rules == RULES_VERSION_V2:
+        notes.append("RB-D5-v2: the primary outcome as drafted; a composite is the first of its "
+                     "component events when every component has concepts (A3), otherwise it "
+                     "fails the trial in this arm, as does an outcome with no concept")
+    else:
+        notes.append("RB-D5: the primary outcome as drafted (a composite or an outcome with no "
+                     "concept fails the trial in this arm)")
     notes.append("RB-D6: the Clinician v4 confounders as proposed")
     flagged_checks = {f.rule for f in flags}
     for check in failed_checks:  # RB-D7: a failed audit that no rule above answered
@@ -156,7 +179,7 @@ def design(protocol: TargetTrialProtocol, *, repair: dict | None = None,
                                   "or override it with a written reason"))  # fmt: skip
     if not answer["changes"]:
         del answer["changes"]
-    return RuleAnswer(stage="design", answer=answer, flags=flags, notes=notes)
+    return RuleAnswer(stage="design", answer=answer, flags=flags, notes=notes, rules=rules)
 
 
 # --- concept review -------------------------------------------------------------------------
@@ -188,19 +211,27 @@ def _unit_ok(threshold: str, data: str, analyte: str) -> bool:
     return d in {k.lower() for k in factors}
 
 
-def concepts(con, protocol: TargetTrialProtocol, book, template: dict) -> RuleAnswer:
+def concepts(con, protocol: TargetTrialProtocol, book, template: dict,
+             rules: str = RULES_VERSION) -> RuleAnswer:  # fmt: skip
     """RB-C1 to RB-C5 and RB-D2's check, from data-v2's choices (``book``, after
-    ``choose_in_data``) and the review's decisions template."""
+    ``choose_in_data``; data-v3's with rulebook-v2) and the review's decisions template."""
     from agentic_tte.agents.autonomy import _ICU_WORDS, ICU_VISIT, INPATIENT_VISIT, _persons
     from agentic_tte.omop.gate import concept_key
 
-    notes = ["RB-C1: data-v2's choices (item 34), as in the autonomous arm"]
+    v2 = rules == RULES_VERSION_V2
+    reviewer = _reviewer(rules)
+    data = "data-v3" if v2 else "data-v2"
+    notes = [f"RB-C1: {data}'s choices (item {39 if v2 else 34}), as in the autonomous arm"]
+    keys = {s.key for s in book.sets if s.concept_ids}
+    composite = {k.split("#", 1)[0] for k in keys if k.startswith("O:") and "#" in k}
+    ratio = {k.rsplit("#", 1)[0] for k in keys if k.endswith("#numerator")
+             and f"{k.rsplit('#', 1)[0]}#denominator" in keys}  # fmt: skip
     flags: list[Flag] = []
     decisions = {}
     for key, d in template["decisions"].items():
         if d["action"] == "approve":
             decisions[key] = {"action": "approve", "concept_ids": d["concept_ids"],
-                              "note": "RB-C1: data-v2's choice"}
+                              "note": f"RB-C1: {data}'s choice"}
         elif d["action"] == "surrogate":
             decisions[key] = {"action": "unmappable", "note": "RB-C5: the Clinician's "
                               "surrogate is not kept unless the user accepts it"}
@@ -212,6 +243,10 @@ def concepts(con, protocol: TargetTrialProtocol, book, template: dict) -> RuleAn
             decisions[key] = {"action": "unmappable", "note": "RB-C1: no concept in the data"}
     for s in book.sets:
         drafted = not any(m in (s.note or "") for m in _NOT_DRAFTED)
+        if v2 and s.scope == "outcome" and s.key.split("#", 1)[0] in composite:
+            continue  # RB-D5-v2: the composite and its parts are decided by A3
+        if v2 and s.scope == "eligibility" and s.key in ratio:
+            continue  # A1: compiled from its two parts
         if s.scope in ("treatment", "outcome"):
             component = s.key.split(":")[-1]
             if s.scope == "treatment" and _null_arm(component):
@@ -256,34 +291,42 @@ def concepts(con, protocol: TargetTrialProtocol, book, template: dict) -> RuleAn
                               "fails"))  # fmt: skip
     notes.append("RB-D2: time zero by tz-v1" + (" (flagged)" if any(
         f.rule == "RB-D2" for f in flags) else ""))  # fmt: skip
-    answer = {"decisions": {"reviewer": REVIEWER, "decisions": decisions}, "spec": None}
-    return RuleAnswer(stage="concepts", answer=answer, flags=flags, notes=notes)
+    if v2 and composite:
+        notes.append("RB-D5-v2: composite outcome(s) " + ", ".join(sorted(composite))
+                     + " defined by A3 from data-v3's component choices (not flagged)")
+    if v2 and ratio:
+        notes.append("RB-C3/A1: ratio criteria " + ", ".join(sorted(ratio))
+                     + " compiled from their two parts (not flagged)")
+    answer = {"decisions": {"reviewer": reviewer, "decisions": decisions}, "spec": None}
+    return RuleAnswer(stage="concepts", answer=answer, flags=flags, notes=notes, rules=rules)
 
 
 # --- gate and sign-off ----------------------------------------------------------------------
 
-def gate() -> RuleAnswer:
-    return RuleAnswer(stage="gate", answer={"proceed": True, "reviewer": REVIEWER,
+def gate(rules: str = RULES_VERSION) -> RuleAnswer:
+    return RuleAnswer(stage="gate", answer={"proceed": True, "reviewer": _reviewer(rules),
                                             "note": "G: amber proceeds; limitations listed"},
-                      notes=["G: amber proceeds with its limitations listed"])  # fmt: skip
+                      notes=["G: amber proceeds with its limitations listed"],
+                      rules=rules)  # fmt: skip
 
 
 REQUIRED_SECTIONS = ("## Reviews", "## Run log", "## Limitations")
 
 
-def signoff(report: str) -> RuleAnswer:
+def signoff(report: str, rules: str = RULES_VERSION) -> RuleAnswer:
     """RB-S: signed off when the run finished under the rules and the report is complete;
     returned only for a pipeline error (a missing section), never for the estimate."""
     missing = [s for s in REQUIRED_SECTIONS if s not in report]
     if missing:
         return RuleAnswer(stage="signoff", answer={
-            "approve": False, "reviewer": REVIEWER,
+            "approve": False, "reviewer": _reviewer(rules),
             "note": "RB-S: returned for a pipeline error: missing " + ", ".join(missing)},
-            notes=[f"RB-S: report incomplete ({', '.join(missing)})"])  # fmt: skip
+            notes=[f"RB-S: report incomplete ({', '.join(missing)})"], rules=rules)  # fmt: skip
     return RuleAnswer(stage="signoff", answer={
-        "approve": True, "reviewer": REVIEWER,
-        "note": "RB-S: the run finished under rulebook-v1 and the report is complete; the "
-                "estimate was not read"}, notes=["RB-S: signed off by the rules"])  # fmt: skip
+        "approve": True, "reviewer": _reviewer(rules),
+        "note": f"RB-S: the run finished under {rules} and the report is complete; the "
+                "estimate was not read"}, notes=["RB-S: signed off by the rules"],
+        rules=rules)  # fmt: skip
 
 
 def check_reasons(flags: list[dict], reasons: dict) -> list[str]:

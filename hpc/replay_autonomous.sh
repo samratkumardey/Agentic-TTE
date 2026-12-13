@@ -19,12 +19,23 @@
 # The balance advice can call the model, so every trial starts a fresh Ollama with the scored
 # settings (OLLAMA_NUM_PARALLEL=1) and its own LLM cache, and the session needs a whole GPU.
 # A trial is never rerun once it has a result: a run that stopped or failed counts (item 33).
+#
+# Pipeline v2 (SCORING item 39): ATTE_PIPELINE=v2 adds --pipeline v2 (data-v3, compiler-v2
+# with the severity set, statistician-v2's S-MI primary); the label defaults to
+# mimic-autonomous-v2-dev (step 3, the core development run). Refused until item 39 is
+# confirmed. v1 runs are unchanged.
+#   ATTE_PIPELINE=v2 bash hpc/replay_autonomous.sh
 set -uo pipefail
 [[ -n "${ATTE_PROJECT_DIR:-}" ]] || { echo "[atte] source hpc/env.sh first"; exit 1; }
 # shellcheck source=/dev/null
 source hpc/exit_run_common.sh
 
-LABEL="${ATTE_REPLAY_LABEL:-mimic-autonomous-2}"
+PIPELINE="${ATTE_PIPELINE:-v1}"
+case "$PIPELINE" in
+  v1) LABEL="${ATTE_REPLAY_LABEL:-mimic-autonomous-2}" ;;
+  v2) LABEL="${ATTE_REPLAY_LABEL:-mimic-autonomous-v2-dev}" ;;
+  *) echo "[atte] ATTE_PIPELINE is v1 or v2, not $PIPELINE"; exit 2 ;;
+esac
 DRAFTS="${ATTE_DRAFTS:-runs/exit-H100-core/qwen3_32b/rep1}"
 SHEETS="${ATTE_CLINICIAN_SHEETS:-runs/exit-A100-core-clinician-v4/qwen3_32b/rep1}"
 CDM="${ATTE_CDM:-${ATTE_OMOP_DIR:-}/mimiciv-3.1-cdm54-19365483.duckdb}"
@@ -46,7 +57,8 @@ if [[ "${1:-}" == status ]]; then
 fi
 
 # The rules must be confirmed before any trial runs (items 34 to 36).
-for item in 34 35 36; do
+ITEMS="34 35 36"; [[ "$PIPELINE" == v2 ]] && ITEMS="34 35 36 39"
+for item in $ITEMS; do
   grep -qE "^  $item\. .*confirmed by the user on" eval/SCORING.md || {
     echo "[atte] SCORING.md item $item is not confirmed: no autonomous run before it is"; exit 1; }
 done
@@ -90,7 +102,8 @@ for t in $TRIALS; do
     echo "draft=$DRAFTS/$t.protocol.json"
     echo "clinician_sheet=$SHEETS/$t.clinician.json"
     echo "policy=$POLICY sha256=$(sha256sum "$POLICY" | cut -c1-16)"
-    echo "flags=--repair --autonomy --balance-advice --s8 --bootstrap 500"
+    echo "flags=--repair --autonomy --balance-advice --s8 --bootstrap 500 --pipeline $PIPELINE"
+    echo "pipeline=$PIPELINE"
     echo "gpu=$(exit_gpu_query --query-gpu=name,memory.total --format=csv,noheader)"
     echo "cuda_visible_devices=${CUDA_VISIBLE_DEVICES:-}"
     echo "ollama_version=$(curl -sf "$ATTE_OLLAMA_HOST/api/version")"
@@ -102,6 +115,7 @@ for t in $TRIALS; do
   uv run agentic-tte replay start --out "$OUT" --db "$CDM" --protocol "$DRAFTS/$t.protocol.json" \
     --clinician-sheet "$SHEETS/$t.clinician.json" --classification deidentified --approved \
     --bootstrap 500 --s8 --repair --autonomy --balance-advice --auto "$POLICY" \
+    --pipeline "$PIPELINE" \
     2>&1 | tee -a "$OUT/steps.log"
   rc=${PIPESTATUS[0]}
   echo "finished=$(date -Is) exit=$rc" >> "$OUT/manifest.txt"

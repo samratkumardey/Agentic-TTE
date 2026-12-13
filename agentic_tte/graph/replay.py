@@ -249,7 +249,7 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                  s8: bool = False, clinician_sheet=None,
                  clinician_source: str | None = None, repair: bool = False,
                  contrast: str | None = None, autonomy: bool = False,
-                 rulebook: bool = False):  # fmt: skip
+                 rulebook: bool = False, pipeline: str = "v1"):  # fmt: skip
     """Compile the Replay graph over an open OMOP connection. A checkpointer is needed for
     the human reviews (``InMemorySaver`` in tests, ``SqliteSaver`` for the CLI); with
     ``auto`` covering every stage, the run needs none. ``abbreviations``: an
@@ -272,8 +272,20 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
     answer without a compile spec gets time zero from ``time_zero_spec``.
     ``rulebook``: the secondary arm (SCORING.md item 38): the design, concept, gate and sign-off
     reviews are answered by ``agents.rulebook``; a stage with flags pauses for the user, who
-    answers them with a reason each. Needs ``autonomy`` (data-v2 and tz-v1 are its start)."""
+    answers them with a reason each. Needs ``autonomy`` (data-v2 and tz-v1 are its start).
+    ``pipeline``: "v1" (the default, items 33 to 38, unchanged) or "v2" (SCORING item 39): the
+    data rules are data-v3, the compile spec is compiler-v2 with the standard severity set
+    (``omop.severity``, resolved from the vocabulary at compile time) and its grace-period
+    values, the analysis is statistician-v2's S-MI primary (``analyze_mi``), and the rule book
+    is rulebook-v2."""
     context = context or DataContext()
+    if pipeline not in ("v1", "v2"):
+        raise ValueError(f"unknown pipeline {pipeline!r}")
+    v2 = pipeline == "v2"
+    if v2:
+        from agentic_tte.agents.rulebook import RULES_VERSION_V2 as RB_RULES
+    else:
+        from agentic_tte.agents.rulebook import RULES_VERSION as RB_RULES
     if rulebook and (auto is not None or not autonomy):
         raise ValueError("the rule book needs autonomy=True and no AutoApprove policy")
     with_clinician = literature is not None or clinician_sheet is not None
@@ -287,13 +299,13 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
         if auto is not None and stage in auto.stages:
             return auto.answer(stage, payload), True
         if rule is not None:
-            from agentic_tte.agents.rulebook import RULES_VERSION, check_reasons
+            from agentic_tte.agents.rulebook import check_reasons
 
             if not rule.flags:
                 return rule.answer, "rule"
             flags = [f.model_dump(mode="json") for f in rule.flags]
             payload = {**payload, "rulebook": {
-                "version": RULES_VERSION, "answer": rule.answer, "flags": flags,
+                "version": rule.rules, "answer": rule.answer, "flags": flags,
                 "md": rule.to_markdown(), **({"spec": payload.pop("rulebook_spec")}
                                              if "rulebook_spec" in payload else {})}}
             payload["ask"] = ("The rule book flagged " + ", ".join(f["id"] for f in flags)
@@ -309,7 +321,7 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
     def _rb_gate():
         from agentic_tte.agents import rulebook as rb
 
-        return rb.gate()
+        return rb.gate(RB_RULES)
 
     def rule_md(state: ReplayState, rule) -> dict:
         return {"rulebook_md": (state.get("rulebook_md") or "") + rule.to_markdown() + "\n"}
@@ -407,7 +419,7 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
 
             rule = rb.design(p, repair=state.get("repair"), failed_checks=failed,
                              balance_confounders=payload.get("proposed_confounders")
-                             if pending_advice else None)  # fmt: skip
+                             if pending_advice else None, rules=RB_RULES)  # fmt: skip
             extra = rule_md(state, rule)
         answer, is_auto = review("design", payload, rule)
         if rule is not None and rule.flags:  # the user's answer starts from the rule answer
@@ -448,10 +460,15 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
         out = {"book": book.model_dump(mode="json"), "log": [f"concepts proposed: "
                                                              f"{book.summary()}"]}  # fmt: skip
         if autonomy:
-            from agentic_tte.agents.autonomy import check_visits, choose_in_data
+            from agentic_tte.agents.autonomy import (
+                DATA_RULES,
+                DATA_RULES_V3,
+                check_visits,
+                choose_in_data,
+            )
 
             check_visits(con)
-            book, notes = choose_in_data(con, book, p)
+            book, notes = choose_in_data(con, book, p, rules=DATA_RULES_V3 if v2 else DATA_RULES)
             out |= {"book": book.model_dump(mode="json"),
                     "autonomy_md": notes.to_markdown("Concepts chosen from the data"),
                     "log": [*out["log"], f"data rules ({notes.rules}): {len(notes.notes)} "
@@ -494,11 +511,11 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
             from agentic_tte.agents import rulebook as rb
             from agentic_tte.agents.autonomy import time_zero_spec
 
-            rule = rb.concepts(con, p, book, template)
+            rule = rb.concepts(con, p, book, template, rules=RB_RULES)
             rmd = rule_md(state, rule)
             if rule.flags:  # tz-v1's spec for the rule decisions, for spec.json
                 payload["rulebook_spec"] = time_zero_spec(p, apply_decisions(
-                    book, rule.answer["decisions"]).gate_sets())[0]
+                    book, rule.answer["decisions"]).gate_sets(), version=pipeline)[0]
         answer, is_auto = review("concepts", payload, rule)
         if rule is not None and rule.flags and not any(f.rule == "RB-D2" for f in rule.flags):
             answer = {**answer, "spec": None}  # tz-v1 again, on the user's final sets
@@ -509,7 +526,7 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                 raise ValueError("the concept answer needs a compile spec (time zero)")
             from agentic_tte.agents.autonomy import time_zero_spec
 
-            answer["spec"], tz = time_zero_spec(p, reviewed.gate_sets())
+            answer["spec"], tz = time_zero_spec(p, reviewed.gate_sets(), version=pipeline)
             extra = {"autonomy_md": (state.get("autonomy_md") or "")
                      + tz.to_markdown("Time zero by rule"),
                      "log": [f"time zero by rule ({tz.rules}): "
@@ -527,10 +544,19 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
         tables = {r[0].lower() for r in con.execute(
             "SELECT table_name FROM information_schema.tables").fetchall()}  # fmt: skip
         spec = spec.model_copy(update={"descendants": "concept_ancestor" in tables})
+        log = []
+        if v2:  # compiler-v2 with the standard severity set (item 39, B2), from the vocabulary
+            from agentic_tte.omop.severity import resolve
+
+            sev = resolve(con)
+            spec = spec.model_copy(update={"version": "v2", "severity": sev})
+            log.append(f"compiler-v2 with severity set {sev.rules}: "
+                       + ", ".join(sorted(k for k in sev.items if not k.startswith("sofa_")))
+                       + ", sofa")  # fmt: skip
         cc = compile_protocol(_p(state), spec)
         n = {s: sum(c.status == s for c in cc.criteria)
              for s in ("compiled", "not_compiled", "not_emulable")}  # fmt: skip
-        return {"compiled": cc.model_dump(mode="json"), "log": [f"compiled: {n}"]}
+        return {"compiled": cc.model_dump(mode="json"), "log": [*log, f"compiled: {n}"]}
 
     def audit_node(state: ReplayState) -> dict:
         cc = CompiledCohort.model_validate(state["compiled"])
@@ -630,7 +656,7 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                         "flagged confounders"]}  # fmt: skip
 
     def analyze_node(state: ReplayState) -> dict:
-        from agentic_tte.agents.statistician import analyze
+        from agentic_tte.agents.statistician import analyze, analyze_mi
 
         cc = CompiledCohort.model_validate(state["compiled"])
         if cc.frame_sql is None:
@@ -638,9 +664,17 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                             + ")"]}  # fmt: skip
         frame = con.execute(cc.frame_sql).df()  # stays here; only aggregates go to the state
         confounders = _confounders(cc)
-        res = analyze(frame, _p(state), confounders=confounders, horizon_days=cc.horizon_days,
-                      n_bootstrap=n_bootstrap,
-                      active_comparator=cc.design == "active_comparator")  # fmt: skip
+        if v2:  # statistician-v2: S-MI primary with the grace-period values (item 39, B1, B2)
+            tv = con.execute(cc.tv_sql).df() if cc.tv_sql else None
+            res = analyze_mi(frame, _p(state), confounders=confounders,
+                             horizon_days=cc.horizon_days, n_bootstrap=n_bootstrap,
+                             active_comparator=cc.design == "active_comparator", tv=tv,
+                             tv_covariates=cc.tv_columns[2:] if tv is not None else None)
+            del tv
+        else:
+            res = analyze(frame, _p(state), confounders=confounders,
+                          horizon_days=cc.horizon_days, n_bootstrap=n_bootstrap,
+                          active_comparator=cc.design == "active_comparator")  # fmt: skip
         p = res.primary
         msg = f"primary {res.primary_method}: HR {p.hr:.3f} ({p.lower:.3f}-{p.upper:.3f})" \
             if p else "no estimate"  # fmt: skip
@@ -656,8 +690,13 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
         if autos:
             parts += [f"> **AUTO-APPROVED BENCHMARK RUN.** No person reviewed: "
                       f"{', '.join(autos)}. Not for clinical use.", ""]
+        if v2:
+            parts += ["> **PIPELINE v2** (SCORING.md item 39): data-v3, compiler-v2 with the "
+                      "standard severity set, statistician-v2 (S-MI primary, Crump trimming, "
+                      "sequential clone-censor weights)"
+                      + (", rulebook-v2" if rulebook else "") + ".", ""]  # fmt: skip
         if rulebook:
-            parts += ["> **RULE-GUIDED REVIEW** (secondary arm, rulebook-v1, SCORING.md item 38): "
+            parts += [f"> **RULE-GUIDED REVIEW** (secondary arm, {RB_RULES}, SCORING.md item 38): "
                       "the reviews were answered by fixed rules; the user answered only the "
                       "items the rules flagged, each with a reason. Investigator review "
                       "following rules, not clinician review.", ""]
@@ -717,7 +756,7 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
         if rulebook:
             from agentic_tte.agents import rulebook as rb
 
-            rule = rb.signoff(state["report"])
+            rule = rb.signoff(state["report"], RB_RULES)
         answer, is_auto = review("signoff", {
             "stage": "signoff", "report": state["report"],
             "ask": "Sign off the report? {\"approve\": true|false, \"reviewer\": \"...\", "

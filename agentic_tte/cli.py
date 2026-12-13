@@ -760,7 +760,8 @@ def _replay_graph(run: dict, llm=None):
                          repair=bool(run.get("repair")),
                          contrast=run.get("contrast"),
                          autonomy=bool(run.get("autonomy")),
-                         rulebook=bool(run.get("rulebook")))  # fmt: skip
+                         rulebook=bool(run.get("rulebook")),
+                         pipeline=run.get("pipeline") or "v1")  # fmt: skip
     return graph, {"configurable": {"thread_id": "replay"}}
 
 
@@ -894,6 +895,10 @@ def replay_start(
                                               "reviews are answered by rulebook-v1, and a "
                                               "stage pauses only for the items it flags. "
                                               "Needs --autonomy, not --auto."),
+    pipeline: str = typer.Option("v1", help="v1 (items 33 to 38, the default) or v2 (SCORING "
+                                            "item 39: data-v3, compiler-v2 with the severity "
+                                            "set, statistician-v2's S-MI primary, "
+                                            "rulebook-v2). Needs --autonomy for v2."),
 ):
     """Start a Replay. It stops at each clinician review; continue with `replay resume`."""
     if (nct is None) == (protocol is None):
@@ -935,14 +940,21 @@ def replay_start(
         typer.echo(f"Repair agent on; contrast: {run['contrast'] or 'none (arms flagged)'}",
                    err=True)  # fmt: skip
     run["autonomy"] = autonomy
+    if pipeline not in ("v1", "v2") or (pipeline == "v2" and not autonomy):
+        typer.echo("--pipeline is v1 or v2, and v2 needs --autonomy", err=True)
+        raise typer.Exit(2)
+    run["pipeline"] = pipeline
+    if pipeline == "v2":
+        typer.echo("PIPELINE v2 (SCORING item 39): data-v3, compiler-v2 with severity, "
+                   "statistician-v2 (S-MI primary)", err=True)  # fmt: skip
     if rulebook and (not autonomy or policy is not None):
         typer.echo("--rulebook needs --autonomy and no --auto", err=True)
         raise typer.Exit(2)
     if rulebook:
-        from agentic_tte.agents.rulebook import RULES_VERSION
+        from agentic_tte.agents.rulebook import RULES_VERSION, RULES_VERSION_V2
 
-        run["rulebook"] = RULES_VERSION
-        typer.echo(f"RULE BOOK {RULES_VERSION}: reviews answered by rules; the run pauses "
+        run["rulebook"] = RULES_VERSION_V2 if pipeline == "v2" else RULES_VERSION
+        typer.echo(f"RULE BOOK {run['rulebook']}: reviews answered by rules; the run pauses "
                    "only for flagged items", err=True)  # fmt: skip
     (out / "run.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
     if nct is not None or literature is not None or surrogates or balance_advice:
