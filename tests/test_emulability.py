@@ -36,3 +36,39 @@ def test_check_and_trial_label():
     assert any("treatment: label" in p for p in em.problems(d))
     d["trials"].pop()
     assert any("trial missing" in p for p in em.problems(d))
+
+
+def test_workbook_round_trip(tmp_path):
+    sys.path.insert(0, str(Path(__file__).parents[1] / "eval"))
+    import emulability_xlsx as ex
+    from openpyxl import load_workbook
+
+    path = ex.build(tmp_path / "rating.xlsx")
+    wb = load_workbook(path)
+    assert wb.sheetnames == ["Instructions", "Rater", "Labels"]
+    ws = wb["Labels"]
+    assert ws["B3"].value == "NCT00148278" and ws["B24"].value and ws["B25"].value is None
+    assert ws["E3"].hyperlink.target == "https://clinicaltrials.gov/study/NCT00148278"
+    assert ws.data_validations.dataValidation[0].formula1 == '"emulable,not emulable"'
+    assert ws["O3"].value.startswith('=IF(COUNTA(F3,H3,J3,L3)<4,"incomplete"')
+    assert "set" not in {c.value for c in ws[1]} and "Set" not in {c.value for c in ws[1]}
+    # a clinician fills it in
+    r = wb["Rater"]
+    r["B2"], r["B3"], r["B4"] = "Dr A", "Intensivist", "2026-12-20"
+    for row in range(3, 25):
+        for c in "FHJL":
+            ws[f"{c}{row}"] = "emulable"
+        for c in "GIKM":
+            ws[f"{c}{row}"] = "recorded"
+    ws["J3"] = "Not emulable"
+    ws["K3"] = "not recorded"
+    wb.save(path)
+    d = ex.read(path)
+    assert em.problems(d) == []
+    t = next(t for t in d["trials"] if t["nct_id"] == "NCT00148278")
+    assert t["components"]["primary_outcome"] == {"label": "not_emulable",
+                                                  "reason": "not recorded"}
+    assert em.trial_label(t) == "not_emulable" and t["set"] == "breadth"
+    ws["F4"] = "maybe"
+    wb.save(path)
+    assert any("treatment: label" in p for p in em.problems(ex.read(path)))

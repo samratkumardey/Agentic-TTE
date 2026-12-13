@@ -3,7 +3,11 @@
 ``python eval/emulability.py template`` writes ``eval/reference/emulability.json`` with every
 trial's registry identity and empty labels (it refuses to overwrite a file that has labels).
 ``python eval/emulability.py check`` says what is still missing or invalid, and prints each
-trial's derived label once the file is complete. The file never holds anything the pipeline
+trial's derived label once the file is complete.
+``python eval/emulability.py xlsx`` writes the clinician's workbook
+(``eval/reference/emulability_rating.xlsx``); ``python eval/emulability.py from-xlsx <file>``
+turns a filled workbook into ``emulability.json`` and checks it.
+The file never holds anything the pipeline
 produced (drafts, concepts, gate results, counts by arm, estimates), and no part of the
 pipeline reads it.
 """
@@ -17,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = ROOT / "eval/reference/emulability.json"
 SELECTION = ROOT / "eval/reference/replay_selection.json"
+XLSX = ROOT / "eval/reference/emulability_rating.xlsx"
 # Item 39's held-out breadth set: the breadth trials with a verified estimate (item 13).
 BREADTH = ["NCT02467621", "NCT05277896", "NCT00314704", "NCT03096314", "NCT02509078",
            "NCT04010630", "NCT03872011", "NCT00148278", "NCT01760967", "NCT01284452"]
@@ -78,6 +83,17 @@ def trial_label(t: dict) -> str:
 
 def main() -> None:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if cmd in ("xlsx", "from-xlsx"):
+        sys.path.insert(0, str(Path(__file__).parent))
+        import emulability_xlsx as ex
+
+        if cmd == "xlsx":
+            print(f"wrote {ex.build(XLSX)}")
+            return
+        d = ex.read(Path(sys.argv[2]))
+        LABELS.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", "utf-8")
+        print(f"wrote {LABELS}")
+        cmd = "check"
     if cmd == "template":
         if LABELS.exists() and any(c["label"] for t in json.loads(LABELS.read_text("utf-8"))
                                    ["trials"] for c in t["components"].values()):  # fmt: skip

@@ -8,7 +8,7 @@ MIMIC-IV (version 3.1) holds the structured records of ICU and hospital stays at
 
 ## What to label
 
-The file is `eval/reference/emulability.json`. For each trial, open its registry page (the `registry` link) and the main publication if you need it. Then label four parts:
+Fill in the Excel workbook `eval/reference/emulability_rating.xlsx` (its Labels sheet has a drop-down for each label; the same instructions are on its first sheet). For each trial, open its registry page (the `registry` link) and the main publication if you need it. Then label four parts:
 
 | Part | Question |
 |---|---|
@@ -29,10 +29,4 @@ Please do not look at anything this project's pipeline produced: its drafted pro
 
 ## When you are done
 
-Fill in `rater` (name, role, date), then run:
-
-```
-python eval/emulability.py check
-```
-
-It lists anything missing. When nothing is missing, the file is frozen (committed) before the breadth run starts, and it is not changed afterwards.
+Fill in your name, role and the date on the Rater sheet and return the workbook. It is converted with `python eval/emulability.py from-xlsx <workbook>`, which lists anything missing. When nothing is missing, the file is frozen (committed) before the breadth run starts, and it is not changed afterwards.
