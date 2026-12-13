@@ -38,6 +38,15 @@ def _e(rr: float) -> float:
     return rr + math.sqrt(rr * (rr - 1))
 
 
+def evalue_rr(rr: float, lower: float | None = None,
+              upper: float | None = None) -> dict[str, float]:  # fmt: skip
+    """E-values for a risk ratio and its confidence limit closest to 1 (VanderWeele 2017)."""
+    out = {"evalue": _e(rr)}
+    if lower is not None and upper is not None:
+        out["evalue_ci"] = 1.0 if lower <= 1 <= upper else _e(upper if rr < 1 else lower)
+    return out
+
+
 def evalue_hr(hr: float, lower: float | None = None, upper: float | None = None, *,
               rare_outcome: bool = False) -> dict[str, float]:  # fmt: skip
     """E-values for a hazard ratio and its confidence limit closest to 1. For a common outcome

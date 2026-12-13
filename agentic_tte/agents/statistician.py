@@ -28,10 +28,13 @@ from pydantic import BaseModel, Field
 from agentic_tte.omop.gate import SMALL_CELL, suppress
 from agentic_tte.protocol.models import TargetTrialProtocol
 from agentic_tte.stats import (
+    CRUMP,
     SMD_THRESHOLD,
     ccw_hr,
     cox_hr,
+    crump_keep,
     evalue_hr,
+    evalue_rr,
     iptw_weights,
     match_nearest,
     ph_test,
@@ -71,6 +74,11 @@ class AnalysisResult(BaseModel):
     horizon_days: float | None = None
     immortal_time_risk: bool = False
     notes: list[str] = Field(default_factory=list)
+    # statistician-v2 (SCORING item 39); left at their defaults by v1
+    version: str = "v1"
+    trimmed: dict[str, int | str] = Field(default_factory=dict)  # B3: removed per arm
+    max_smd_after: float | None = None  # B4
+    residual_imbalance: bool | None = None  # B4: a weighted SMD at or above the threshold
 
     @property
     def primary(self) -> Estimate | None:
@@ -118,6 +126,14 @@ class AnalysisResult(BaseModel):
         if self.evalue:
             ci = f", CI limit {self.evalue['evalue_ci']:.2f}" if "evalue_ci" in self.evalue else ""
             lines.append(f"E-value of the primary estimate: {self.evalue['evalue']:.2f}{ci}.")
+        if self.trimmed:
+            lines.append(f"Crump trimming (propensity {CRUMP[0]:g} to {CRUMP[1]:g}): removed "
+                         f"{self.trimmed['treatment']} treated and {self.trimmed['comparator']} "
+                         "comparator patients; the estimand is the effect in the remaining "
+                         "population.")  # fmt: skip
+        if self.residual_imbalance is not None:
+            lines.append(f"Bias diagnostics (v2): largest weighted SMD {self.max_smd_after:.3f}"
+                         + (" (RESIDUAL IMBALANCE)" if self.residual_imbalance else "") + ".")
         lines.append(f"Analysed {suppress(self.n_analysed)} of {suppress(self.n_frame)} "
                      f"({suppress(self.dropped_missing)} left out for a missing confounder).")
         lines += [""] + [f"- {n}" for n in self.notes]
@@ -137,15 +153,30 @@ def _grace_days(protocol: TargetTrialProtocol) -> float | None:
 
 def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: list[str],
             horizon_days: float | None = None, n_bootstrap: int = 0,
-            active_comparator: bool = False) -> AnalysisResult:  # fmt: skip
+            active_comparator: bool = False, version: str = "v1") -> AnalysisResult:  # fmt: skip
     """Estimate the treatment effect in an analysis frame (``treated``, ``treat_start``,
     ``time``, ``event`` and the confounder columns). ``active_comparator``: the frame follows
     each patient from the strategy started first (``CompiledCohort.design``), so there is no
-    time between time zero and initiation to handle and clone-censor-weight does not apply."""
+    time between time zero and initiation to handle and clone-censor-weight does not apply.
+
+    ``version="v2"`` (SCORING item 39, statistician-v2): B3 removes patients whose propensity
+    score lies outside ``CRUMP`` before any estimate, and B4 records the largest weighted SMD
+    and a residual-imbalance label, plus the E-value of the risk ratio. v1 is unchanged."""
+    if version not in ("v1", "v2"):
+        raise ValueError(f"unknown statistician version {version!r}")
     d = frame.dropna(subset=confounders).reset_index(drop=True)
+    n_cc = len(d)
+    trimmed: dict[str, int | str] = {}
+    if version == "v2" and confounders and d.treated.nunique() == 2:
+        keep = crump_keep(propensity_scores(d, confounders, "treated"))
+        gone = d[~keep]
+        trimmed = {"treatment": suppress(int(gone.treated.sum())),
+                   "comparator": suppress(int((1 - gone.treated).sum()))}  # fmt: skip
+        d = d[keep].reset_index(drop=True)
     res = AnalysisResult(n_frame=len(frame), n_analysed=len(d),
-                         dropped_missing=len(frame) - len(d), confounders=confounders,
-                         horizon_days=horizon_days)  # fmt: skip
+                         dropped_missing=len(frame) - n_cc, confounders=confounders,
+                         horizon_days=horizon_days, version=version,
+                         trimmed=trimmed)  # fmt: skip
     for label, g in (("treatment", d[d.treated == 1]), ("comparator", d[d.treated == 0])):
         res.arms[label] = {"patients": suppress(len(g)), "events": suppress(int(g.event.sum()))}
     n1, n0 = int(d.treated.sum()), int((1 - d.treated).sum())
@@ -226,6 +257,17 @@ def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: 
             res.notes.append(f"risk measures failed: {e}")
     if res.smd_after and max(res.smd_after.values()) >= SMD_THRESHOLD:
         res.notes.append("residual imbalance after weighting: interpret with caution")
+    if version == "v2":
+        if res.smd_after:
+            res.max_smd_after = float(max(res.smd_after.values()))
+            res.residual_imbalance = res.max_smd_after >= SMD_THRESHOLD
+        rm = res.risk_measures or {}
+        lohi = (rm.get("ci") or {}).get("rr")
+        if rm.get("rr") and lohi:
+            res.evalue.update({f"rr_{k}": v for k, v in evalue_rr(rm["rr"], *lohi).items()})
+        if trimmed:
+            res.notes.append(f"Crump trimming (B3): the estimand is the effect among patients "
+                             f"with a propensity score from {CRUMP[0]:g} to {CRUMP[1]:g}")
     return res
 
 

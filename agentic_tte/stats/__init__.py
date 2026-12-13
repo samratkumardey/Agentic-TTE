@@ -2,8 +2,10 @@
 it never computes a number itself (PLAN.md §1)."""
 
 from agentic_tte.stats.balance import (
+    CRUMP,
     SMD_THRESHOLD,
     MatchResult,
+    crump_keep,
     iptw_weights,
     match_nearest,
     propensity_scores,
@@ -11,7 +13,7 @@ from agentic_tte.stats.balance import (
 )
 from agentic_tte.stats.bootstrap import RiskMeasures, risk_measures
 from agentic_tte.stats.ccw import ccw_hr, clone_censor_weight
-from agentic_tte.stats.design import evalue_hr, sample_size, schoenfeld_events
+from agentic_tte.stats.design import evalue_hr, evalue_rr, sample_size, schoenfeld_events
 from agentic_tte.stats.survival import (
     HazardRatio,
     cox_hr,
@@ -23,6 +25,7 @@ from agentic_tte.stats.survival import (
 )
 
 __all__ = [
+    "CRUMP",
     "SMD_THRESHOLD",
     "HazardRatio",
     "MatchResult",
@@ -30,7 +33,9 @@ __all__ = [
     "ccw_hr",
     "clone_censor_weight",
     "cox_hr",
+    "crump_keep",
     "evalue_hr",
+    "evalue_rr",
     "interaction_p",
     "iptw_weights",
     "km_risk",

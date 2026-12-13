@@ -34,6 +34,16 @@ def propensity_scores(df: pd.DataFrame, covariates: list[str], treatment: str) -
     return pd.Series(model.predict_proba(_design(df, covariates))[:, 1], index=df.index, name="ps")
 
 
+CRUMP = (0.1, 0.9)  # SCORING item 39, B3 (statistician-v2): Crump et al. 2009
+
+
+def crump_keep(ps: pd.Series, bounds: tuple[float, float] = CRUMP) -> pd.Series:
+    """True for patients whose propensity score lies inside ``bounds`` (inclusive): the
+    population in which both strategies are plausible. The estimand becomes the effect in that
+    population, which the report must say."""
+    return (ps >= bounds[0]) & (ps <= bounds[1])
+
+
 def iptw_weights(ps: pd.Series, treated: pd.Series, *, stabilized: bool = True,
                  truncate: tuple[float, float] | None = (0.01, 0.99)) -> pd.Series:  # fmt: skip
     """ATE weights. Stabilized: P(A=a) / P(A=a | X). Truncation clips weights at the given
