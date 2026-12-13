@@ -21,6 +21,19 @@ concept review, made instead by fixed rules, recorded and labelled.
   atoms (its measurement alternatives are then conditions at time zero). Named anchors map to
   one of these events, or to hospital or ICU admission, or are left out.
 
+``rules="data-v3"`` (SCORING item 39; data-v2 unchanged) adds, after data-v2's choices:
+- **A1 ratio parts:** a measurement named as a ratio of two ("PaO2 / FiO2") that data-v2 left
+  without concepts is searched as its two parts, each chosen by data-v2's rule, and kept as
+  the sets ``<key>#numerator`` and ``<key>#denominator`` (compiler-v2 divides them).
+- **A3 composite outcomes:** a primary outcome made of several events ("death or
+  rehospitalization") is split into its components; death uses the death table, and every other
+  component is searched as a condition, procedure or observation (data-v2's rule) and kept as
+  ``O:<outcome>#<i>:<component>``. ``time_zero_spec(version="v2")`` defines the outcome only if
+  every component has concepts; otherwise the trial fails as before.
+- **A4 units:** a measurement chosen for a threshold whose most common recorded unit has a
+  different dimension from the criterion's (or a unitless quantity such as pH against a
+  concentration) is rejected and left unmapped, unless the compiler converts that unit exactly.
+
 No LLM. The rules read the protocol, the vocabulary and record counts.
 """
 
@@ -30,13 +43,22 @@ import re
 
 from pydantic import BaseModel
 
-from agentic_tte.omop.compiler import EVENT_TABLE, T0_ALIASES, _in_set, spec_template
+from agentic_tte.omop.compiler import (
+    EVENT_TABLE,
+    T0_ALIASES,
+    _death_only,
+    _in_set,
+    spec_template,
+    split_ratio,
+    unit_factors,
+)
 from agentic_tte.omop.compiler import _norm as cnorm
-from agentic_tte.omop.concept_sets import ConceptSetBook
+from agentic_tte.omop.concept_sets import ConceptSet, ConceptSetBook
 from agentic_tte.omop.gate import concept_key, suppress
 from agentic_tte.protocol.models import Domain, TargetTrialProtocol
 
 DATA_RULES = "data-v2"
+DATA_RULES_V3 = "data-v3"
 SPARSE = 0.01  # an inclusion event fewer than 1% of the base admissions have: not recorded
 TZ_RULES = "tz-v1"
 # Standard OMOP visit concepts, checked by name against the vocabulary (``check_visits``).
@@ -168,9 +190,22 @@ def _from_data(con, s, cache: dict) -> tuple[list[int], str] | None:
                                   f"name: {names}{more}")  # fmt: skip
 
 
-def choose_in_data(con, book: ConceptSetBook, protocol: TargetTrialProtocol
-                   ) -> tuple[ConceptSetBook, AutonomyNotes]:  # fmt: skip
-    """The book with every open proposal moved to concepts that have records (rules data-v2)."""
+def choose_in_data(con, book: ConceptSetBook, protocol: TargetTrialProtocol,
+                   rules: str = DATA_RULES) -> tuple[ConceptSetBook, AutonomyNotes]:  # fmt: skip
+    """The book with every open proposal moved to concepts that have records (rules data-v2;
+    ``rules="data-v3"`` adds A1, A3 and A4, SCORING item 39)."""
+    if rules not in (DATA_RULES, DATA_RULES_V3):
+        raise ValueError(f"unknown data rules {rules!r}")
+    out, notes = _choose_v2(con, book, protocol)
+    if rules == DATA_RULES:
+        return out, notes
+    extra = _unit_check(con, out, protocol) + _ratio_parts(con, out, protocol) \
+        + _composite_parts(con, out, protocol)  # fmt: skip
+    return out, AutonomyNotes(rules=DATA_RULES_V3, notes=notes.notes + extra)
+
+
+def _choose_v2(con, book: ConceptSetBook, protocol: TargetTrialProtocol
+               ) -> tuple[ConceptSetBook, AutonomyNotes]:  # fmt: skip
     out = book.model_copy(deep=True)
     notes: list[str] = []
     icu = bool(_ICU_WORDS.search(protocol.model_dump_json()))
@@ -238,13 +273,245 @@ def choose_in_data(con, book: ConceptSetBook, protocol: TargetTrialProtocol
     return out, AutonomyNotes(rules=DATA_RULES, notes=notes)
 
 
+# --- data-v3 (SCORING item 39) ---------------------------------------------------------------
+
+# A4: unit dimensions. A unit not listed has no known dimension and is never rejected.
+_DIMENSIONS = [
+    ("count per volume", re.compile(r"(per|/) ?(mm3|mm\^3|mm³|cubic millimet|(µ|u|micro)l\b|"
+                                    r"microlit)|^k/ul$|10\*3|10\^3|thousand per|billion per",
+                                    re.I)),
+    ("amount per volume", re.compile(r"mol(e|es)? ?(/|per)|meq|equivalent|osm", re.I)),
+    ("mass per volume", re.compile(r"^(k|m|µ|u|n|p)?g ?/ ?(d|c|m)?l$|gram per (deci|milli|centi)?"
+                                   r"lit", re.I)),
+    ("pressure", re.compile(r"mm ?hg|cm ?h2o|mercury|of water|kpa", re.I)),
+    ("rate", re.compile(r"^(bpm|/min|per min|beats|breaths|insp)|per minute|/min$", re.I)),
+    ("percent", re.compile(r"^%$|percent", re.I)),
+    ("temperature", re.compile(r"°|deg(ree)? ?(c|f)|celsius|fahrenheit", re.I)),
+    ("unitless", re.compile(r"^(units?|unitless|ratio|score|\{ratio\}|no unit)$", re.I)),
+]
+_UNITLESS_TERM = re.compile(r"\b(ph|ratio|index|score|inr)\b", re.I)
+
+
+def unit_dimension(unit: str | None, term: str = "") -> str | None:
+    """The dimension of a unit, or None if unknown. A criterion with no unit on a unitless
+    quantity (pH, a ratio, an index, a score, INR) is unitless."""
+    u = " ".join((unit or "").lower().split())
+    if not u:
+        return "unitless" if _UNITLESS_TERM.search(term or "") else None
+    return next((name for name, rx in _DIMENSIONS if rx.search(u)), None)
+
+
+def _recorded_unit(con, ids: list[int], descendants: bool) -> str | None:
+    """The most common recorded unit of a measurement set (unit concept, else source text)."""
+    sql = f"""
+SELECT lower(trim(coalesce(u.concept_name, r.unit_source_value))) AS unit, count(*) AS n
+FROM measurement r LEFT JOIN concept u ON u.concept_id = r.unit_concept_id
+WHERE {_in_set('r.measurement_concept_id', ids, descendants)} AND r.value_as_number IS NOT NULL
+GROUP BY 1 ORDER BY n DESC LIMIT 1"""
+    try:
+        row = con.execute(sql).fetchone()
+    except Exception:  # noqa: BLE001 - a table without unit columns: no unit known
+        return None
+    return row[0] if row and row[0] else None
+
+
+def _thresholds(protocol: TargetTrialProtocol) -> dict[str, tuple[str | None, str]]:
+    """Eligibility set key -> (the criterion's unit, the concept's name), for measurement
+    concepts with a numeric threshold."""
+    out = {}
+    for crit in protocol.eligibility:
+        for atom in crit.atoms:
+            v = atom.value
+            if v is None or (v.value is None and v.upper is None):
+                continue
+            for c in atom.concepts:
+                if Domain(c.domain) == Domain.MEASUREMENT:
+                    out[concept_key(crit, c.name)] = (v.unit, c.name)
+    return out
+
+
+def _unit_check(con, book: ConceptSetBook, protocol: TargetTrialProtocol) -> list[str]:
+    notes = []
+    for key, (unit, term) in _thresholds(protocol).items():
+        s = next((x for x in book.sets if x.key == key), None)
+        if s is None or not s.concept_ids or s.status != "proposed":
+            continue
+        want = unit_dimension(unit, term)
+        got_unit = _recorded_unit(con, s.concept_ids, s.include_descendants)
+        got = unit_dimension(got_unit) if got_unit else None
+        if want is None or got is None or want == got:
+            continue
+        factors = unit_factors(unit, term) or {}
+        if got_unit in factors:
+            continue  # the compiler converts this unit exactly
+        s.note = "; ".join(x for x in (s.note, (
+            f"data-v3 A4: recorded in '{got_unit}' ({got}), the criterion is "
+            f"{unit or 'unitless'} ({want}): a different quantity, left unmapped")) if x)
+        s.concept_ids, s.status = [], "no_match"
+        notes.append(f"`{key}`: {s.note}; criteria that use it are not compiled")
+    return notes
+
+
+def _pick(con, s: ConceptSet, cache: dict) -> tuple[list[int], str] | None:
+    """data-v2's choice for one set: the top candidate with records, else a name-matched
+    candidate with records, else in-use concepts that match the name."""
+    dom = Domain(s.domain)
+    counts = _records(con, {s.key: [c.concept_id for c in s.candidates]}, dom)
+    top = s.candidates[0] if s.candidates else None
+    if top is not None and counts.get(top.concept_id, 0) > 0:
+        return [top.concept_id], f"{top.concept_id} {top.concept_name}"
+    have = [c for c in s.candidates if counts.get(c.concept_id, 0) > 0
+            and name_match(s.concept_name, c.concept_name) > 0]  # fmt: skip
+    if have:
+        best = max(have, key=lambda c: (counts[c.concept_id], -s.candidates.index(c)))
+        return [best.concept_id], f"{best.concept_id} {best.concept_name} (name match)"
+    return _from_data(con, s, cache)
+
+
+def _search(con, term: str, domain: Domain, protocol: TargetTrialProtocol) -> list:
+    from agentic_tte.omop.abbreviations import merged
+    from agentic_tte.omop.vocab import search
+
+    return search(con, term, domain.value, limit=5, abbreviations=merged(protocol, None))
+
+
+def _ratio_parts(con, book: ConceptSetBook, protocol: TargetTrialProtocol) -> list[str]:
+    notes, cache = [], {}
+    for s in list(book.sets):
+        parts = split_ratio(s.concept_name) if s.scope == "eligibility" else None
+        if parts is None or Domain(s.domain) != Domain.MEASUREMENT or s.concept_ids:
+            continue
+        chosen = []
+        for role, term in zip(("numerator", "denominator"), parts, strict=True):
+            sub = ConceptSet(key=f"{s.key}#{role}", scope="eligibility",
+                             criterion_text=s.criterion_text, concept_name=term,
+                             domain=Domain.MEASUREMENT.value,
+                             candidates=_search(con, term, Domain.MEASUREMENT, protocol))
+            got = _pick(con, sub, cache)
+            if got is None:
+                break
+            sub.concept_ids, sub.status = got[0], "proposed"
+            sub.note = f"data-v3 A1: {role} of '{s.concept_name}': {got[1].split(';')[0]}"
+            chosen.append(sub)
+        if len(chosen) < 2:
+            notes.append(f"`{s.key}`: data-v3 A1: a ratio, but '{parts[len(chosen)]}' has no "
+                         "concept in use; not compiled")  # fmt: skip
+            continue
+        book.sets = [x for x in book.sets if x.key not in {c.key for c in chosen}] + chosen
+        s.note = "; ".join(x for x in (s.note, "data-v3 A1: computed from its two parts") if x)
+        notes += [f"`{c.key}`: {c.note}" for c in chosen]
+    return notes
+
+
+_COMPOSITE_HEAD = re.compile(r"^(?:a |the )?composite (?:of |criteria of |outcome of |endpoint "
+                             r"of |end ?point of )?", re.I)
+
+
+def composite_parts(name: str) -> list[str] | None:
+    """The components of a composite outcome name ("death or rehospitalization for heart
+    failure"), or None for a single event or a name that does not split cleanly."""
+    if _death_only(name):
+        return None
+    text = _COMPOSITE_HEAD.sub("", name.strip())
+    for sep in (r"\s+and/or\s+", r"\s*,\s*(?:or\s+)?|\s+or\s+", r"\s+and\s+"):
+        parts = [p.strip(" .;") for p in re.split(sep, text, flags=re.I) if p.strip(" .;")]
+        if len(parts) > 1:
+            break
+    else:
+        return None
+    if any(not re.search(r"[a-z]{3}", cnorm(p)) for p in parts):
+        return None  # a fragment ("3 or 4"): the name does not split into events
+    return parts
+
+
+def _outcome_key(name: str, i: int, part: str, domain: Domain) -> str:
+    return f"O:{name}#{i}:{domain.value}:{part}"
+
+
+def _composite_parts(con, book: ConceptSetBook, protocol: TargetTrialProtocol) -> list[str]:
+    primary = next((o for o in protocol.outcomes if o.primary), None)
+    parts = composite_parts(primary.name) if primary and primary.concept is None else None
+    if not parts:
+        return []
+    notes, cache = [f"data-v3 A3: '{primary.name}' is a composite of: {'; '.join(parts)}"], {}
+    for i, part in enumerate(parts, 1):
+        if _death_only(part):
+            notes.append(f"A3 component {i} '{part}': death (death table)")
+            continue
+        found = None
+        for dom in (Domain.CONDITION, Domain.PROCEDURE, Domain.OBSERVATION):
+            sub = ConceptSet(key=_outcome_key(primary.name, i, part, dom), scope="outcome",
+                             criterion_text=primary.name, concept_name=part, domain=dom.value,
+                             candidates=_search(con, part, dom, protocol))  # fmt: skip
+            got = _pick(con, sub, cache)
+            if got is not None:
+                sub.concept_ids, sub.status = got[0], "proposed"
+                sub.note = f"data-v3 A3: component {i}: {dom.value} {got[1].split(';')[0]}"
+                found = sub
+                break
+        if found is None:
+            notes.append(f"A3 component {i} '{part}': no concept in use; the outcome is not "
+                         "defined and the trial fails as before")
+            continue
+        book.sets = [x for x in book.sets if x.key != found.key] + [found]
+        notes.append(f"`{found.key}`: {found.note}")
+    return notes
+
+
 # --- time zero ----------------------------------------------------------------------------------
 
 
-def time_zero_spec(protocol: TargetTrialProtocol,
-                   sets: dict[str, list[int]]) -> tuple[dict, AutonomyNotes]:  # fmt: skip
+_FRACTION = re.compile(r"fraction|\bfio2\b", re.I)
+
+
+def _v2_spec(protocol: TargetTrialProtocol, sets: dict[str, list[int]],
+             notes: list[str]) -> dict:  # fmt: skip
+    """compiler-v2 additions to the spec from data-v3's sets: ratios (A1), the composite
+    outcome (A3)."""
+    out: dict = {"version": "v2", "ratios": {}}
+    for key, ids in sets.items():
+        if not key.endswith("#numerator") or not ids:
+            continue
+        base = key[: -len("#numerator")]
+        den = sets.get(base + "#denominator")
+        parts = split_ratio(base.split(":", 1)[1])
+        if not den or parts is None:
+            continue
+        out["ratios"][base] = {"numerator": ids, "denominator": den,
+                               "denominator_percent": bool(_FRACTION.search(parts[1])),
+                               "note": f"data-v3 A1: {parts[0]} / {parts[1]}"}  # fmt: skip
+        notes.append(f"{base}: ratio of its two measurements (A1)")
+    primary = next((o for o in protocol.outcomes if o.primary), None)
+    parts = composite_parts(primary.name) if primary and primary.concept is None else None
+    if parts:
+        events, death, missing = [], False, []
+        for i, part in enumerate(parts, 1):
+            if _death_only(part):
+                death = True
+                continue
+            key = next((k for k in sets if k.startswith(f"O:{primary.name}#{i}:")
+                        and sets[k]), None)  # fmt: skip
+            if key is None:
+                missing.append(part)
+                continue
+            ids, dom = sets[key], key[len(f"O:{primary.name}#{i}:"):].split(":", 1)[0]
+            events.append({"domain": dom, "concept_ids": ids, "occurrence": "first",
+                           "note": f"A3 component {i}: {part}"})  # fmt: skip
+        if missing:
+            notes.append(f"A3: '{primary.name}' not defined: no concepts for "
+                         f"{'; '.join(missing)}; the trial fails as before")  # fmt: skip
+        else:
+            out["outcome"] = {"events": events, "death": death,
+                              "note": f"data-v3 A3: composite of {'; '.join(parts)}"}
+            notes.append(f"A3: '{primary.name}' as the first of its {len(parts)} components")
+    return out
+
+
+def time_zero_spec(protocol: TargetTrialProtocol, sets: dict[str, list[int]],
+                   version: str = "v1") -> tuple[dict, AutonomyNotes]:  # fmt: skip
     """A compile spec (time zero, the events it waits for, anchors) from the protocol and the
-    approved concept sets (key -> IDs), by rules tz-v1."""
+    approved concept sets (key -> IDs), by rules tz-v1. ``version="v2"`` adds compiler-v2's
+    ratios and composite outcome from data-v3's sets (SCORING item 39)."""
     icu = bool(_ICU_WORDS.search(protocol.model_dump_json()))
     base = ICU_VISIT if icu else INPATIENT_VISIT
     notes = [f"time zero starts at the first {'ICU admission' if icu else 'inpatient visit'} "
@@ -323,4 +590,6 @@ def time_zero_spec(protocol: TargetTrialProtocol,
             "time_zero_after": after, "time_zero_window": {"amount": 72, "unit": "hour"},
             "anchors": anchors, "measurement_lookback": {"amount": 24, "unit": "hour"},
             "strict": False}  # fmt: skip
+    if version == "v2":
+        spec |= _v2_spec(protocol, sets, notes)
     return spec, AutonomyNotes(rules=TZ_RULES, notes=notes)

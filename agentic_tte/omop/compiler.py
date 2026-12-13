@@ -36,6 +36,19 @@ Semantics (every one is listed in the compile report):
 - Observation periods are dates: follow-up ends at the end of the last observed day, so
   censoring is resolved to one day.
 
+compiler-v2 (SCORING item 39; ``CompileSpec.version = "v2"``, v1 unchanged):
+- **A1 ratios.** A measurement named as a ratio of two ("PaO2 / FiO2") with no set of its own
+  compiles from ``CompileSpec.ratios``: each numerator record divided by the nearest preceding
+  denominator record within ``RATIO_WINDOW`` (both before time zero, as any eligibility record);
+  a numerator with no such denominator gives no value. A denominator that is a fraction but
+  recorded as a percentage (above 1) is divided by 100.
+- **A2 "at least k of n".** A criterion whose text asks for k (2 or more) of a list compiles as a
+  count: k of its atoms (atom logic "any"), or k of the concepts of its single "any" atom. When
+  the text names n and the draft lists a different number of items, the count is not applied
+  and the criterion compiles as in v1, with a warning.
+- **A3 composite outcomes** compile through ``CompileSpec.outcome`` (first of its events, death
+  if a component); data-v3 fills it only when every component has a concept set.
+
 The SQL is DuckDB's dialect; other engines go through SQLGlot later (PLAN.md §5).
 """
 
@@ -153,6 +166,43 @@ class OutcomeSpec(BaseModel):
     note: str | None = None
 
 
+RATIO_WINDOW = Duration(amount=4, unit="hour")  # A1: the denominator precedes the numerator
+_NUMBER = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+_K_OF_N = re.compile(r"\b(?:at least |a minimum of |>= ?|≥ ?)?(\d+|two|three|four|five|six)"
+                     r"(?: or more)? (?:of|out of)(?: the)?(?: (\d+|two|three|four|five|six))?\b",
+                     re.I)
+_RATIO = re.compile(r"^\s*(.+?)\s*(?:/|:|\bto\b)\s*(.+?)\s*(?:\bratio\b|\bindex\b)?\s*$", re.I)
+
+
+def k_of_n(text: str) -> tuple[int, int | None] | None:
+    """(k, n) for "at least 2 of the following", "2 of the 4 signs"; None for k < 2."""
+    m = _K_OF_N.search(text or "")
+    if not m or not re.search(r"at least|minimum|>=|≥|out of| the\b", m.group(0), re.I):
+        return None  # "stage 3 of AKI" is not a count
+    k = int(_NUMBER.get(m.group(1).lower(), m.group(1)))
+    n = m.group(2)
+    return (k, int(_NUMBER.get(n.lower(), n)) if n else None) if k >= 2 else None
+
+
+def split_ratio(name: str) -> tuple[str, str] | None:
+    """("PaO2", "FiO2") for "PaO2 / FiO2", "PaO2/FiO2 ratio", "PaO2 to FiO2 ratio"; else None."""
+    if not re.search(r"/|:|\bratio\b", name or "", re.I):
+        return None
+    m = _RATIO.match(name)
+    if not m or not m.group(1).strip() or not m.group(2).strip():
+        return None
+    return m.group(1).strip(), m.group(2).strip()
+
+
+class RatioDef(BaseModel):
+    """A1: the two measurements a ratio criterion divides (data-v3 or a reviewer fills it)."""
+
+    numerator: list[int]
+    denominator: list[int]
+    denominator_percent: bool = False  # a fraction recorded as a percentage: divide by 100 if > 1
+    note: str | None = None
+
+
 class CompileSpec(BaseModel):
     """What a reviewer supplies besides the protocol and the concept sets."""
 
@@ -170,6 +220,8 @@ class CompileSpec(BaseModel):
         default_factory=lambda: Duration(amount=24, unit="hour"))
     strict: bool = False  # raise if a clinical criterion cannot be compiled
     outcome: OutcomeSpec | None = None  # reviewed outcome definition (composites)
+    version: Literal["v1", "v2"] = "v1"  # compiler-v2 (SCORING item 39)
+    ratios: dict[str, RatioDef] = Field(default_factory=dict)  # A1, by concept-set key
 
 
 class CompiledCriterion(BaseModel):
@@ -408,9 +460,10 @@ def design_problem(crit: Criterion, atom: CriterionAtom, anchor_is_t0: bool = Tr
     return None
 
 
-def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom,
-          warnings: list[str]) -> tuple[str, str]:  # fmt: skip
-    """SQL predicate and a readable description for one atom."""
+def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom, warnings: list[str],
+          k: int | None = None) -> tuple[str, str]:  # fmt: skip
+    """SQL predicate and a readable description for one atom (``k``: A2, at least k of its
+    concepts)."""
     t = atom.temporal
     rel = TemporalRelation(t.relation) if t else None
     # Design problems first: they hold whatever the concept mapping.
@@ -427,7 +480,16 @@ def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom,
             parts.append(sql)
             desc.append(d)
             continue
-        ids = ctx.ids_for(concept_key(crit, ref.name), ref)
+        key = concept_key(crit, ref.name)
+        ids = ctx.ids_for(key, ref)
+        ratio = ctx.spec.ratios.get(key) if ctx.spec.version == "v2" and not ids else None
+        if ratio is not None and Domain(ref.domain) == Domain.MEASUREMENT and atom.value \
+                and atom.value.value is not None:  # fmt: skip
+            sql, d = _record(ctx, Domain.MEASUREMENT, ratio.numerator, atom, rel, warnings,
+                             ratio=ratio)  # fmt: skip
+            parts.append(sql)
+            desc.append(f"{ref.name}: {d}")
+            continue
         if not ids:
             if ref.status == MappingStatus.UNMAPPABLE and atom.concept_logic == "any" \
                     and len(atom.concepts) > 1:  # fmt: skip
@@ -441,6 +503,13 @@ def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom,
         desc.append(f"{ref.name}: {d}")
     if not parts:
         raise _Skip("no concept left to compile")
+    if k is not None:
+        sql = "((" + " + ".join(f"CAST(coalesce({p}, FALSE) AS INTEGER)" for p in parts) \
+            + f") >= {k})"  # fmt: skip
+        text = f"at least {k} of: " + "; ".join(desc)
+        if atom.negated:
+            return f"(NOT {sql})", f"NOT ({text})"
+        return sql, text
     joiner = " AND " if atom.concept_logic == "all" else " OR "
     sql = "(" + joiner.join(f"coalesce({p}, FALSE)" for p in parts) + ")"
     text = f"{atom.concept_logic} of: " + "; ".join(desc) if len(desc) > 1 else desc[0]
@@ -449,8 +518,20 @@ def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom,
     return sql, text
 
 
+def _ratio_den(table: str, col: str, x: str, ratio: RatioDef, descendants: bool) -> str:
+    """The nearest denominator value within RATIO_WINDOW before the numerator record ``r``."""
+    xd = x.replace("r.", "d.")
+    val = ("(CASE WHEN d.value_as_number > 1 THEN d.value_as_number / 100.0 "
+           "ELSE d.value_as_number END)") if ratio.denominator_percent else "d.value_as_number"
+    return (f"(SELECT {val} FROM {table} d WHERE d.person_id = r.person_id AND "
+            f"{_in_set(f'd.{col}', ratio.denominator, descendants)} AND {xd} <= {x} AND "
+            f"{xd} >= {x} - {_interval(RATIO_WINDOW)} AND d.value_as_number IS NOT NULL "
+            f"ORDER BY {xd} DESC LIMIT 1)")  # fmt: skip
+
+
 def _record(ctx: _Ctx, dom: Domain, ids: list[int], atom: CriterionAtom,
-            rel: TemporalRelation | None, warnings: list[str]) -> tuple[str, str]:  # fmt: skip
+            rel: TemporalRelation | None, warnings: list[str],
+            ratio: RatioDef | None = None) -> tuple[str, str]:  # fmt: skip
     table, col, _, _ = EVENT_TABLE[dom]
     x = _time("r", dom)
     t = atom.temporal
@@ -492,9 +573,20 @@ def _record(ctx: _Ctx, dom: Domain, ids: list[int], atom: CriterionAtom,
     concept_txt = f"{dom} {{{_ids(ids)}}}" + ("+descendants" if ctx.spec.descendants else "")
     v = atom.value
     factors = (unit_factors(v.unit, " ".join(c.name for c in atom.concepts))
-               if v is not None and dom == Domain.MEASUREMENT else None)  # fmt: skip
+               if v is not None and dom == Domain.MEASUREMENT and ratio is None
+               else None)  # fmt: skip
     src, val = f"{table} r", "r.value_as_number"
-    if factors:
+    if ratio is not None:
+        den = _ratio_den(table, col, x, ratio, ctx.spec.descendants)
+        val = f"(r.value_as_number / nullif({den}, 0))"
+        where.append(f"{den} IS NOT NULL")
+        concept_txt = (f"ratio of Measurement {{{_ids(ratio.numerator)}}} to the nearest "
+                       f"Measurement {{{_ids(ratio.denominator)}}} within "
+                       f"{RATIO_WINDOW.amount:g} {RATIO_WINDOW.unit}s before it"
+                       + (" (a denominator above 1 is a percentage: / 100)"
+                          if ratio.denominator_percent else ""))  # fmt: skip
+        warnings.append("compiler-v2 A1: ratio computed from its two measurements")
+    elif factors:
         src = f"{table} r LEFT JOIN concept u ON u.concept_id = r.unit_concept_id"
         val = _converted("r.value_as_number", factors)
         warnings.append(f"values recorded in {', '.join(k for k, f in factors.items() if f != 1)}"
@@ -502,6 +594,10 @@ def _record(ctx: _Ctx, dom: Domain, ids: list[int], atom: CriterionAtom,
     elif v is not None and v.unit:
         warnings.append(f"units are not converted: values are read as {v.unit}")
     cond = " AND ".join(where)
+    if ratio is not None and latest and v is not None:
+        sql = (f"(SELECT {val} FROM {src} WHERE {cond} "
+               f"AND r.value_as_number IS NOT NULL ORDER BY {x} DESC LIMIT 1)")
+        return f"({_value_sql(sql, v)})", f"{concept_txt}, {d} {v.comparator} {v.value:g}"
     if latest and v is not None:
         sql = (f"(SELECT {val} FROM {src} WHERE {cond} "
                f"AND r.value_as_number IS NOT NULL ORDER BY {x} DESC LIMIT 1)")
@@ -523,9 +619,27 @@ def _criterion(ctx: _Ctx, crit: Criterion) -> CompiledCriterion:
         out.reasons.append("no atoms")
         return out
     preds = []
+    k_atoms = k_concepts = None
+    kn = k_of_n(crit.text) if ctx.spec.version == "v2" else None
+    if kn is not None:
+        k, n = kn
+        single = crit.atoms[0] if len(crit.atoms) == 1 else None
+        listed = len(crit.atoms) if crit.atom_logic == "any" and len(crit.atoms) > 1 else \
+            len(single.concepts) if single is not None and single.concept_logic == "any" \
+            else 0  # fmt: skip
+        if listed < k or (n is not None and listed != n):
+            out.warnings.append(f"compiler-v2 A2: the text asks for {k} of "
+                                f"{n if n is not None else 'a list'}, but the draft lists "
+                                f"{listed} item(s): compiled as drafted")  # fmt: skip
+        elif single is not None and len(crit.atoms) == 1:
+            k_concepts = k
+        else:
+            k_atoms = k
+        if k_atoms or k_concepts:
+            out.warnings.append(f"compiler-v2 A2: at least {k} of {listed}")
     for i, atom in enumerate(crit.atoms, 1):
         try:
-            sql, d = _atom(ctx, crit, atom, out.warnings)
+            sql, d = _atom(ctx, crit, atom, out.warnings, k=k_concepts)
         except _Skip as e:
             out.reasons.append(f"atom {i}: {e}" if len(crit.atoms) > 1 else str(e))
             continue
@@ -533,6 +647,11 @@ def _criterion(ctx: _Ctx, crit: Criterion) -> CompiledCriterion:
         out.description.append(d)
     if out.reasons:
         out.status, out.description = "not_compiled", []
+        return out
+    if k_atoms:
+        out.predicate = "((" + " + ".join(f"CAST(coalesce({p}, FALSE) AS INTEGER)"
+                                         for p in preds) + f") >= {k_atoms})"  # fmt: skip
+        out.column = "c_" + _column(crit.id)
         return out
     joiner = " AND " if crit.atom_logic == "all" else " OR "
     out.predicate = "(" + joiner.join(preds) + ")"
