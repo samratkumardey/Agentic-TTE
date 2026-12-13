@@ -153,7 +153,7 @@ P = TargetTrialProtocol(protocol_id="S", treatment_strategies=[
 def test_s_mi_is_the_v2_primary_when_values_are_missing():
     c = generate(Scenario(n=1500, seed=8, missing_lactate=0.3))
     f = c.frame
-    mi = {"m": 3, "iterations": 3}
+    mi = {"m": 3, "iterations": 3, "n_bootstrap": 10}
     r = analyze_mi(f, P, confounders=c.confounders, horizon_days=28.0, n_bootstrap=10, mi=mi)
     assert r.primary_method.endswith("(S-MI)") and len(r.estimates) == 1
     assert r.dropped_missing == 0 and r.n_analysed <= len(f)

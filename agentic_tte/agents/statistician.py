@@ -414,9 +414,10 @@ def analyze_mi(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounder
     item 37's S-MI method (MICE, 20 imputations, 20 iterations, seed 20261204) and the v2
     analysis (``analyze(version="v2")``: Crump trimming, sequential weights) runs on each
     completed frame; the primary HR and the risk measures are pooled by Rubin's rules. The risk
-    measures' variance per imputation comes from its percentile bootstrap interval (``n_bootstrap``
-    resamples, item 37's 200 by default when values are missing). Without missing values this is
-    ``analyze(version="v2")``. A confounder missing for every patient is left out, with a note.
+    measures' variance per imputation comes from its percentile bootstrap interval with item 37's
+    200 resamples (``n_bootstrap`` is not used for the imputed sets). Without missing values this
+    is ``analyze(version="v2")`` with ``n_bootstrap`` resamples (R4).
+    A confounder missing for every patient is left out, with a note.
     ``mi`` overrides the imputation settings (tests only)."""
     import numpy as np
     from scipy import stats as st
@@ -424,7 +425,7 @@ def analyze_mi(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounder
     from agentic_tte.stats import sensitivity as sens
 
     opts = {"m": sens.MI_IMPUTATIONS, "iterations": sens.MI_ITERATIONS, "seed": sens.MI_SEED,
-            **(mi or {})}  # fmt: skip
+            "n_bootstrap": sens.MI_BOOTSTRAP, **(mi or {})}  # fmt: skip
     empty = [c for c in confounders if frame[c].isna().all()]
     conf = [c for c in confounders if c not in empty]
     kw = dict(horizon_days=horizon_days, active_comparator=active_comparator, version="v2",
@@ -438,7 +439,7 @@ def analyze_mi(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounder
     base["_na"] = sens.nelson_aalen(base["time"], base["event"])
     sets = sens.mice(base, impute, [*conf, "treated", "event", "_na"], m=opts["m"],
                      iterations=opts["iterations"], seed=opts["seed"])  # fmt: skip
-    nb = n_bootstrap or sens.MI_BOOTSTRAP
+    nb = opts["n_bootstrap"]  # item 37's S-MI setting, whatever the run's R4 count
     runs = [analyze(d.drop(columns=["_na"]), protocol, confounders=conf, n_bootstrap=nb, **kw)
             for d in sets]
     prim = [r.primary for r in runs]
@@ -489,7 +490,8 @@ def analyze_mi(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounder
         res.notes.append("S-MI: risk measures not pooled (undefined in an imputed set)")
     res.notes = [n for n in res.notes if not n.startswith("Analysed")] + [
         f"S-MI is the primary (statistician-v2, B2): {opts['m']} imputations, "
-        f"{opts['iterations']} iterations, seed {opts['seed']}; imputed "
+        f"{opts['iterations']} iterations, seed {opts['seed']}, {opts['n_bootstrap']} "
+        f"bootstrap resamples per imputation; imputed "
         + ", ".join(f"{c} ({100 * frame[c].isna().mean():.0f}% missing)" for c in impute)
         + "; balance and trimming shown for the first imputed set; residual imbalance if any "
         "imputed set has it"] + [f"confounder '{c}' is missing for every patient: left out"
