@@ -17,6 +17,7 @@ from agentic_tte.omop.compiler import (
     compile_protocol,
 )
 from agentic_tte.omop.severity import organ_failure_sql, resolve
+from agentic_tte.protocol import ConceptRef
 from agentic_tte.stats import sensitivity as sens
 from tests.test_e2b_sofa import INTIME, _db
 from tests.test_severity import _protocol
@@ -121,3 +122,20 @@ def test_stable_imputation_with_a_duplicated_confounder():
     a = sens.mice(d, ["age"], ["age", "treated"], m=1, iterations=2, seed=1)
     b = sens.mice(d, ["age"], ["age", "treated"], m=1, iterations=2, seed=1, stable=False)
     pd.testing.assert_frame_equal(a[0], b[0])
+
+
+def test_a_protocol_confounder_replaces_the_same_severity_column():
+    from tests.test_severity import _db as frame_db
+
+    con = frame_db()
+    sev = resolve(con, sofa=False)
+    lac = sev.items["lactate"]
+    p = _protocol()
+    p.assignment.confounders = [ConceptRef(name="serum lactate", domain="Measurement",
+                                           omop_concept_id=lac.concept_ids[0])]
+    tz = EventDef(domain="Visit", concept_ids=[10])
+    cc = compile_protocol(p, CompileSpec(time_zero=tz, version="v2", severity=sev))
+    assert "serum_lactate" in cc.frame_columns and "lactate" not in cc.frame_columns
+    assert any("lactate left out: the protocol's confounder serum_lactate" in n
+               for n in cc.frame_notes)
+    assert "creatinine" in cc.frame_columns  # other severity columns stay

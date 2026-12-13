@@ -179,3 +179,22 @@ def test_a3_composite_outcome_through_the_spec():
     assert f.loc[3, "event"] == 1 and abs(f.loc[3, "time"] - 2) < 1e-6  # kidney failure day 2
     assert f.loc[1, "event"] == 1 and abs(f.loc[1, "time"] - 5) < 1e-6  # death day 5
     assert f.loc[2, "event"] == 0
+
+
+def test_a2_unseen_items_lower_the_count():
+    """An item that cannot be seen may be met: at least k - (unseen) of the found items."""
+    from agentic_tte.protocol import MappingStatus
+
+    gone = ConceptRef(name="purulent sputum", domain="Measurement",
+                      status=MappingStatus.UNMAPPABLE)  # fmt: skip
+    crit = Criterion(id="I3", kind="inclusion", text="at least two of the following 4 findings",
+                     atoms=[CriterionAtom(concept_logic="any", concepts=[
+                         _ref("heart rate", cid=HR), _ref("systolic blood pressure", cid=SBP),
+                         _ref("lactate", cid=LAC), gone])])  # fmt: skip
+    cc, df = _run([crit], SPEC)
+    assert _met(df, "c_i3") == [1, 2, 5]  # 1 of the 3 found, as in v1
+    w = cc.criteria[0].warnings
+    assert any("at least 1 of the 3 found (not 2)" in x for x in w)
+    crit3 = crit.model_copy(update={"text": "at least three of the following 4 findings"})
+    _, df = _run([crit3], SPEC)
+    assert _met(df, "c_i3") == [1, 2, 5]  # 2 of 3: p1, p2 have two records, p5 three

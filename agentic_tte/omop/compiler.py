@@ -500,7 +500,7 @@ def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom, warnings: list[str],
     if problem:
         raise _Skip(problem)
 
-    parts, desc = [], []
+    parts, desc, dropped = [], [], 0
     for ref in atom.concepts:
         if ref.domain == Domain.DEMOGRAPHIC:
             sql, d = _demographic(atom, ref, warnings)
@@ -521,6 +521,7 @@ def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom, warnings: list[str],
             if ref.status == MappingStatus.UNMAPPABLE and atom.concept_logic == "any" \
                     and len(atom.concepts) > 1:  # fmt: skip
                 warnings.append(f"'{ref.name}' is unmappable and left out of the 'any' list")
+                dropped += 1
                 continue
             unmappable = ref.status == MappingStatus.UNMAPPABLE
             raise _Skip(f"'{ref.name}': "
@@ -530,6 +531,12 @@ def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom, warnings: list[str],
         desc.append(f"{ref.name}: {d}")
     if not parts:
         raise _Skip("no concept left to compile")
+    if k is not None and dropped:  # A2: a patient may meet the items that cannot be seen
+        k_seen = max(1, k - dropped)
+        warnings.append(f"compiler-v2 A2: {dropped} listed item(s) cannot be seen, so at least "
+                        f"{k_seen} of the {len(parts)} found (not {k}): no patient is excluded "
+                        "who might meet the criterion")  # fmt: skip
+        k = k_seen
     if k is not None:
         sql = "((" + " + ".join(f"CAST(coalesce({p}, FALSE) AS INTEGER)" for p in parts) \
             + f") >= {k})"  # fmt: skip
@@ -906,6 +913,7 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
                  "observation period")
 
     conf_cols, conf_sql = [], []
+    conf_sets: dict[str, tuple[str, set[int]]] = {}  # column -> (domain, concept IDs)
     for ref in p.assignment.confounders:
         name = _column(ref.name)
         if ref.domain == Domain.DEMOGRAPHIC:
@@ -924,6 +932,7 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
             notes.append(f"confounder '{ref.name}' left out: no approved concept set")
             continue
         dom = Domain(ref.domain)
+        conf_sets[name] = (dom.value, set(cids))
         table, col, _, _ = EVENT_TABLE[dom]
         x = _time("r", dom)
         cond = (f"r.person_id = c.person_id AND {_in_set(f'r.{col}', cids, spec.descendants)} "
@@ -945,6 +954,11 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
         added = []
         for name, expr in _severity_baseline(spec.severity, spec.descendants).items():
             if name in conf_cols:
+                continue
+            same = _same_confounder(name, spec.severity.items.get(name), conf_sets)
+            if same is not None:
+                notes.append(f"B2 severity covariate {name} left out: the protocol's confounder "
+                             f"{same} is the same measurement (one column, not two)")
                 continue
             conf_sql.append(f"{expr} AS {name}")
             conf_cols.append(name)
@@ -1013,6 +1027,21 @@ FROM o c
 ORDER BY c.person_id"""  # fmt: skip
     cols = ["person_id", *conf_cols, "treated", "treat_start", "time", "event", "end_reason"]
     return sql, cols
+
+
+def _same_confounder(name: str, item, conf_sets: dict[str, tuple[str, set[int]]]) -> str | None:
+    """compiler-v2 (item 39): the protocol confounder that duplicates a severity item, if any:
+    same domain, and a shared concept ID or every word of the item's name in the confounder's
+    ("serum_lactate" for "lactate")."""
+    if item is None:
+        return None
+    words = set(name.split("_"))
+    for col, (dom, ids) in conf_sets.items():
+        if dom != item.domain:
+            continue
+        if ids & set(item.concept_ids) or words <= set(col.split("_")):
+            return col
+    return None
 
 
 def _severity_baseline(sev: SeveritySet, descendants: bool) -> dict[str, str]:
