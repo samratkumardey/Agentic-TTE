@@ -1,0 +1,84 @@
+{
+  "comparisons": {
+    "Core set (primary agreement set)": {
+      "set": "Core set (primary agreement set)",
+      "arms": [
+        "mimic-autonomous-2",
+        "mimic-secondary"
+      ],
+      "paired": [
+        "NCT00299650",
+        "NCT00318942",
+        "NCT00935168",
+        "NCT01448109",
+        "NCT01636089",
+        "NCT02476253",
+        "NCT02517489",
+        "NCT02568722",
+        "NCT02643381",
+        "NCT03680274"
+      ],
+      "left_out": {
+        "NCT00625209": "S8 not met in mimic-autonomous-2 and mimic-secondary",
+        "NCT03637205": "S8 not met in mimic-secondary"
+      },
+      "both": 1,
+      "only_a": 0,
+      "only_b": 0,
+      "neither": 9,
+      "p": 1.0
+    }
+  },
+  "effort": {
+    "NCT00299650": {
+      "flags": 1,
+      "answers": 1,
+      "hours": 22.6
+    },
+    "NCT00318942": {
+      "flags": 2,
+      "answers": 2,
+      "hours": 15.1
+    },
+    "NCT00935168": {
+      "flags": 3,
+      "answers": 3,
+      "hours": 13.9
+    },
+    "NCT01448109": {
+      "flags": 4,
+      "answers": 3,
+      "hours": 14.4
+    },
+    "NCT01636089": {
+      "flags": 1,
+      "answers": 1,
+      "hours": 14.0
+    },
+    "NCT02476253": {
+      "flags": 1,
+      "answers": 1,
+      "hours": 14.0
+    },
+    "NCT02517489": {
+      "flags": 1,
+      "answers": 1,
+      "hours": 22.8
+    },
+    "NCT02568722": {
+      "flags": 2,
+      "answers": 2,
+      "hours": 0.2
+    },
+    "NCT03637205": {
+      "flags": 1,
+      "answers": 1,
+      "hours": 14.5
+    },
+    "NCT03680274": {
+      "flags": 2,
+      "answers": 2,
+      "hours": 23.4
+    }
+  }
+}
