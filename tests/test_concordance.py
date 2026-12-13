@@ -219,3 +219,17 @@ def test_compare_arms_script(tmp_path):
     out = json.loads((tmp_path / "o" / "arms_A_vs_B.json").read_text())
     assert out["comparisons"]["Core set (primary agreement set)"]["only_a"] == 1
     assert out["effort"]["N1"]["flags"] == 2 and out["effort"]["N1"]["answers"] == 1
+
+
+def test_labels_for_runs_without_an_estimate_and_failed_imputation():
+    from agentic_tte.agents.concordance import sensitivity_emulations
+
+    done = Emulation(nct_id="NCT0", status="signed_off", treatment=["Cisatracurium"],
+                     comparator=["Placebo"])  # fmt: skip
+    r = agree(ACURASYS, done)
+    assert not r.scored and "reached no estimate" in r.reason
+    sens = {"weighting": [{"scheme": "untruncated", "analysis": _emu().analysis}],
+            "imputation": None, "notes": ["S-MI not computed: no primary estimate"]}
+    v = sensitivity_emulations(_emu(), sens)
+    assert agree(ACURASYS, v["S-MI"]).reason == "S-MI not computed: no primary estimate"
+    assert any("item 37" in n for n in agree(ACURASYS, v["S-W untruncated"]).notes)

@@ -142,7 +142,10 @@ def sensitivity_emulations(emu: Emulation | None,
             elif "no confounder is missing" in (imp.get("note") or ""):
                 analysis = emu.analysis
             else:
-                why = imp.get("note") or "not computed"
+                why = imp.get("note") or next(
+                    (n for n in sens.get("notes") or [] if n.startswith("S-MI")), "not computed")
+        if analysis:
+            analysis = {**analysis, "item37": True}
         out[name] = emu.model_copy(update={"analysis": analysis,
                                            "stop_reason": why or emu.stop_reason})
     return out
@@ -225,16 +228,21 @@ def agree(ref: Reference, emu: Emulation | None, *, confirmed: str | None = None
         return out
     if emu.status == "auto_approved":
         out.notes.append("auto-approved run: not reviewed by a person")
-    got = _emulated(kind, emu.analysis or {})
+    if not emu.analysis:  # finished without an estimate (for example no frame)
+        out.reason = emu.stop_reason or f"the run reached no estimate (status {emu.status})"
+        return out
+    got = _emulated(kind, emu.analysis)
     if isinstance(got, str):
-        out.reason = got if emu.analysis or not emu.stop_reason else emu.stop_reason
+        out.reason = got
         return out
     v, lo, hi = got
     if kind != "RD" and min(v, lo, hi) <= 0:
         out.reason = "the emulation's ratio or its CI is not positive"
         return out
     rm = (emu.analysis or {}).get("risk_measures") or {}
-    if kind != "HR" and any(rm.get(k) != x for k, x in SCORED_BOOTSTRAP.items()):
+    if (emu.analysis or {}).get("item37"):  # a sensitivity analysis: item 37's own settings
+        out.notes.append("SCORING item 37 settings (S-W 500 resamples, S-MI 200 per imputation)")
+    elif kind != "HR" and any(rm.get(k) != x for k, x in SCORED_BOOTSTRAP.items()):
         out.notes.append(f"bootstrap {rm.get('n_bootstrap')} resamples, seed {rm.get('seed')}: "
                          "not the pre-registered 500 / 20261027")
     auto = orientation(ref.contrast, emu.treatment, emu.comparator)
