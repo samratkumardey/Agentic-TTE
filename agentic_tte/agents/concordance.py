@@ -377,3 +377,69 @@ def to_markdown(sets: dict[str, list[TrialAgreement]], *, run: str) -> str:
                 f"{f'{r.ci_width:.2f}' if r.ci_width is not None else '–'} | {note} |")
         lines.append("")
     return "\n".join(lines)
+
+
+class ArmComparison(BaseModel):
+    """SCORING.md item 38: the two arms on the trials in both agreement sets, paired, exact
+    McNemar on standardized-difference agreement. A failure counts as no agreement; a trial
+    excluded by S8 in either arm, or with an unconfirmed orientation in either, is not paired."""
+    set: str
+    arms: tuple[str, str]
+    paired: list[str]  # NCT IDs in both sets
+    left_out: dict[str, str]  # NCT ID -> why it is not paired
+    both: int  # agree in both arms
+    only_a: int  # agree in arm A only (discordant)
+    only_b: int  # agree in arm B only (discordant)
+    neither: int
+    p: float  # exact two-sided McNemar (binomial on the discordant pairs)
+
+
+def _waiting(r: TrialAgreement) -> bool:
+    return r.orientation == "unconfirmed" and r.emulation is not None
+
+
+def compare_arms(name: str, arms: tuple[str, str], a: list[TrialAgreement],
+                 b: list[TrialAgreement]) -> ArmComparison:  # fmt: skip
+    rb = {r.nct_id: r for r in b}
+    paired, left, cells = [], {}, {"both": 0, "only_a": 0, "only_b": 0, "neither": 0}
+    for x in a:
+        y = rb.get(x.nct_id)
+        if y is None:
+            left[x.nct_id] = f"not in {arms[1]}"
+        elif x.excluded or y.excluded:
+            left[x.nct_id] = "S8 not met in " + " and ".join(
+                n for n, r in zip(arms, (x, y), strict=True) if r.excluded)
+        elif _waiting(x) or _waiting(y):
+            left[x.nct_id] = "orientation awaiting confirmation"
+        else:
+            paired.append(x.nct_id)
+            cells[{(True, True): "both", (True, False): "only_a", (False, True): "only_b",
+                   (False, False): "neither"}[(bool(x.standardized), bool(y.standardized))]] += 1
+    k, n = cells["only_a"], cells["only_a"] + cells["only_b"]
+    p = 1.0 if n == 0 else min(1.0, 2 * float(stats.binom.cdf(min(k, n - k), n, 0.5)))
+    return ArmComparison(set=name, arms=arms, paired=paired, left_out=left, p=p, **cells)
+
+
+def comparison_markdown(c: ArmComparison, effort: dict | None = None) -> str:
+    a, b = c.arms
+    lines = [f"## {c.set}", "",
+             f"Paired trials: {len(c.paired)}. Standardized-difference agreement: {a} "
+             f"{c.both + c.only_a}/{len(c.paired)}, {b} {c.both + c.only_b}/{len(c.paired)}.", "",
+             f"| | {b} agrees | {b} does not |", "|---|---|---|",
+             f"| **{a} agrees** | {c.both} | {c.only_a} |",
+             f"| **{a} does not** | {c.only_b} | {c.neither} |", "",
+             f"Exact McNemar (two-sided, {c.only_a + c.only_b} discordant pairs): p = {c.p:.3g}."
+             + (" With no discordant pair the arms cannot differ on this test." if
+                c.only_a + c.only_b == 0 else ""), ""]  # fmt: skip
+    if c.left_out:
+        lines += ["Not paired: " + "; ".join(f"{k} ({v})" for k, v in c.left_out.items()) + ".",
+                  ""]
+    if effort:
+        lines += ["### The user's effort in the secondary arm (item 38)", "",
+                  "| Trial | Flagged items | Answers | Pause to answer (h, upper bound) |",
+                  "|---|---|---|---|"]
+        for nct, e in effort.items():
+            lines.append(f"| {nct} | {e['flags']} | {e['answers']} | {e['hours']} |")
+        lines += ["", "Pause to answer is the time from the pause to the user's answer, so it "
+                  "includes waiting and is an upper bound on the user's working time.", ""]
+    return "\n".join(lines)

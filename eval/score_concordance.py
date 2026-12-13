@@ -2,6 +2,7 @@
 Concordance agent (``agentic_tte.agents.concordance``).
 
     uv run python eval/score_concordance.py runs/<label> [--confirm <orientation.json>]
+                                            [--out DIR]
 
 ``runs/<label>/<NCT>/result.json`` is written by ``agentic-tte replay`` when a run finishes.
 Every trial of a set is scored, whether or not it has a run: a missing or failed run counts
@@ -12,7 +13,8 @@ pooled; reference values are the user-verified ones in ``replay_reference_values
 match to the protocol's arms, as ``{"<NCT>": {"orientation": "same" | "reversed",
 "by": "<name>"}}``.
 
-Writes ``eval/results/e5_agreement_<label>.md`` and ``.json``. Aggregates only, no data.
+Writes ``e5_agreement_<label>.md`` and ``.json`` to ``--out`` (default ``eval/results``; on
+Hellbender use a folder under ``runs/``, never a tracked folder). Aggregates only, no data.
 """
 
 from __future__ import annotations
@@ -67,6 +69,10 @@ def main(argv: list[str]) -> int:
         path = Path(argv[argv.index("--confirm") + 1])
         args.remove(str(argv[argv.index("--confirm") + 1]))
         confirm = json.loads(path.read_text(encoding="utf-8"))
+    dest = EVAL / "results"
+    if "--out" in argv:  # on Hellbender, a folder under runs/ (HELLBENDER.md sync rule 4)
+        dest = Path(argv[argv.index("--out") + 1])
+        args.remove(str(argv[argv.index("--out") + 1]))
     if len(args) != 1:
         print(__doc__)
         return 2
@@ -93,8 +99,8 @@ def main(argv: list[str]) -> int:
         for v in SENSITIVITY:
             sens[v][name] = variants[v]
     label = run.name
-    out = EVAL / "results"
-    out.mkdir(exist_ok=True)
+    out = dest
+    out.mkdir(parents=True, exist_ok=True)
     md = to_markdown(scored, run=run.as_posix())
     if any_sens:  # SCORING.md item 37: the same rules, beside the primary, never instead of it
         md += ("\n# Sensitivity analyses (SCORING.md item 37)\n\nSecondary and pre-specified; "

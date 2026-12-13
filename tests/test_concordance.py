@@ -174,3 +174,48 @@ def test_sensitivity_variants_are_scored_under_the_same_rules():
     # a trial with no primary estimate keeps its own status in every variant
     gone = Emulation(nct_id="NCT0", status="excluded_s8")
     assert all(agree(ACURASYS, e).excluded for e in sensitivity_emulations(gone, None).values())
+
+
+def test_arm_comparison_exact_mcnemar():
+    from agentic_tte.agents.concordance import TrialAgreement, compare_arms, comparison_markdown
+
+    def row(nct, agree_, **kw):
+        return TrialAgreement(nct_id=nct, reference="r", standardized=agree_, **kw)
+
+    a = [row("N1", True, scored=True), row("N2", True, scored=True), row("N3", False),
+         row("N4", True, scored=True), row("N5", False, excluded=True), row("N6", True)]
+    b = [row("N1", True, scored=True), row("N2", False), row("N3", False),
+         row("N4", False, scored=True), row("N5", True, scored=True),
+         row("N6", True, emulation="x")]  # orientation unconfirmed in B: not paired
+    c = compare_arms("Core", ("auto", "sec"), a, b)
+    assert c.paired == ["N1", "N2", "N3", "N4"]
+    assert (c.both, c.only_a, c.only_b, c.neither) == (1, 2, 0, 1)
+    assert c.p == pytest.approx(0.5)  # 2 discordant pairs, both one way: 2 * 0.5^2
+    assert "S8 not met in auto" in c.left_out["N5"] and "orientation" in c.left_out["N6"]
+    assert compare_arms("Core", ("a", "b"), a[:1], b[:1]).p == 1.0  # no discordant pair
+    md = comparison_markdown(c, {"N2": {"flags": 3, "answers": 3, "hours": 1.5}})
+    assert "p = 0.5" in md and "| N2 | 3 | 3 | 1.5 |" in md
+
+
+def test_compare_arms_script(tmp_path):
+    sys.path.insert(0, str(Path(__file__).parent.parent / "eval"))
+    import json
+
+    from compare_arms import main
+
+    def e5(rows):
+        return {"Core set (primary agreement set)": {"summary": {}, "trials": rows}}
+
+    r = {"nct_id": "N1", "reference": "r", "standardized": True, "scored": True}
+    for lab, rows in (("A", [r]), ("B", [dict(r, standardized=False)])):
+        (tmp_path / f"e5_agreement_{lab}.json").write_text(json.dumps(e5(rows)))
+    run = tmp_path / "sec" / "N1"
+    run.mkdir(parents=True)
+    (run / "rulebook_design_20261204T120000_flags.json").write_text(json.dumps([{}, {}]))
+    (run / "rulebook_design_20261204T120000_reasons.json").write_text(
+        json.dumps({"x": "why", "y": ""}))
+    assert main([str(tmp_path / "e5_agreement_A.json"), str(tmp_path / "e5_agreement_B.json"),
+                 "--rulebook-run", str(tmp_path / "sec"), "--out", str(tmp_path / "o")]) == 0
+    out = json.loads((tmp_path / "o" / "arms_A_vs_B.json").read_text())
+    assert out["comparisons"]["Core set (primary agreement set)"]["only_a"] == 1
+    assert out["effort"]["N1"]["flags"] == 2 and out["effort"]["N1"]["answers"] == 1
