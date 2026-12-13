@@ -36,6 +36,9 @@ CODES = {  # concept_id: (name, vocabulary, code)
     12: ("Lactate [Moles/volume] in Serum or Plasma", "LOINC", "2524-7"),
     13: ("Adrenergic and dopaminergic agents", "ATC", "C01CA"),
     14: ("vasopressin (argipressin)", "ATC", "H01BA01"),
+    15: ("Oxygen [Partial pressure] in Blood", "LOINC", "11556-8"),
+    16: ("Mean blood pressure by Noninvasive", "LOINC", "76536-2"),
+    17: ("Specimen type", "LOINC", "spec"),
     37158404: ("Invasive mechanical ventilation", "SNOMED", "v"),
     1321341: ("norepinephrine", "RxNorm", "n"),
 }
@@ -53,13 +56,20 @@ def _db():
         (2, 5, t, 65.0), (2, 6, t, 15.0), (2, 10, t, 1.0),
         # person 3: a platelet count 7 h before ICU admission, outside the window
         (3, 3, INTIME - 7 * H, 10.0),
+        # person 4: a blood-code pO2 60 from an arterial sample, FiO2 0.5 -> P/F 120, not
+        # ventilated -> respiration 2; person 5: the same from a venous sample (not read) and a
+        # cuff mean pressure of 60 -> cardiovascular 1
+        (4, 15, t, 60.0), (4, 17, t, "ART."), (4, 2, t - H, 50.0),
+        (5, 15, t, 30.0), (5, 17, t, "VEN."), (5, 2, t - H, 50.0), (5, 16, t, 60.0),
     ]
     meas = pd.DataFrame([{"person_id": p, "measurement_concept_id": c, "measurement_datetime": x,
-                          "measurement_date": x.date(), "value_as_number": v}
+                          "measurement_date": x.date(),
+                          "value_as_number": None if isinstance(v, str) else v,
+                          "value_source_value": v if isinstance(v, str) else None}
                          for p, c, x, v in m])  # fmt: skip
     detail = pd.DataFrame([{"person_id": i, "visit_detail_concept_id": 32037,
                             "visit_detail_start_datetime": INTIME,
-                            "visit_detail_start_date": INTIME.date()} for i in (1, 2, 3)])
+                            "visit_detail_start_date": INTIME.date()} for i in (1, 2, 3, 4, 5)])
     drug = pd.DataFrame([{"person_id": 1, "drug_concept_id": 1321341,
                           "drug_exposure_start_datetime": t, "drug_exposure_start_date": t.date(),
                           "drug_exposure_end_datetime": t + 5 * H}])
@@ -78,6 +88,8 @@ def test_sofa_scored_by_hand():
     assert s.loc[1, "sofa"] == 17
     assert s.loc[2, ["respiration", "cardiovascular", "sofa"]].tolist() == [1, 1, 2]
     assert s.loc[3, "sofa"] == 0  # the platelet count is outside the window; nothing else
+    assert s.loc[4, ["respiration", "sofa"]].tolist() == [2, 2]  # arterial sample, capped at 2
+    assert s.loc[5, ["respiration", "cardiovascular", "sofa"]].tolist() == [0, 1, 1]
 
 
 def test_resolve_needs_sofa_concepts():
@@ -113,6 +125,7 @@ def test_frame_has_sofa():
     from tests.test_severity import _db as frame_db
 
     con = frame_db()
+    con.execute("ALTER TABLE measurement ADD COLUMN IF NOT EXISTS value_source_value VARCHAR")
     con.execute("INSERT INTO concept SELECT * FROM (VALUES " + ", ".join(
         f"({i}, '{n}', '{v}', '{c}')" for i, (n, v, c) in CODES.items()
         if v == "LOINC" and c not in ("32693-4", "2524-7", "2160-0")) + ")")  # fmt: skip
@@ -140,3 +153,4 @@ def test_concept_diagnostic():
     assert "| 50821 pO2 (blood gas, lab) | measurement | 1 | Oxygen [Partial pressure]" in md
     assert "| 220052 Arterial BP mean (chart) | observation | 0 | – |" in md
     assert "| 2 | Inhaled oxygen concentration | LOINC | 3150-0 |" in md
+    assert "### Blood gas specimen types (item 52033)" in md

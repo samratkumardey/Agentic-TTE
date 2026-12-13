@@ -37,7 +37,7 @@ import numpy as np
 import pandas as pd
 
 from agentic_tte.omop.gate import suppress
-from agentic_tte.omop.severity import SOFA_COMPONENTS, resolve, sofa_sql
+from agentic_tte.omop.severity import SOFA_COMPONENTS, SPECIMEN_ARTERIAL, resolve, sofa_sql
 
 ICU = 32037
 PARTS = (*SOFA_COMPONENTS, "sofa")
@@ -48,6 +48,7 @@ ITEMS = {
     "220181": "Non-invasive BP mean (chart)", "225312": "ART BP mean (chart)",
     "220739": "GCS eye (chart)", "223900": "GCS verbal (chart)", "223901": "GCS motor (chart)",
     "51265": "platelets (lab)", "50885": "bilirubin total (lab)", "50912": "creatinine (lab)",
+    "52033": "blood gas specimen type (lab)",
 }
 NAMES = ("oxygen", "inspired", "fio2", "arterial", "mean blood pressure", "mean arterial",
          "glasgow")  # fmt: skip
@@ -167,6 +168,13 @@ FROM {table} r LEFT JOIN concept c ON c.concept_id = r.{table}_concept_id
 WHERE r.{table}_source_value IN ({ids}) GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 6 DESC""").fetchall()
         lines += [f"| {r[0]} {ITEMS.get(str(r[0]), '')} | {table} | {r[1]} | {r[2] or '–'} | "
                   f"{r[3] or '–'} | {r[4] or '–'} | {_n(r[5])} | {_n(r[6])} |" for r in rows]
+    rows = con.execute(f"""
+SELECT lower(trim(value_source_value)) LIKE '{SPECIMEN_ARTERIAL}%', value_source_value, count(*)
+FROM measurement WHERE measurement_source_value = '52033' GROUP BY 1, 2 ORDER BY 3 DESC
+LIMIT 15""").fetchall()
+    lines += ["", "### Blood gas specimen types (item 52033)", "",
+              "| Read as arterial | Value | Records |", "|---|---|---|"]
+    lines += [f"| {'yes' if r[0] else 'no'} | {r[1]} | {_n(r[2])} |" for r in rows]
     like = " OR ".join(f"lower(c.concept_name) LIKE '%{w}%'" for w in NAMES)
     rows = con.execute(f"""
 SELECT r.measurement_concept_id, c.concept_name, c.vocabulary_id, c.concept_code, count(*),

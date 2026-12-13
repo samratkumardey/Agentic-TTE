@@ -17,7 +17,9 @@ if any is missing or misnamed.
 - lactate, creatinine: the latest value in the 24 h before time zero (measurement; LOINC);
 - sofa: SOFA at time zero from what OMOP records (``sofa_sql``; the user's decision of
   2026-12-13, SCORING item 39): the worst value of each component in the 24 h before time zero,
-  scored as in mimic-code, except that the cardiovascular score cannot be graded by vasopressor
+  scored as in mimic-code (PaO2 from arterial samples only: an arterial-blood code, or a
+  blood code with a same-time sample-type record reading "art…"; mean arterial pressure
+  invasive or non-invasive), except that the cardiovascular score cannot be graded by vasopressor
   dose (OMOP keeps no infusion rate: any vasopressor or inotrope running scores 3, otherwise a
   mean arterial pressure below 70 mmHg scores 1) and the renal score uses creatinine only (no
   urine output). A component with no value scores 0, as in mimic-code. Checked against
@@ -49,15 +51,20 @@ TIME_VARYING = ["vasopressor", "ventilation", "lactate", "creatinine"]
 # Glasgow Coma Scale is its total, or the sum of its three parts charted at the same time.
 SOFA_CODES: dict[str, tuple[tuple[str, ...], str]] = {
     "sofa_pao2": (("2703-7",), "oxygen"),
+    # pO2 in blood with no specimen in the code: arterial only when the sample says so
+    "sofa_pao2_blood": (("11556-8",), "oxygen"),
     "sofa_fio2": (("3150-0", "19994-3", "19996-8"), "oxygen"),
     "sofa_platelets": (("777-3", "26515-7", "778-1"), "platelet"),
     "sofa_bilirubin": (("1975-2",), "bilirubin"),
-    "sofa_map": (("8478-0",), "pressure"),
+    "sofa_map": (("8478-0", "76536-2"), "pressure"),  # invasive and non-invasive
     "sofa_gcs": (("9269-2",), "glasgow"),
     "sofa_gcs_eye": (("9267-6",), "glasgow"),
     "sofa_gcs_verbal": (("9270-0",), "glasgow"),
     "sofa_gcs_motor": (("9268-4",), "glasgow"),
 }
+# A blood-gas sample's type is its own record at the same time; arterial values start "art"
+# (MIMIC-IV: "ART."), as mimic-code's blood-gas table reads it.
+SPECIMEN_ARTERIAL = "art"
 SOFA_COMPONENTS = ("respiration", "coagulation", "liver", "cardiovascular", "cns", "renal")
 
 
@@ -115,7 +122,9 @@ def resolve(con, *, sofa: bool = True) -> SeveritySet:
                                        concept_ids=sorted(int(r[0]) for r in rows),
                                        note="; ".join(f"LOINC {r[2]} {r[1]}" for r in rows))
     gcs = "sofa_gcs" in items or all(f"sofa_gcs_{k}" in items for k in ("eye", "verbal", "motor"))
-    need = [n for n in ("sofa_pao2", "sofa_fio2", "sofa_platelets", "sofa_bilirubin", "sofa_map")
+    pao2 = "sofa_pao2" in items or "sofa_pao2_blood" in items
+    need = ([] if pao2 else ["sofa_pao2"]) + [
+        n for n in ("sofa_fio2", "sofa_platelets", "sofa_bilirubin", "sofa_map")
             if n not in items] + ([] if gcs else ["sofa_gcs"])  # fmt: skip
     if need and sofa:
         raise ValueError(f"SOFA: no LOINC concept for {', '.join(need)} in the vocabulary")
@@ -148,8 +157,17 @@ def sofa_sql(sev: SeveritySet, *, person: str = "c.person_id", t0: str = "c.t0",
             f"{_in('d.measurement_concept_id', it['sofa_fio2'], descendants)} AND {dt} <= {mt} "
             f"AND {dt} >= {mt} - INTERVAL '14400 seconds' AND d.value_as_number > 0 "
             f"ORDER BY {dt} DESC LIMIT 1)")  # fmt: skip
+    arterial = []  # PaO2: an arterial code, or a blood code whose sample says arterial
+    if "sofa_pao2" in it:
+        arterial.append(_in("r.measurement_concept_id", it["sofa_pao2"], descendants))
+    if "sofa_pao2_blood" in it:
+        arterial.append(
+            f"({_in('r.measurement_concept_id', it['sofa_pao2_blood'], descendants)} AND "
+            "EXISTS (SELECT 1 FROM measurement s WHERE s.person_id = r.person_id AND "
+            "s.measurement_datetime = r.measurement_datetime AND "
+            f"lower(trim(s.value_source_value)) LIKE '{SPECIMEN_ARTERIAL}%'))")
     pf = (f"(SELECT min(r.value_as_number / {fio2}) FROM measurement r WHERE r.person_id = "
-          f"{person} AND {_in('r.measurement_concept_id', it['sofa_pao2'], descendants)} AND "
+          f"{person} AND ({' OR '.join(arterial)}) AND "
           f"{mt} <= {t0} AND {mt} >= {t0} - {win} AND r.value_as_number IS NOT NULL)")
     pt = "coalesce(r.procedure_datetime, CAST(r.procedure_date AS TIMESTAMP))"
     vent = (f"EXISTS (SELECT 1 FROM procedure_occurrence r WHERE r.person_id = {person} AND "

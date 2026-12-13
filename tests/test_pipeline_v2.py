@@ -19,7 +19,8 @@ def _v2_db():
     # CDM 5.4 columns the severity set reads, absent from the rule book's small tables
     for table, col, typ in [("visit_occurrence", "visit_source_value", "VARCHAR"),
                             ("drug_exposure", "drug_exposure_end_datetime", "TIMESTAMP"),
-                            ("measurement", "unit_source_value", "VARCHAR")]:  # fmt: skip
+                            ("measurement", "unit_source_value", "VARCHAR"),
+                            ("measurement", "value_source_value", "VARCHAR")]:  # fmt: skip
         con.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {typ}")
     con.execute("CREATE TABLE IF NOT EXISTS procedure_occurrence (person_id BIGINT, "
                 "procedure_concept_id BIGINT, procedure_datetime TIMESTAMP, procedure_date DATE)")
