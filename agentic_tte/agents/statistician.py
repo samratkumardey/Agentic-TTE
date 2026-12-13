@@ -403,3 +403,95 @@ def sensitivity(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounde
     except ValueError as e:
         out.notes.append(f"S-MI not computed: {e}")
     return out
+
+
+def analyze_mi(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: list[str],
+               horizon_days: float | None = None, n_bootstrap: int = 0,
+               active_comparator: bool = False, tv: pd.DataFrame | None = None,
+               tv_covariates: list[str] | None = None, mi: dict | None = None
+               ) -> AnalysisResult:  # fmt: skip
+    """statistician-v2's primary (SCORING item 39, B2): missing confounder values are imputed by
+    item 37's S-MI method (MICE, 20 imputations, 20 iterations, seed 20261204) and the v2
+    analysis (``analyze(version="v2")``: Crump trimming, sequential weights) runs on each
+    completed frame; the primary HR and the risk measures are pooled by Rubin's rules. The risk
+    measures' variance per imputation comes from its percentile bootstrap interval (``n_bootstrap``
+    resamples, item 37's 200 by default when values are missing). Without missing values this is
+    ``analyze(version="v2")``. A confounder missing for every patient is left out, with a note.
+    ``mi`` overrides the imputation settings (tests only)."""
+    import numpy as np
+    from scipy import stats as st
+
+    from agentic_tte.stats import sensitivity as sens
+
+    opts = {"m": sens.MI_IMPUTATIONS, "iterations": sens.MI_ITERATIONS, "seed": sens.MI_SEED,
+            **(mi or {})}  # fmt: skip
+    empty = [c for c in confounders if frame[c].isna().all()]
+    conf = [c for c in confounders if c not in empty]
+    kw = dict(horizon_days=horizon_days, active_comparator=active_comparator, version="v2",
+              tv=tv, tv_covariates=tv_covariates)  # fmt: skip
+    impute = [c for c in conf if frame[c].isna().any()]
+    if not impute:
+        res = analyze(frame, protocol, confounders=conf, n_bootstrap=n_bootstrap, **kw)
+        res.notes += [f"confounder '{c}' is missing for every patient: left out" for c in empty]
+        return res
+    base = frame.copy()
+    base["_na"] = sens.nelson_aalen(base["time"], base["event"])
+    sets = sens.mice(base, impute, [*conf, "treated", "event", "_na"], m=opts["m"],
+                     iterations=opts["iterations"], seed=opts["seed"])  # fmt: skip
+    nb = n_bootstrap or sens.MI_BOOTSTRAP
+    runs = [analyze(d.drop(columns=["_na"]), protocol, confounders=conf, n_bootstrap=nb, **kw)
+            for d in sets]
+    prim = [r.primary for r in runs]
+    if any(p is None for p in prim):
+        first = runs[[p is None for p in prim].index(True)]
+        first.notes.append("S-MI (v2 primary): no estimate in an imputed set")
+        return first
+    pooled = sens.rubin([np.log(p.hr) for p in prim],
+                        [((np.log(p.upper) - np.log(p.lower)) / (2 * 1.959963984540054)) ** 2
+                         for p in prim])  # fmt: skip
+    res = runs[0].model_copy(deep=True)
+    method = f"{res.primary_method} (S-MI)"
+    res.estimates = [Estimate(method=method, hr=float(np.exp(pooled["estimate"])),
+                              lower=float(np.exp(pooled["lower"])),
+                              upper=float(np.exp(pooled["upper"])),
+                              p=float(2 * st.norm.sf(abs(pooled["estimate"]) / pooled["se"])),
+                              n=prim[0].n, events=prim[0].events)]  # fmt: skip
+    res.primary_method = method
+    res.n_analysed = runs[0].n_analysed
+    res.dropped_missing = 0
+    res.residual_imbalance = any(bool(r.residual_imbalance) for r in runs)
+    res.max_smd_after = max((r.max_smd_after or 0.0) for r in runs) if res.smd_after else None
+    p = res.primary
+    res.evalue = evalue_hr(p.hr, p.lower, p.upper)
+    rms = [r.risk_measures for r in runs]
+    res.risk_measures = None
+    if horizon_days and all(rm and rm.get("rr") and rm.get("or_") and all(
+            k in (rm.get("ci") or {}) for k in ("rr", "or_", "rd")) for rm in rms):  # fmt: skip
+        out = {"method": f"{rms[0]['method']} (S-MI)", "horizon_days": horizon_days, "ci": {},
+               "n_bootstrap": nb, "failed": sum(rm["failed"] for rm in rms), "seed": None}
+        for k in ("rr", "or_", "rd"):
+            log = k != "rd"
+            q = [np.log(rm[k]) if log else rm[k] for rm in rms]
+            u = [(((np.log(rm["ci"][k][1]) - np.log(rm["ci"][k][0])) if log
+                   else rm["ci"][k][1] - rm["ci"][k][0]) / (2 * 1.959963984540054)) ** 2
+                 for rm in rms]  # fmt: skip
+            pk = sens.rubin(q, u)
+            f = np.exp if log else float
+            out[k] = float(f(pk["estimate"]))
+            out["ci"][k] = (float(f(pk["lower"])), float(f(pk["upper"])))
+        r1 = float(np.mean([rm["risk_treated"] for rm in rms]))
+        r0 = float(np.mean([rm["risk_untreated"] for rm in rms]))
+        out |= {"risk_treated": r1, "risk_untreated": r0}
+        res.risk_measures = out
+        lohi = out["ci"]["rr"]
+        res.evalue.update({f"rr_{k}": v for k, v in evalue_rr(out["rr"], *lohi).items()})
+    elif horizon_days:
+        res.notes.append("S-MI: risk measures not pooled (undefined in an imputed set)")
+    res.notes = [n for n in res.notes if not n.startswith("Analysed")] + [
+        f"S-MI is the primary (statistician-v2, B2): {opts['m']} imputations, "
+        f"{opts['iterations']} iterations, seed {opts['seed']}; imputed "
+        + ", ".join(f"{c} ({100 * frame[c].isna().mean():.0f}% missing)" for c in impute)
+        + "; balance and trimming shown for the first imputed set; residual imbalance if any "
+        "imputed set has it"] + [f"confounder '{c}' is missing for every patient: left out"
+                                 for c in empty]  # fmt: skip
+    return res

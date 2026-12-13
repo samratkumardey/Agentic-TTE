@@ -48,6 +48,10 @@ compiler-v2 (SCORING item 39; ``CompileSpec.version = "v2"``, v1 unchanged):
   and the criterion compiles as in v1, with a warning.
 - **A3 composite outcomes** compile through ``CompileSpec.outcome`` (first of its events, death
   if a component); data-v3 fills it only when every component has a concept set.
+- **B2 severity covariates** (``CompileSpec.severity``, ``omop.severity``): the frame adds the
+  standard set at time zero, and ``tv_sql`` gives the time-varying ones through the grace period
+  (one row per record: ``person_id``, ``time`` in days from time zero, the item's column), for
+  B1's censoring weights only.
 
 The SQL is DuckDB's dialect; other engines go through SQLGlot later (PLAN.md §5).
 """
@@ -60,6 +64,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from agentic_tte.omop.gate import concept_key
+from agentic_tte.omop.severity import ELECTIVE, LOOKBACK_HOURS, TIME_VARYING, SeveritySet
 from agentic_tte.protocol.models import (
     Comparator,
     ConceptRef,
@@ -222,6 +227,7 @@ class CompileSpec(BaseModel):
     outcome: OutcomeSpec | None = None  # reviewed outcome definition (composites)
     version: Literal["v1", "v2"] = "v1"  # compiler-v2 (SCORING item 39)
     ratios: dict[str, RatioDef] = Field(default_factory=dict)  # A1, by concept-set key
+    severity: SeveritySet | None = None  # B2 (v2 only): the standard severity covariates
 
 
 class CompiledCriterion(BaseModel):
@@ -249,6 +255,8 @@ class CompiledCohort(BaseModel):
     ctes: str  # idx, base, flags, cohort: shared by both queries and the attrition counts
     cohort_sql: str
     frame_sql: str | None = None
+    tv_sql: str | None = None  # B2/B1: severity through the grace period (weights only)
+    tv_columns: list[str] = Field(default_factory=list)
     horizon_days: float | None = None
     # "no_initiation" (the comparator is placebo, usual care or nothing) or
     # "active_comparator" (follow-up from the first strategy started within the grace period)
@@ -907,6 +915,18 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
             notes.append(f"confounder {name}: any record up to time zero")
         conf_cols.append(name)
 
+    if spec.version == "v2" and spec.severity is not None:
+        added = []
+        for name, expr in _severity_baseline(spec.severity, spec.descendants).items():
+            if name in conf_cols:
+                continue
+            conf_sql.append(f"{expr} AS {name}")
+            conf_cols.append(name)
+            added.append(name)
+        notes.append(f"B2 standard severity covariates ({spec.severity.rules}): "
+                     f"{', '.join(added)}; drugs and procedures in the {LOOKBACK_HOURS} h before "
+                     "time zero, measurements the latest value in that window (missing stays "
+                     "missing)")  # fmt: skip
     ev = "c.death_time" if outcome is None else "c.outcome_time"
     label = "death" if outcome is None else "outcome"
     ends = "c.death_time, c.admin_end" if outcome is None else \
@@ -969,6 +989,61 @@ ORDER BY c.person_id"""  # fmt: skip
     return sql, cols
 
 
+def _severity_baseline(sev: SeveritySet, descendants: bool) -> dict[str, str]:
+    """B2: SQL for each standard severity column at time zero (alias ``c``)."""
+    lb = _interval(LOOKBACK_HOURS * 3600)
+    out = {"age": "c.age",
+           "female": f"CAST(c.gender_concept_id = {FEMALE} AS INTEGER)"}  # fmt: skip
+    planned = " OR ".join(f"lower(v.visit_source_value) LIKE '%{w}%'" for w in ELECTIVE)
+    out["emergency_admission"] = (
+        "(SELECT CASE WHEN v.visit_source_value IS NULL THEN NULL "
+        f"WHEN {planned} THEN 0 ELSE 1 END FROM visit_occurrence v "
+        "WHERE v.person_id = c.person_id AND v.visit_concept_id IN (9201, 262) "
+        "AND v.visit_start_datetime <= c.t0 "
+        "ORDER BY v.visit_start_datetime DESC LIMIT 1)")  # fmt: skip
+    for name, item in sev.items.items():
+        dom = Domain(item.domain)
+        table, col, _, _ = EVENT_TABLE[dom]
+        x = _time("r", dom)
+        ids = _in_set(f"r.{col}", item.concept_ids, item.descendants or descendants)
+        if dom == Domain.MEASUREMENT:
+            out[name] = (f"(SELECT r.value_as_number FROM {table} r WHERE r.person_id = "
+                         f"c.person_id AND {ids} AND {x} <= c.t0 AND {x} >= c.t0 - {lb} AND "
+                         f"r.value_as_number IS NOT NULL ORDER BY {x} DESC LIMIT 1)")  # fmt: skip
+        elif dom == Domain.DRUG:
+            end = "coalesce(r.drug_exposure_end_datetime, " + x + ")"
+            out[name] = (f"CAST(EXISTS (SELECT 1 FROM {table} r WHERE r.person_id = c.person_id "
+                         f"AND {ids} AND {x} <= c.t0 AND {end} >= c.t0 - {lb}) AS INTEGER)")
+        else:
+            out[name] = (f"CAST(EXISTS (SELECT 1 FROM {table} r WHERE r.person_id = c.person_id "
+                         f"AND {ids} AND {x} <= c.t0 AND {x} >= c.t0 - {lb}) AS INTEGER)")
+    return out
+
+
+def _severity_tv(sev: SeveritySet, descendants: bool, grace: Duration) -> tuple[str, list[str]]:
+    """B2/B1: the time-varying severity records after time zero and within the grace period,
+    one row per record: person_id, time (days from time zero), and the item's column."""
+    cols = [n for n in TIME_VARYING if n in sev.items]
+    parts = []
+    for name in cols:
+        item = sev.items[name]
+        dom = Domain(item.domain)
+        table, col, _, _ = EVENT_TABLE[dom]
+        x = _time("r", dom)
+        ids = _in_set(f"r.{col}", item.concept_ids, item.descendants or descendants)
+        val = "r.value_as_number" if dom == Domain.MEASUREMENT else "1.0"
+        sel = ", ".join(f"{val} AS {n}" if n == name else f"CAST(NULL AS DOUBLE) AS {n}"
+                        for n in cols)  # fmt: skip
+        parts.append(f"SELECT e.person_id, {_days('e.t0', x)} AS time, {sel} FROM {table} r "
+                     f"JOIN el e ON r.person_id = e.person_id WHERE {ids} AND {x} > e.t0 AND "
+                     f"{x} <= e.t0 + {_interval(grace)}"
+                     + (" AND r.value_as_number IS NOT NULL" if dom == Domain.MEASUREMENT
+                        else ""))  # fmt: skip
+    sql = ("el AS (SELECT person_id, t0 FROM cohort WHERE eligible)\n"
+           + "\nUNION ALL\n".join(parts) + "\nORDER BY person_id, time")
+    return sql, ["person_id", "time", *cols]
+
+
 def compile_protocol(protocol: TargetTrialProtocol, spec: CompileSpec) -> CompiledCohort:
     """Compile the protocol's eligibility (and, where it can, the analysis frame) to SQL."""
     ctx = _Ctx(protocol, spec)
@@ -1018,13 +1093,23 @@ def compile_protocol(protocol: TargetTrialProtocol, spec: CompileSpec) -> Compil
     for name, ev in spec.anchors.items():
         assumptions.append(f"anchor '{name}': {ev.occurrence} {ev.domain} record of "
                            f"{{{_ids(ev.concept_ids)}}} up to time zero")
+    tv_sql, tv_cols = None, []
+    arm = next((a for a in protocol.treatment_strategies if not a.is_comparator), None)
+    if frame and spec.version == "v2" and spec.severity is not None and arm is not None \
+            and arm.grace_period is not None and not any(
+                n.startswith("active comparator:") for n in notes):  # fmt: skip
+        body, tv_cols = _severity_tv(spec.severity, spec.descendants, arm.grace_period)
+        tv_sql = f"WITH {ctes},\n{body}"
+        notes.append(f"B1: severity ({', '.join(tv_cols[2:])}) recorded after time zero within "
+                     f"the {arm.grace_period.amount:g}-{arm.grace_period.unit} grace period, for "
+                     "the censoring weights only (never eligibility)")  # fmt: skip
     return CompiledCohort(
         protocol_id=protocol.protocol_id, protocol_version=protocol.version,
         protocol_hash=protocol.content_hash(), spec=spec, criteria=criteria,
         ctes=ctes, cohort_sql=cohort_sql, assumptions=assumptions, frame_notes=notes,
         horizon_days=_days_of(_horizon(protocol)) if frame else None,
         frame_sql=f"WITH {ctes}{frame[0]}" if frame else None,
-        frame_columns=frame[1] if frame else [],
+        frame_columns=frame[1] if frame else [], tv_sql=tv_sql, tv_columns=tv_cols,
         design=(None if not frame else "active_comparator"
                 if any(n.startswith("active comparator:") for n in notes)
                 else "no_initiation"))  # fmt: skip
