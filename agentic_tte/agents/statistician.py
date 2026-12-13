@@ -438,7 +438,8 @@ def analyze_mi(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounder
     base = frame.copy()
     base["_na"] = sens.nelson_aalen(base["time"], base["event"])
     sets = sens.mice(base, impute, [*conf, "treated", "event", "_na"], m=opts["m"],
-                     iterations=opts["iterations"], seed=opts["seed"])  # fmt: skip
+                     iterations=opts["iterations"], seed=opts["seed"],
+                     stable=True)  # fmt: skip
     nb = opts["n_bootstrap"]  # item 37's S-MI setting, whatever the run's R4 count
     runs = [analyze(d.drop(columns=["_na"]), protocol, confounders=conf, n_bootstrap=nb, **kw)
             for d in sets]
@@ -491,7 +492,8 @@ def analyze_mi(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounder
     res.notes = [n for n in res.notes if not n.startswith("Analysed")] + [
         f"S-MI is the primary (statistician-v2, B2): {opts['m']} imputations, "
         f"{opts['iterations']} iterations, seed {opts['seed']}, {opts['n_bootstrap']} "
-        f"bootstrap resamples per imputation; imputed "
+        f"bootstrap resamples per imputation; stabilised draws (nearly collinear predictors "
+        f"left out, ridge scaled per predictor, as in R's mice); imputed "
         + ", ".join(f"{c} ({100 * frame[c].isna().mean():.0f}% missing)" for c in impute)
         + "; balance and trimming shown for the first imputed set; residual imbalance if any "
         "imputed set has it"] + [f"confounder '{c}' is missing for every patient: left out"

@@ -69,6 +69,7 @@ from agentic_tte.omop.severity import (
     LOOKBACK_HOURS,
     TIME_VARYING,
     SeveritySet,
+    organ_failure_sql,
     sofa_sql,
 )
 from agentic_tte.protocol.models import (
@@ -116,6 +117,8 @@ T0_ALIASES = {"time zero", "time 0", "randomization", "randomisation", "enrollme
               "enrolment", "baseline", "study entry", "inclusion", "index"}  # fmt: skip
 FEMALE, MALE = 8532, 8507
 _DEATH_WORDS = ("mortality", "death", "deaths", "survival", "died", "dying")
+# compiler-v2 / data-v3 (SCORING item 39): two more words for death
+_DEATH_WORDS_V2 = (*_DEATH_WORDS, "deceased", "dead")
 # Words that qualify a mortality outcome without adding another event to it.
 _DEATH_QUALIFIERS = {"in", "hospital", "all", "cause", "day", "days", "month", "months", "year",
                      "years", "week", "weeks", "rate", "rates", "risk", "incidence", "or",
@@ -134,16 +137,23 @@ _CHANGE = re.compile(r"\b(increase|increased|rise|rising|elevation|decrease|decr
                      r"change|from baseline|relative to|fold|doubling)\b", re.I)
 
 
-def _death_only(name: str) -> bool:
+def _death_only(name: str, v2: bool = False) -> bool:
     """True for "28-day mortality", "In-hospital or 28-day mortality rate"; False for
-    composites such as "Rehospitalization for heart failure and all-cause mortality"."""
+    composites such as "Rehospitalization for heart failure and all-cause mortality".
+    ``v2`` (item 39) also reads "deceased" and "dead" as death, and keeps a death word that
+    the population phrase would remove ("number of deceased participants")."""
+    death = _DEATH_WORDS_V2 if v2 else _DEATH_WORDS
     words = _norm(name).split()
-    if not any(w in _DEATH_WORDS for w in words):
+    if not any(w in death for w in words):
         return False
-    words = _POPULATION.sub(" ", " ".join(words)).split()
-    if not any(w in _DEATH_WORDS for w in words):
+    if v2:
+        words = [w for w in _POPULATION.sub(lambda m: " " + " ".join(
+            x for x in m.group(0).split() if x in death) + " ", " ".join(words)).split()]
+    else:
+        words = _POPULATION.sub(" ", " ".join(words)).split()
+    if not any(w in death for w in words):
         return False
-    rest = [w for w in words if w not in _DEATH_WORDS and w not in _DEATH_QUALIFIERS
+    rest = [w for w in words if w not in death and w not in _DEATH_QUALIFIERS
             and not w.isdigit() and not _DAY.match(w)]  # fmt: skip
     return not rest
 
@@ -174,6 +184,9 @@ class OutcomeSpec(BaseModel):
 
     events: list[EventDef] = Field(default_factory=list)
     death: bool = True
+    # compiler-v2 (item 39): organ failure, the first time any SOFA organ score reaches this
+    # threshold after time zero (needs ``CompileSpec.severity``)
+    sofa_organ: int | None = None
     note: str | None = None
 
 
@@ -849,12 +862,19 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
             parts.append(f"(SELECT min({x}) FROM {table} r WHERE r.person_id = c.person_id AND "
                          f"{_in_set(f'r.{col}', ev.concept_ids, spec.descendants)} "
                          f"AND {x} > {t})")  # fmt: skip
+        if spec.outcome.sofa_organ is not None:
+            if spec.severity is None:
+                raise CompileError("an organ-failure outcome needs the severity set (v2)")
+            parts.append(organ_failure_sql(spec.severity, spec.outcome.sofa_organ, t0=t,
+                                           descendants=spec.descendants))
         if spec.outcome.death:
             parts.append(death)
         if not parts:
             raise CompileError("the outcome spec has no events and excludes death")
         outcome = parts[0] if len(parts) == 1 else f"least({', '.join(parts)})"
         what = [f"{ev.domain} {{{_ids(ev.concept_ids)}}}" for ev in spec.outcome.events]
+        what += ([f"any SOFA organ score >= {spec.outcome.sofa_organ}"]
+                 if spec.outcome.sofa_organ is not None else [])
         what += ["death"] if spec.outcome.death else []
         notes.append(f"outcome '{primary.name}' (reviewed definition): first of "
                      f"{', '.join(what)} after time zero"
@@ -868,7 +888,7 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
                    f"{_in_set(f'r.{col}', ids, spec.descendants)} AND {x} > {t})")
         notes.append(f"outcome '{primary.name}': first {dom} record after time zero; death "
                      "censors")
-    elif _death_only(primary.name):
+    elif _death_only(primary.name, v2=spec.version == "v2"):
         outcome = None
         notes.append(f"outcome '{primary.name}': all-cause death (death table)")
     else:

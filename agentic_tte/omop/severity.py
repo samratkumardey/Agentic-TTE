@@ -221,3 +221,92 @@ def sofa_sql(sev: SeveritySet, *, person: str = "c.person_id", t0: str = "c.t0",
     }  # fmt: skip
     out["sofa"] = "(" + " + ".join(out[k] for k in SOFA_COMPONENTS) + ")"
     return out
+
+
+# --- organ failure as an outcome event (compiler-v2, SCORING item 39) -------------------------
+
+# SOFA's cut-offs per organ score (1 to 4), as in ``sofa_sql``.
+_ORGAN_CUTS = {
+    "coagulation": ("sofa_platelets", "<", {1: 150, 2: 100, 3: 50, 4: 20}),
+    "liver": ("sofa_bilirubin", ">=", {1: 1.2, 2: 2, 3: 6, 4: 12}),
+    "renal": ("creatinine", ">=", {1: 1.2, 2: 2, 3: 3.5, 4: 5}),
+}
+_GCS_CUTS = {1: 15, 2: 13, 3: 10, 4: 6}
+_PF_CUTS = {1: 400, 2: 300, 3: 200, 4: 100}
+
+
+def organ_failure_sql(sev: SeveritySet, k: int, *, person: str = "c.person_id",
+                      t0: str = "c.t0", descendants: bool = True) -> str:
+    """SQL for the first time after ``t0`` at which any SOFA organ score reaches ``k`` (1 to 4):
+    the first record after time zero that meets that organ's cut-off for score ``k`` (a
+    window's worst value reaches ``k`` exactly when one of its records does). Respiration needs
+    a PaO2/FiO2 pair, and for 3 and 4 invasive ventilation in the 24 h before the PaO2. The
+    cardiovascular score, without doses, reaches 1 by a mean arterial pressure below 70 and 1
+    to 3 by any vasopressor running after time zero (at its start, or one minute after time
+    zero for one already running); it never reaches 4. NULL when no organ reaches ``k``."""
+    if k not in _PF_CUTS:
+        raise ValueError(f"an organ score threshold is 1 to 4, not {k}")
+    it = sev.items
+    mt = "coalesce(r.measurement_datetime, CAST(r.measurement_date AS TIMESTAMP))"
+    after = f"{mt} > {t0}"
+    parts = []
+    for item, op, cuts in _ORGAN_CUTS.values():
+        parts.append(f"(SELECT min({mt}) FROM measurement r WHERE r.person_id = {person} AND "
+                     f"{_in('r.measurement_concept_id', it[item], descendants)} AND {after} "
+                     f"AND r.value_as_number {op} {cuts[k]})")
+    # respiration: each arterial PaO2 with the nearest FiO2 in the 4 h before it
+    dt = mt.replace("r.", "d.")
+    fio2 = ("(SELECT CASE WHEN d.value_as_number > 1 THEN d.value_as_number / 100.0 ELSE "
+            f"d.value_as_number END FROM measurement d WHERE d.person_id = r.person_id AND "
+            f"{_in('d.measurement_concept_id', it['sofa_fio2'], descendants)} AND {dt} <= {mt} "
+            f"AND {dt} >= {mt} - INTERVAL '14400 seconds' AND d.value_as_number > 0 "
+            f"ORDER BY {dt} DESC LIMIT 1)")  # fmt: skip
+    arterial = []
+    if "sofa_pao2" in it:
+        arterial.append(_in("r.measurement_concept_id", it["sofa_pao2"], descendants))
+    if "sofa_pao2_blood" in it:
+        arterial.append(
+            f"({_in('r.measurement_concept_id', it['sofa_pao2_blood'], descendants)} AND "
+            "EXISTS (SELECT 1 FROM measurement s WHERE s.person_id = r.person_id AND "
+            "s.measurement_datetime = r.measurement_datetime AND "
+            f"lower(trim(s.value_source_value)) LIKE '{SPECIMEN_ARTERIAL}%'))")
+    pt = "coalesce(p.procedure_datetime, CAST(p.procedure_date AS TIMESTAMP))"
+    vent = (f" AND EXISTS (SELECT 1 FROM procedure_occurrence p WHERE p.person_id = r.person_id "
+            f"AND {_in('p.procedure_concept_id', it['ventilation'], descendants)} AND "
+            f"{pt} <= {mt} AND {pt} >= {mt} - INTERVAL '86400 seconds')") if k >= 3 else ""
+    parts.append(f"(SELECT min({mt}) FROM measurement r WHERE r.person_id = {person} AND "
+                 f"({' OR '.join(arterial)}) AND {after} AND r.value_as_number IS NOT NULL AND "
+                 f"r.value_as_number / {fio2} < {_PF_CUTS[k]}{vent})")
+    # central nervous system: the total, or the three parts charted together (intubated: 15)
+    if "sofa_gcs" in it:
+        parts.append(f"(SELECT min({mt}) FROM measurement r WHERE r.person_id = {person} AND "
+                     f"{_in('r.measurement_concept_id', it['sofa_gcs'], descendants)} AND "
+                     f"{after} AND r.value_as_number < {_GCS_CUTS[k]})")
+    if all(f"sofa_gcs_{x}" in it for x in ("eye", "verbal", "motor")):
+        ett = f"lower(coalesce(v.value_source_value, '')) LIKE '%{INTUBATED_VERBAL}%'"
+
+        def join(x: str, a: str) -> str:
+            t = mt.replace("r.", f"{a}.")
+            known = f"{a}.value_as_number IS NOT NULL" + (f" OR {ett}" if a == "v" else "")
+            return (f"measurement {a} ON {a}.person_id = r.person_id AND "
+                    f"{_in(f'{a}.measurement_concept_id', it[f'sofa_gcs_{x}'], descendants)} "
+                    f"AND {t} = {mt} AND ({known})")
+        parts.append(
+            f"(SELECT min({mt}) FROM measurement r JOIN {join('verbal', 'v')} "
+            f"JOIN {join('motor', 'm')} WHERE r.person_id = {person} AND "
+            f"{_in('r.measurement_concept_id', it['sofa_gcs_eye'], descendants)} AND {after} "
+            f"AND r.value_as_number IS NOT NULL AND (CASE WHEN {ett} THEN 15 ELSE "
+            f"r.value_as_number + v.value_as_number + m.value_as_number END) < {_GCS_CUTS[k]})")
+    # cardiovascular, without doses
+    if k <= 3:
+        xt = ("coalesce(r.drug_exposure_start_datetime, "
+              "CAST(r.drug_exposure_start_date AS TIMESTAMP))")
+        parts.append(f"(SELECT min(greatest({xt}, {t0} + INTERVAL '60 seconds')) FROM "
+                     f"drug_exposure r WHERE r.person_id = {person} AND "
+                     f"{_in('r.drug_concept_id', it['vasopressor'], descendants)} AND "
+                     f"coalesce(r.drug_exposure_end_datetime, {xt}) > {t0})")
+    if k == 1:
+        parts.append(f"(SELECT min({mt}) FROM measurement r WHERE r.person_id = {person} AND "
+                     f"{_in('r.measurement_concept_id', it['sofa_map'], descendants)} AND "
+                     f"{after} AND r.value_as_number < 70)")
+    return f"least({', '.join(parts)})"

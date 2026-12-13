@@ -410,7 +410,7 @@ _COMPOSITE_HEAD = re.compile(r"^(?:a |the )?composite (?:of |criteria of |outcom
 def composite_parts(name: str) -> list[str] | None:
     """The components of a composite outcome name ("death or rehospitalization for heart
     failure"), or None for a single event or a name that does not split cleanly."""
-    if _death_only(name):
+    if _death_only(name, v2=True):  # A3 is data-v3 only
         return None
     text = _COMPOSITE_HEAD.sub("", name.strip())
     for sep in (r"\s+and/or\s+", r"\s*,\s*(?:or\s+)?|\s+or\s+", r"\s+and\s+"):
@@ -424,6 +424,26 @@ def composite_parts(name: str) -> list[str] | None:
     return parts
 
 
+_SOFA_SCORE = re.compile(r"\bsofa\b", re.I)
+_THRESHOLD = re.compile(r"(>=|≥|>|at least |of |score )?\s*(\d+)")
+
+
+def sofa_threshold(text: str) -> int | None:
+    """An outcome component defined by a SOFA organ score ("organ failure defined as a SOFA
+    score of 3 or 4", "SOFA >= 3", "SOFA > 2"): the lowest organ score that counts (1 to 4).
+    None if the text does not name SOFA, gives no number, or names a total above 4."""
+    m = _SOFA_SCORE.search(text)
+    if m is None:
+        return None
+    found = []
+    for op, n in _THRESHOLD.findall(text[m.end():]):
+        v = int(n) + (1 if op == ">" else 0)
+        found.append(v)
+    if not found or min(found) < 1 or min(found) > 4 or max(found) > 4:
+        return None
+    return min(found)
+
+
 def _outcome_key(name: str, i: int, part: str, domain: Domain) -> str:
     return f"O:{name}#{i}:{domain.value}:{part}"
 
@@ -435,8 +455,12 @@ def _composite_parts(con, book: ConceptSetBook, protocol: TargetTrialProtocol) -
         return []
     notes, cache = [f"data-v3 A3: '{primary.name}' is a composite of: {'; '.join(parts)}"], {}
     for i, part in enumerate(parts, 1):
-        if _death_only(part):
+        if _death_only(part, v2=True):
             notes.append(f"A3 component {i} '{part}': death (death table)")
+            continue
+        if (k := sofa_threshold(part)) is not None:
+            notes.append(f"A3 component {i} '{part}': organ failure, the first time any SOFA "
+                         f"organ score reaches {k} after time zero (the SOFA build, item 39)")
             continue
         found = None
         for dom in (Domain.CONDITION, Domain.PROCEDURE, Domain.OBSERVATION):
@@ -484,10 +508,13 @@ def _v2_spec(protocol: TargetTrialProtocol, sets: dict[str, list[int]],
     primary = next((o for o in protocol.outcomes if o.primary), None)
     parts = composite_parts(primary.name) if primary and primary.concept is None else None
     if parts:
-        events, death, missing = [], False, []
+        events, death, missing, organ = [], False, [], None
         for i, part in enumerate(parts, 1):
-            if _death_only(part):
+            if _death_only(part, v2=True):
                 death = True
+                continue
+            if (k := sofa_threshold(part)) is not None:
+                organ = k if organ is None else min(organ, k)
                 continue
             key = next((k for k in sets if k.startswith(f"O:{primary.name}#{i}:")
                         and sets[k]), None)  # fmt: skip
@@ -501,7 +528,7 @@ def _v2_spec(protocol: TargetTrialProtocol, sets: dict[str, list[int]],
             notes.append(f"A3: '{primary.name}' not defined: no concepts for "
                          f"{'; '.join(missing)}; the trial fails as before")  # fmt: skip
         else:
-            out["outcome"] = {"events": events, "death": death,
+            out["outcome"] = {"events": events, "death": death, "sofa_organ": organ,
                               "note": f"data-v3 A3: composite of {'; '.join(parts)}"}
             notes.append(f"A3: '{primary.name}' as the first of its {len(parts)} components")
     return out

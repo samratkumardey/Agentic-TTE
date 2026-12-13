@@ -225,21 +225,55 @@ def _design(x: pd.DataFrame) -> np.ndarray:
     return np.column_stack([np.ones(len(z)), z.to_numpy(dtype=float)])
 
 
-def _draw_logistic(rng, x_obs, y_obs, x_mis) -> np.ndarray:
+STABLE_RIDGE = 1e-5  # statistician-v2 (item 39): ridge on the diagonal, as in R's mice
+STABLE_COLLINEAR = 0.99  # statistician-v2: predictors this correlated are left out, as in mice
+
+
+def _ridge(xtx: np.ndarray, stable: bool) -> np.ndarray:
+    if not stable:
+        return xtx + 1e-6 * np.eye(xtx.shape[0])
+    return xtx + STABLE_RIDGE * np.diag(np.maximum(np.diag(xtx), 1e-8))
+
+
+def _cov(inv: np.ndarray, stable: bool) -> np.ndarray:
+    return (inv + inv.T) / 2 if stable else inv
+
+
+def _predictors(x: pd.DataFrame, y: pd.Series, observed: np.ndarray) -> pd.DataFrame:
+    """statistician-v2: leave out predictors nearly identical to the target or to an earlier
+    predictor (|r| > 0.99 among the target's observed rows), as R's mice does."""
+    xo = x[observed]
+    keep = []
+    for c in x.columns:
+        v = xo[c]
+        if v.std() == 0:
+            keep.append(c)
+            continue
+        r_y = np.corrcoef(v, y[observed])[0, 1] if y[observed].std() > 0 else 0.0
+        if abs(r_y) > STABLE_COLLINEAR:
+            continue
+        if any(xo[k].std() > 0 and abs(np.corrcoef(v, xo[k])[0, 1]) > STABLE_COLLINEAR
+               for k in keep):  # fmt: skip
+            continue
+        keep.append(c)
+    return x[keep]
+
+
+def _draw_logistic(rng, x_obs, y_obs, x_mis, stable: bool = False) -> np.ndarray:
     fit = LogisticRegression(C=1e6, max_iter=1000, fit_intercept=False).fit(x_obs, y_obs)
     beta = fit.coef_.ravel()
     p = 1 / (1 + np.exp(-(x_obs @ beta)))
-    info = (x_obs * (p * (1 - p))[:, None]).T @ x_obs + 1e-6 * np.eye(x_obs.shape[1])
-    draw = rng.multivariate_normal(beta, np.linalg.inv(info))
+    info = _ridge((x_obs * (p * (1 - p))[:, None]).T @ x_obs, stable)
+    draw = rng.multivariate_normal(beta, _cov(np.linalg.inv(info), stable))
     return (rng.random(len(x_mis)) < 1 / (1 + np.exp(-(x_mis @ draw)))).astype(float)
 
 
-def _draw_pmm(rng, x_obs, y_obs, x_mis, k: int = PMM_DONORS) -> np.ndarray:
+def _draw_pmm(rng, x_obs, y_obs, x_mis, stable: bool = False, k: int = PMM_DONORS) -> np.ndarray:
     beta, *_ = np.linalg.lstsq(x_obs, y_obs, rcond=None)
     resid = y_obs - x_obs @ beta
     df = max(len(y_obs) - x_obs.shape[1], 1)
     sigma2 = float(resid @ resid) / rng.chisquare(df)
-    cov = sigma2 * np.linalg.inv(x_obs.T @ x_obs + 1e-6 * np.eye(x_obs.shape[1]))
+    cov = _cov(sigma2 * np.linalg.inv(_ridge(x_obs.T @ x_obs, stable)), stable)
     draw = rng.multivariate_normal(beta, cov)
     yhat_obs, yhat_mis = x_obs @ beta, x_mis @ draw  # type-1 matching
     order = np.argsort(yhat_obs)
@@ -255,9 +289,12 @@ def _draw_pmm(rng, x_obs, y_obs, x_mis, k: int = PMM_DONORS) -> np.ndarray:
 
 
 def mice(df: pd.DataFrame, impute: list[str], predictors: list[str], *, m: int = MI_IMPUTATIONS,
-         iterations: int = MI_ITERATIONS, seed: int = MI_SEED) -> list[pd.DataFrame]:  # fmt: skip
+         iterations: int = MI_ITERATIONS, seed: int = MI_SEED,
+         stable: bool = False) -> list[pd.DataFrame]:  # fmt: skip
     """``m`` completed copies of ``df``: each column of ``impute`` filled from all other
-    ``predictors`` (and the other imputed columns), by chained equations."""
+    ``predictors`` (and the other imputed columns), by chained equations. ``stable``
+    (statistician-v2, item 39) leaves out nearly collinear predictors and scales the ridge
+    to each predictor, as R's mice does; item 37's analyses keep the default."""
     rng = np.random.default_rng(seed)
     cols = list(dict.fromkeys([*impute, *predictors]))
     miss = {c: df[c].isna().to_numpy() for c in impute}
@@ -272,10 +309,14 @@ def mice(df: pd.DataFrame, impute: list[str], predictors: list[str], *, m: int =
             for c in impute:
                 if not miss[c].any():
                     continue
-                x = _design(cur.drop(columns=[c]))
-                y = cur[c].to_numpy()
                 o, mi = ~miss[c], miss[c]
-                draw = (_draw_logistic if kinds[c] else _draw_pmm)(rng, x[o], y[o], x[mi])
+                pred = cur.drop(columns=[c])
+                if stable:
+                    pred = _predictors(pred, cur[c], o)
+                x = _design(pred)
+                y = cur[c].to_numpy()
+                draw = (_draw_logistic if kinds[c] else _draw_pmm)(rng, x[o], y[o], x[mi],
+                                                                     stable)
                 cur.loc[mi, c] = draw
         done = df.copy()
         for c in impute:

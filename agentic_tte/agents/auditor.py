@@ -273,13 +273,16 @@ def audit(protocol: TargetTrialProtocol, spec: CompileSpec, *,
 
     # A-g death censoring
     if primary is not None:
-        death_outcome = _death_only(primary.name) or bool(spec.outcome and spec.outcome.death)
+        v2 = spec.version == "v2"
+        death_outcome = (_death_only(primary.name, v2=v2)
+                         or bool(spec.outcome and spec.outcome.death))  # fmt: skip
         if death_outcome and any("death" in _norm(e) or "died" in _norm(e)
                                  for e in p.follow_up.censoring_events):  # fmt: skip
             add(Finding(check="A-g", severity="fail", element="follow_up",
                         message="death is a censoring event for an outcome that includes "
                                 "death"))
-        if spec.outcome is not None and not spec.outcome.death and _death_only(primary.name):
+        if (spec.outcome is not None and not spec.outcome.death
+                and _death_only(primary.name, v2=v2)):  # fmt: skip
             add(Finding(check="A-g", severity="fail", element="outcomes",
                         message="the outcome spec excludes death for a mortality outcome"))
 
