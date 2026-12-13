@@ -153,7 +153,9 @@ def _grace_days(protocol: TargetTrialProtocol) -> float | None:
 
 def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: list[str],
             horizon_days: float | None = None, n_bootstrap: int = 0,
-            active_comparator: bool = False, version: str = "v1") -> AnalysisResult:  # fmt: skip
+            active_comparator: bool = False, version: str = "v1",
+            tv: pd.DataFrame | None = None,
+            tv_covariates: list[str] | None = None) -> AnalysisResult:  # fmt: skip
     """Estimate the treatment effect in an analysis frame (``treated``, ``treat_start``,
     ``time``, ``event`` and the confounder columns). ``active_comparator``: the frame follows
     each patient from the strategy started first (``CompiledCohort.design``), so there is no
@@ -161,9 +163,19 @@ def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: 
 
     ``version="v2"`` (SCORING item 39, statistician-v2): B3 removes patients whose propensity
     score lies outside ``CRUMP`` before any estimate, and B4 records the largest weighted SMD
-    and a residual-imbalance label, plus the E-value of the risk ratio. v1 is unchanged."""
+    and a residual-imbalance label, plus the E-value of the risk ratio. B1: clone-censor-weight
+    uses the sequential discrete-time weights and, when ``tv`` (severity measured during the
+    grace period, ``person_id``, ``time`` and ``tv_covariates``) is given, a censoring model that
+    updates with it. v1 is unchanged."""
     if version not in ("v1", "v2"):
         raise ValueError(f"unknown statistician version {version!r}")
+    if tv is not None and version != "v2":
+        raise ValueError("time-varying weights are statistician-v2 (SCORING item 39, B1)")
+    ccw_opts: dict = {}
+    if version == "v2":
+        ccw_opts["sequential"] = True
+        if tv is not None and tv_covariates:
+            ccw_opts.update(tv=tv, tv_covariates=tv_covariates)
     d = frame.dropna(subset=confounders).reset_index(drop=True)
     n_cc = len(d)
     trimmed: dict[str, int | str] = {}
@@ -232,10 +244,14 @@ def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: 
         res.primary_method = "crude"
     if primary == "clone-censor-weight":
         if confounders:
-            res.estimates.append(_est(ccw_hr(d, grace=grace_days, covariates=confounders),
-                                      "clone-censor-weight"))  # fmt: skip
+            res.estimates.append(_est(ccw_hr(d, grace=grace_days, covariates=confounders,
+                                             **ccw_opts), "clone-censor-weight"))  # fmt: skip
             res.notes.append(f"clone-censor-weight with a {grace_days:g}-day grace period "
                              "(initiation within grace vs never)")
+            if ccw_opts:
+                tvs = ", ".join(ccw_opts.get("tv_covariates") or []) or "none supplied"
+                res.notes.append("clone-censor-weight v2 (B1): sequential weights; censoring "
+                                 f"model updated during the grace period with: {tvs}")
         else:
             res.primary_method = "crude"
             res.notes.append("clone-censor-weight needs confounders: crude estimate is primary")
@@ -252,7 +268,8 @@ def analyze(frame: pd.DataFrame, protocol: TargetTrialProtocol, *, confounders: 
         try:
             res.risk_measures = risk_measures(
                 d, horizon_days, method=method, covariates=confounders, grace=grace_days,
-                n_bootstrap=n_bootstrap).model_dump(mode="json")  # fmt: skip
+                n_bootstrap=n_bootstrap,
+                **(ccw_opts if method == "ccw" else {})).model_dump(mode="json")  # fmt: skip
         except Exception as e:  # noqa: BLE001 - reported; the HR results stand
             res.notes.append(f"risk measures failed: {e}")
     if res.smd_after and max(res.smd_after.values()) >= SMD_THRESHOLD:

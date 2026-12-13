@@ -55,9 +55,20 @@ def _km_entry(long: pd.DataFrame, horizon: float) -> float:
     return float(1 - kmf.survival_function_at_times(horizon).iloc[0])
 
 
+def _resample_tv(tv: pd.DataFrame, orig: np.ndarray, new: np.ndarray) -> pd.DataFrame:
+    """The time-varying rows of the resampled patients, under their new ids."""
+    pos = tv.groupby("person_id").indices
+    empty = np.array([], dtype=int)
+    parts = [pos.get(p, empty) for p in orig]
+    b = tv.iloc[np.concatenate(parts) if parts else empty].copy()
+    b["person_id"] = np.repeat(new, [len(x) for x in parts])
+    return b
+
+
 def point_risks(df: pd.DataFrame, horizon: float, *, method: str, covariates: list[str],
-                grace: float | None = None) -> tuple[float, float]:  # fmt: skip
-    """(risk under treatment, risk under comparator) at ``horizon``."""
+                grace: float | None = None, **ccw) -> tuple[float, float]:  # fmt: skip
+    """(risk under treatment, risk under comparator) at ``horizon``. ``ccw``: extra
+    clone-censor-weight settings (statistician-v2: ``tv``, ``tv_covariates``, ``sequential``)."""
     if method == "iptw":
         d = df.copy()
         if covariates:
@@ -69,7 +80,7 @@ def point_risks(df: pd.DataFrame, horizon: float, *, method: str, covariates: li
     if method == "ccw":
         if grace is None:
             raise ValueError("clone-censor-weight needs a grace period")
-        long = clone_censor_weight(df, grace=grace, covariates=covariates)
+        long = clone_censor_weight(df, grace=grace, covariates=covariates, **ccw)
         return (_km_entry(long[long.arm == 1], horizon),
                 _km_entry(long[long.arm == 0], horizon))  # fmt: skip
     raise ValueError(f"unknown method '{method}'")
@@ -83,10 +94,13 @@ def _measures(r1: float, r0: float) -> dict[str, float | None]:
 
 def risk_measures(df: pd.DataFrame, horizon: float, *, method: str, covariates: list[str],
                   grace: float | None = None, n_bootstrap: int = N_BOOTSTRAP,
-                  seed: int = SEED) -> RiskMeasures:  # fmt: skip
-    """Risks, RR, OR and RD at ``horizon`` with bootstrap CIs that refit the weights."""
+                  seed: int = SEED, **ccw) -> RiskMeasures:  # fmt: skip
+    """Risks, RR, OR and RD at ``horizon`` with bootstrap CIs that refit the weights.
+    Time-varying data (``ccw["tv"]``) are resampled with their patients."""
     d = df.dropna(subset=covariates).reset_index(drop=True)
-    r1, r0 = point_risks(d, horizon, method=method, covariates=covariates, grace=grace)
+    tv = ccw.pop("tv", None)
+    full = {**ccw, "tv": tv} if tv is not None else ccw
+    r1, r0 = point_risks(d, horizon, method=method, covariates=covariates, grace=grace, **full)
     m = _measures(r1, r0)
     out = RiskMeasures(method=method, horizon_days=horizon, risk_treated=r1, risk_untreated=r0,
                        rr=m["rr"], or_=m["or_"], rd=m["rd"], n_bootstrap=n_bootstrap,
@@ -99,11 +113,15 @@ def risk_measures(df: pd.DataFrame, horizon: float, *, method: str, covariates: 
         idx = rng.integers(0, len(d), len(d))
         b = d.iloc[idx].reset_index(drop=True)
         b["person_id"] = np.arange(len(b))  # each draw is its own patient (CCW clusters)
+        extra = dict(ccw)
+        if tv is not None:
+            extra["tv"] = _resample_tv(tv, d["person_id"].to_numpy()[idx],
+                                       b["person_id"].to_numpy())  # fmt: skip
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 mb = _measures(*point_risks(b, horizon, method=method, covariates=covariates,
-                                            grace=grace))  # fmt: skip
+                                            grace=grace, **extra))  # fmt: skip
         except Exception:  # noqa: BLE001 - a failed refit is counted, not fatal
             out.failed += 1
             continue

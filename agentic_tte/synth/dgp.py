@@ -246,3 +246,89 @@ def describe(c: Cohort) -> dict:
             "lost_to_follow_up": int((f["end_reason"] == "lost_to_follow_up").sum()),
         },
     }
+
+
+# --- time-varying confounding during the grace period (SCORING item 39, B1) --------------------
+
+
+@dataclass(frozen=True)
+class Deterioration:
+    """A grace-period cohort where patients can deteriorate day by day, and deterioration drives
+    both starting treatment and death: the ICU pattern that baseline-only clone-censor weights
+    cannot remove. Severity (SOFA) is measured at the start of each grace day and is not
+    affected by treatment (a simplification, stated in the test); treatment can start only at
+    the start of a grace day."""
+
+    n: int = 6000
+    seed: int = 20261213
+    true_hr: float = 0.5  # conditional HR of treatment, constant
+    baseline_hazard: float = 0.02
+    horizon_days: float = 28.0
+    censor_rate: float = 0.005
+    grace_days: int = 3
+    worsen_p: float = 0.3  # daily probability of worsening
+    worsen_step: float = 4.0  # SOFA points per worsening
+    start_base: float = -2.0  # logit of starting on a grace day at average severity
+    start_on_severity: float = 1.5  # per SD of the current SOFA
+    death_on_severity: float = 0.8  # per SD of the current SOFA
+
+
+def _piecewise_death(rate: np.ndarray, start: np.ndarray, hr: float, e: np.ndarray) -> np.ndarray:
+    """Death times for daily hazards ``rate`` (n x G, the last column continuing after grace),
+    multiplied by ``hr`` from the (integer) treatment start on, from unit-exponential ``e``."""
+    n, g = rate.shape
+    t = np.full(n, np.inf)
+    cum = np.zeros(n)
+    for k in range(g + 1):
+        last = k == g
+        r = rate[:, min(k, g - 1)] * np.where(start <= min(k, g - 1), hr, 1.0)
+        width = np.inf if last else 1.0
+        hit = np.isinf(t) & (e <= cum + r * width)
+        t[hit] = k + (e[hit] - cum[hit]) / r[hit]
+        cum = cum + r * (0 if last else 1.0)
+    return t
+
+
+def generate_deterioration(s: Deterioration) -> tuple[Cohort, pd.DataFrame]:
+    """(cohort, daily SOFA measurements ``person_id``, ``time``, ``sofa``). The cohort's
+    ``potential`` holds ``t0`` (never start) and ``t1_last`` (start at the natural time if it
+    comes before the last grace day, otherwise on the last grace day): the strategies that
+    sequential clone-censor weights estimate."""
+    rng = np.random.default_rng(s.seed)
+    base = Scenario(n=s.n, n_noise=0)
+    df = _covariates(rng, base, s.n)
+    g = s.grace_days
+    sofa = np.empty((s.n, g))
+    sofa[:, 0] = df["sofa"].to_numpy()
+    for k in range(1, g):
+        sofa[:, k] = np.clip(sofa[:, k - 1] + s.worsen_step * rng.binomial(1, s.worsen_p, s.n),
+                             0, 24)  # fmt: skip
+    zs = (sofa - 8) / 3
+    za = ((df["age"].to_numpy() - 62) / 14)[:, None]
+    zl = ((np.log(df["lactate"].to_numpy()) - _LOG_LACTATE_MU) / _LOG_LACTATE_SD)[:, None]
+    p_start = 1 / (1 + np.exp(-(s.start_base + s.start_on_severity * zs + 0.4 * za)))
+    draws = rng.random((s.n, g)) < p_start
+    natural = np.where(draws.any(axis=1), draws.argmax(axis=1), np.inf).astype(float)
+    rate = s.baseline_hazard * np.exp(s.death_on_severity * zs + 0.4 * za + 0.3 * zl)
+    e = rng.exponential(1.0, s.n)
+    death = _piecewise_death(rate, natural, s.true_hr, e)
+    potential = pd.DataFrame({
+        "person_id": np.arange(1, s.n + 1),
+        "t1_last": _piecewise_death(rate, np.minimum(natural, g - 1), s.true_hr, e),
+        "t0": _piecewise_death(rate, np.full(s.n, np.inf), s.true_hr, e),
+    })  # fmt: skip
+    censor = rng.exponential(1 / s.censor_rate, s.n) if s.censor_rate > 0 else np.full(s.n, np.inf)
+    end = np.minimum.reduce([death, censor, np.full(s.n, s.horizon_days)])
+    treated = natural < end
+    df.insert(0, "person_id", np.arange(1, s.n + 1))
+    df["treated"] = treated.astype(int)
+    df["treat_start"] = np.where(treated, natural, np.nan)
+    df["time"] = end
+    df["event"] = (death <= end).astype(int)
+    days = pd.DataFrame({"person_id": np.repeat(df.person_id.to_numpy(), g),
+                         "time": np.tile(np.arange(g, dtype=float), s.n),
+                         "sofa": sofa.ravel()})  # fmt: skip
+    seen = days.time.to_numpy() < np.repeat(end, g)  # measured only while under follow-up
+    scen = base.with_(true_hr=s.true_hr, horizon_days=s.horizon_days, timing="delayed",
+                      grace_days=float(g))  # fmt: skip
+    return Cohort(scen, df, potential=potential), days[seen].reset_index(drop=True)
