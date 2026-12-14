@@ -9,6 +9,10 @@
 #   bash hpc/clinician_core_submit.sh gpu gpu:H100:1             # batch job, any partition/GPU
 #   bash hpc/clinician_core_submit.sh interactive                # now, on this session's GPU
 #
+# ATTE_SET=breadth runs the 10 held-out breadth trials (SCORING item 39, step 5): drafts from
+# ATTE_DRAFTS (required: the breadth drafts' rep1 folder), literature in runs/literature-v4
+# (the clinician-v4 retrieval, as for the core sheets), tag "breadth-clinician-v4".
+#
 # "interactive" runs both replicates one after the other in the current GPU session (Open
 # OnDemand), through exit_run_interactive.sh with the same settings, so nothing waits in the
 # queue; run it inside tmux. Outputs then go to runs/exit-<this GPU>-core-clinician/.
@@ -31,16 +35,21 @@ fi
 [[ -n "${ATTE_PROJECT_DIR:-}" ]] || { echo "[atte] source hpc/env.sh first"; exit 1; }
 export PATH="$HOME/.local/bin:$PATH"   # uv
 
-CORE="$(uv run python -c "import json; d = json.load(open('eval/reference/replay_selection.json', encoding='utf-8')); print(' '.join(r['nct_id'] for r in d['candidates'] if r.get('core')))")"
-N="$(wc -w <<< "$CORE")"
-if [[ "$N" != 12 ]]; then
-  echo "[atte] expected 12 core trials in eval/reference/replay_selection.json, found $N"
-  exit 1
+SET="${ATTE_SET:-core}"
+# shellcheck source=/dev/null
+source hpc/trial_set.sh
+CORE="$(atte_trial_set "$SET")" || exit 1
+if [[ "$SET" == breadth ]]; then
+  DRAFTS="${ATTE_DRAFTS:?ATTE_SET=breadth needs ATTE_DRAFTS (the breadth drafts, rep1)}"
+  LIT="${ATTE_LITERATURE:-runs/literature-v4}"
+  TAG_DEFAULT=breadth-clinician-v4
+else
+  DRAFTS="${ATTE_DRAFTS:-runs/exit-H100-core/qwen3_32b/rep1}"
+  LIT="${ATTE_LITERATURE:-runs/literature}"
+  TAG_DEFAULT=core-clinician
 fi
-DRAFTS="${ATTE_DRAFTS:-runs/exit-H100-core/qwen3_32b/rep1}"
-LIT="${ATTE_LITERATURE:-runs/literature}"
 mkdir -p "$LIT"
-echo "[atte] core trials: $CORE"
+echo "[atte] $SET trials: $CORE"
 echo "[atte] drafts: $DRAFTS   literature: $LIT"
 
 for t in $CORE; do
@@ -57,7 +66,7 @@ export ATTE_TASK=clinician ATTE_DRAFTS="$DRAFTS" ATTE_LITERATURE="$LIT"
 export ATTE_TRIALS="$CORE"
 export ATTE_EXIT_MODELS="${ATTE_EXIT_MODELS:-qwen3:32b|false}"
 export ATTE_EXIT_REPS="${ATTE_EXIT_REPS:-2}"
-export ATTE_EXIT_TAG="${ATTE_EXIT_TAG:-core-clinician}"
+export ATTE_EXIT_TAG="${ATTE_EXIT_TAG:-$TAG_DEFAULT}"
 if [[ "$PARTITION" == interactive ]]; then
   exec bash hpc/exit_run_interactive.sh
 fi

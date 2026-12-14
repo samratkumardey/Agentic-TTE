@@ -5,7 +5,12 @@
 # Run from the repository root after `source hpc/env.sh`, on a node with internet (login or
 # OnDemand) so the registry records can be fetched first:
 #
-#   bash hpc/core_draft_submit.sh gpu gpu:H100:1
+#   bash hpc/core_draft_submit.sh gpu gpu:H100:1        # batch job
+#   bash hpc/core_draft_submit.sh interactive           # now, on this OnDemand session's GPU
+#
+# ATTE_SET=breadth drafts the 10 held-out breadth trials (SCORING item 39, step 5) with the same
+# settings, tag "breadth" -> runs/exit-<GPU>-breadth/<model>/rep<k>/. "interactive" runs both
+# replicates in this GPU session through exit_run_interactive.sh (inside tmux).
 #
 # The trial list is read from eval/reference/replay_selection.json (the "core" flags), never
 # typed by hand. Defaults: qwen3:32b (primary model, R1), 2 replicates (the second checks
@@ -13,18 +18,19 @@
 # ATTE_EXIT_MODELS, ATTE_EXIT_REPS or ATTE_EXIT_TAG. Space: well under 1 GB (protocols, logs,
 # LLM caches under $ATTE_PROJECT_DIR/exit/).
 set -euo pipefail
-PARTITION="${1:?usage: bash hpc/core_draft_submit.sh <partition> <gres, e.g. gpu:H100:1>}"
-GRES="${2:?usage: bash hpc/core_draft_submit.sh <partition> <gres, e.g. gpu:H100:1>}"
+USAGE="usage: bash hpc/core_draft_submit.sh <partition> <gres, e.g. gpu:H100:1> | interactive"
+PARTITION="${1:?$USAGE}"
+if [[ "$PARTITION" != interactive ]]; then
+  GRES="${2:?$USAGE}"
+fi
 [[ -n "${ATTE_PROJECT_DIR:-}" ]] || { echo "[atte] source hpc/env.sh first"; exit 1; }
 export PATH="$HOME/.local/bin:$PATH"   # uv
 
-CORE="$(uv run python -c "import json; d = json.load(open('eval/reference/replay_selection.json', encoding='utf-8')); print(' '.join(r['nct_id'] for r in d['candidates'] if r.get('core')))")"
-N="$(wc -w <<< "$CORE")"
-if [[ "$N" != 12 ]]; then
-  echo "[atte] expected 12 core trials in eval/reference/replay_selection.json, found $N"
-  exit 1
-fi
-echo "[atte] core trials: $CORE"
+SET="${ATTE_SET:-core}"
+# shellcheck source=/dev/null
+source hpc/trial_set.sh
+CORE="$(atte_trial_set "$SET")" || exit 1
+echo "[atte] $SET trials: $CORE"
 
 for t in $CORE; do
   if ! uv run agentic-tte fetch "$t" > /dev/null; then
@@ -36,5 +42,8 @@ done
 export ATTE_TRIALS="$CORE"
 export ATTE_EXIT_MODELS="${ATTE_EXIT_MODELS:-qwen3:32b|false}"
 export ATTE_EXIT_REPS="${ATTE_EXIT_REPS:-2}"
-export ATTE_EXIT_TAG="${ATTE_EXIT_TAG:-core}"
+export ATTE_EXIT_TAG="${ATTE_EXIT_TAG:-$SET}"
+if [[ "$PARTITION" == interactive ]]; then
+  exec bash hpc/exit_run_interactive.sh
+fi
 exec bash hpc/exit_run_submit.sh "$PARTITION" "$GRES"
