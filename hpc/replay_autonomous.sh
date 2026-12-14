@@ -25,22 +25,41 @@
 # mimic-autonomous-v2-dev (step 3, the core development run). Refused until item 39 is
 # confirmed. v1 runs are unchanged.
 #   ATTE_PIPELINE=v2 bash hpc/replay_autonomous.sh
+#
+# The held-out breadth test (SCORING item 39, step 6): ATTE_SET=breadth runs the 10 breadth
+# trials (hpc/trial_set.sh) with the same settings, from the breadth drafts and Clinician v4
+# sheets (defaults runs/exit-A100-breadth/... and runs/exit-A100-breadth-clinician-v4/...;
+# ATTE_DRAFTS and ATTE_CLINICIAN_SHEETS override), into runs/mimic-breadth-v1/ or
+# runs/mimic-breadth-v2/. Refused unless v2 is frozen (tag pipeline-v2-frozen) with the pipeline
+# code unchanged since, and item 40's labels are committed and complete. Run both versions;
+# open no report until both have finished and the orientations are confirmed (item 30):
+#   ATTE_SET=breadth ATTE_PIPELINE=v1 bash hpc/replay_autonomous.sh
+#   ATTE_SET=breadth ATTE_PIPELINE=v2 bash hpc/replay_autonomous.sh
 set -uo pipefail
 [[ -n "${ATTE_PROJECT_DIR:-}" ]] || { echo "[atte] source hpc/env.sh first"; exit 1; }
 # shellcheck source=/dev/null
 source hpc/exit_run_common.sh
 
 PIPELINE="${ATTE_PIPELINE:-v1}"
-case "$PIPELINE" in
-  v1) LABEL="${ATTE_REPLAY_LABEL:-mimic-autonomous-2}" ;;
-  v2) LABEL="${ATTE_REPLAY_LABEL:-mimic-autonomous-v2-dev}" ;;
-  *) echo "[atte] ATTE_PIPELINE is v1 or v2, not $PIPELINE"; exit 2 ;;
+SET="${ATTE_SET:-core}"
+case "$PIPELINE" in v1|v2) ;; *) echo "[atte] ATTE_PIPELINE is v1 or v2, not $PIPELINE"; exit 2 ;; esac
+case "$SET" in
+  core)
+    if [[ "$PIPELINE" == v1 ]]; then LABEL="${ATTE_REPLAY_LABEL:-mimic-autonomous-2}"
+    else LABEL="${ATTE_REPLAY_LABEL:-mimic-autonomous-v2-dev}"; fi
+    DRAFTS="${ATTE_DRAFTS:-runs/exit-H100-core/qwen3_32b/rep1}"
+    SHEETS="${ATTE_CLINICIAN_SHEETS:-runs/exit-A100-core-clinician-v4/qwen3_32b/rep1}" ;;
+  breadth)
+    LABEL="${ATTE_REPLAY_LABEL:-mimic-breadth-$PIPELINE}"
+    DRAFTS="${ATTE_DRAFTS:-runs/exit-A100-breadth/qwen3_32b/rep1}"
+    SHEETS="${ATTE_CLINICIAN_SHEETS:-runs/exit-A100-breadth-clinician-v4/qwen3_32b/rep1}" ;;
+  *) echo "[atte] ATTE_SET is core or breadth, not $SET"; exit 2 ;;
 esac
-DRAFTS="${ATTE_DRAFTS:-runs/exit-H100-core/qwen3_32b/rep1}"
-SHEETS="${ATTE_CLINICIAN_SHEETS:-runs/exit-A100-core-clinician-v4/qwen3_32b/rep1}"
 CDM="${ATTE_CDM:-${ATTE_OMOP_DIR:-}/mimiciv-3.1-cdm54-19365483.duckdb}"
 POLICY="eval/policies/autonomous-v1.json"
-CORE="$(uv run python -c "import json; d = json.load(open('eval/reference/replay_selection.json', encoding='utf-8')); print(' '.join(r['nct_id'] for r in d['candidates'] if r.get('core')))")"
+# shellcheck source=/dev/null
+source hpc/trial_set.sh
+CORE="$(atte_trial_set "$SET")" || exit 1  # the trials of this set (core or breadth)
 
 status_of() {  # status and stop reason of a finished run
   uv run python -c 'import json,sys; d = json.load(open(sys.argv[1])); print(d["status"], "|", d.get("stop_reason") or "-", "|", "analysed" if d.get("analysis") else "no analysis")' "$1"
@@ -65,6 +84,14 @@ done
 if ! git diff --quiet || ! git diff --cached --quiet; then
   echo "[atte] uncommitted changes in the checkout; run 'git status' and 'git pull' first"; exit 1
 fi
+if [[ "$SET" == breadth ]]; then  # item 39 step 6: v2 frozen, item 40's labels first
+  git rev-parse -q --verify refs/tags/pipeline-v2-frozen > /dev/null || {
+    echo "[atte] no tag pipeline-v2-frozen: run 'git fetch --tags'; no breadth run before the freeze"; exit 1; }
+  git diff --quiet pipeline-v2-frozen HEAD -- agentic_tte || {
+    echo "[atte] the pipeline code changed since pipeline-v2-frozen: a breadth run needs the frozen code"; exit 1; }
+  uv run python eval/emulability.py check > /dev/null || {
+    echo "[atte] item 40's labels are missing or incomplete (eval/emulability.py check)"; exit 1; }
+fi
 [[ -f "$CDM" ]] || { echo "[atte] no CDM at $CDM (set ATTE_CDM)"; exit 1; }
 # One GPU per model, as in every earlier run: a two-GPU session uses its first (item 36).
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES%%,*}"
@@ -74,7 +101,7 @@ exit_refuse_mig || exit 1
 
 TRIALS="${1:-$CORE}"
 for t in $TRIALS; do
-  [[ " $CORE " == *" $t "* ]] || { echo "[atte] $t is not a core trial: $CORE"; exit 2; }
+  [[ " $CORE " == *" $t "* ]] || { echo "[atte] $t is not a $SET trial: $CORE"; exit 2; }
 done
 
 for t in $TRIALS; do
@@ -104,6 +131,8 @@ for t in $TRIALS; do
     echo "policy=$POLICY sha256=$(sha256sum "$POLICY" | cut -c1-16)"
     echo "flags=--repair --autonomy --balance-advice --s8 --bootstrap 500 --pipeline $PIPELINE"
     echo "pipeline=$PIPELINE"
+    echo "trial_set=$SET"
+    [[ "$SET" == breadth ]] && echo "frozen=pipeline-v2-frozen $(git rev-parse --short pipeline-v2-frozen^{commit})"
     echo "gpu=$(exit_gpu_query --query-gpu=name,memory.total --format=csv,noheader)"
     echo "cuda_visible_devices=${CUDA_VISIBLE_DEVICES:-}"
     echo "ollama_version=$(curl -sf "$ATTE_OLLAMA_HOST/api/version")"
