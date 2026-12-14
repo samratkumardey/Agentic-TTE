@@ -108,13 +108,22 @@ def check_run(run: Path, ctgov: Path | None = None) -> tuple[dict, list[str]]:
     repeats = expected_repeats(trials, ctgov)
     if repeats is not None:
         row["expected_repeats"] = sum(repeats.values())
+    clinician = m.get("task") == "clinician"  # a Clinician run writes sheets, not protocols
     for t in trials:
-        proto, log = run / f"{t}.protocol.json", run / f"{t}.log"
+        suffix = "clinician.json" if clinician else "protocol.json"
+        proto, log = run / f"{t}.{suffix}", run / f"{t}.log"
         text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
         if not proto.exists():
             reason = failure_reason(text)
             row["missing"][t] = reason
             problems.append(f"{run}: missing {proto.name} ({reason})")
+        elif clinician:
+            row["protocols"] += 1
+            p = json.loads(proto.read_text(encoding="utf-8"))
+            if not p.get("items"):
+                problems.append(f"{proto}: no confounders proposed")
+            if not p.get("cutoff"):
+                problems.append(f"{proto}: no literature cutoff recorded")
         else:
             row["protocols"] += 1
             p = json.loads(proto.read_text(encoding="utf-8"))

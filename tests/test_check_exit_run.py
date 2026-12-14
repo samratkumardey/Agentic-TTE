@@ -93,3 +93,21 @@ def test_cache_hits_allowed_after_preemption(tmp_path):
     _run(tmp_path, "qwen3_32b", 1, hits=5, restart=1)
     _, problems = mod.check(tmp_path)
     assert problems == []
+
+
+def test_clinician_runs_are_checked_for_sheets(tmp_path):
+    for rep in (1, 2):
+        run = tmp_path / "qwen3_32b" / f"rep{rep}"
+        run.mkdir(parents=True)
+        (run / "manifest.txt").write_text(
+            "task=clinician\nmodel=qwen3:32b\nreplicate=1\ngpu=A100\ngit_commit=96f7fdf\n"
+            "restart_count=0\ntrials=NCT1 NCT2\nstarted=x\nfinished=y\n")
+        for t in ("NCT1", "NCT2"):
+            sheet = {"items": [{"name": "age"}], "cutoff": "2017-10-22"} if t == "NCT1" else {}
+            (run / f"{t}.clinician.json").write_text(json.dumps(sheet))
+            (run / f"{t}.log").write_text("[llm] calls=1 cache_hits=0 prompt_tokens=5 "
+                                          "completion_tokens=2\n")
+    rows, problems = mod.check(tmp_path)
+    assert rows[0]["protocols"] == 2 and not any("protocol.json" in p for p in problems)
+    assert sum("NCT2.clinician.json: no confounders" in p for p in problems) == 2
+    assert sum("no literature cutoff" in p for p in problems) == 2
