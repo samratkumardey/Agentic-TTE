@@ -1,0 +1,13 @@
+{
+  "_about": "Arm orientations for the crash-fix rerun of pipeline v1.1 (runs/mimic-breadth-v1.1, SCORING.md items 30 and 41), confirmed by the user before the v1.1 estimates were opened. The Concordance agent matched both analysed trials itself (none unconfirmed). The user reviewed each emulated arm beside the published contrast (eval/orientation_sheet.py, no analysis number) and replied 'Yes, both same' on 2026-12-14. For eval/score_concordance.py --confirm.",
+  "NCT02467621": {
+    "orientation": "same",
+    "by": "SKD (Samrat Kumar Dey), 2026-12-14",
+    "note": "SUP-ICU: emulated Proton pump inhibitor (PPI) (pantoprazole) vs 'Normal saline' (the trial's placebo); published pantoprazole vs placebo"
+  },
+  "NCT05277896": {
+    "orientation": "same",
+    "by": "SKD (Samrat Kumar Dey), 2026-12-14",
+    "note": "RSI: emulated Ketamine Group (ketamine) vs Etomidate Group (etomidate); published ketamine vs etomidate"
+  }
+}
