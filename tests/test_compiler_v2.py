@@ -198,3 +198,31 @@ def test_a2_unseen_items_lower_the_count():
     crit3 = crit.model_copy(update={"text": "at least three of the following 4 findings"})
     _, df = _run([crit3], SPEC)
     assert _met(df, "c_i3") == [1, 2, 5]  # 2 of 3: p1, p2 have two records, p5 three
+
+
+def test_an_exclusion_that_is_the_time_zero_event_is_not_applied():
+    """Time zero is a Visit 10 record: excluding "admitted (Visit 10) for <a qualifier the draft
+    dropped> or condition 600" would remove everyone, so v2 does not apply it."""
+    from agentic_tte.protocol import TemporalConstraint, TemporalRelation
+
+    visit = _ref("admission to ICU", "Visit", 10)
+    e10 = Criterion(id="E10", kind="exclusion", text="admitted for burns or kidney failure",
+                    atom_logic="any", atoms=[CriterionAtom(concepts=[visit]),
+                                             CriterionAtom(concepts=[_ref("kidney failure",
+                                                                         "Condition", 600)])])
+    cc, df = _run([e10], SPEC)
+    assert cc.criteria[0].status == "not_compiled"
+    assert "is the time-zero event" in cc.criteria[0].reasons[0]
+    assert df["eligible"].all()  # not applied: no one is removed
+    cc1, df1 = _run([e10], SPEC.model_copy(update={"version": "v1"}))
+    assert cc1.criteria[0].status == "compiled" and not df1["eligible"].any()  # v1 unchanged
+    # an earlier admission (strictly before time zero) is a real exclusion
+    before = CriterionAtom(concepts=[visit], temporal=TemporalConstraint(
+        relation=TemporalRelation.X_BEFORE_Y, window=Duration(amount=30, unit="day")))
+    prior = Criterion(id="E1", kind="exclusion", text="ICU admission in the last 30 days",
+                      atoms=[before])
+    assert _run([prior], SPEC)[0].criteria[0].status == "compiled"
+    # as an inclusion it is harmless and compiled
+    inc = Criterion(id="I1", kind="inclusion", text="admitted to the ICU",
+                    atoms=[CriterionAtom(concepts=[visit])])
+    assert _run([inc], SPEC)[0].criteria[0].status == "compiled"

@@ -488,6 +488,28 @@ def design_problem(crit: Criterion, atom: CriterionAtom, anchor_is_t0: bool = Tr
     return None
 
 
+_ALWAYS_BY_T0 = (None, TemporalRelation.X_AT_Y, TemporalRelation.X_WITHIN_T_BEFORE_Y)
+
+
+def _is_index_event(ctx: _Ctx, crit: Criterion, atom: CriterionAtom, ref: ConceptRef,
+                    ids: list[int]) -> bool:  # fmt: skip
+    """compiler-v2 (item 39): an exclusion atom met by every patient by construction: a
+    record of the time-zero event itself, read up to time zero (no window that ends before it,
+    no value), and decisive for the atom (alone, or one of an 'any' list)."""
+    spec, t = ctx.spec, atom.temporal
+    if spec.version != "v2" or crit.kind != "exclusion" or atom.negated:
+        return False
+    if atom.value is not None and atom.value.value is not None:
+        return False
+    if len(atom.concepts) > 1 and atom.concept_logic != "any":
+        return False
+    rel = TemporalRelation(t.relation) if t else None
+    if rel not in _ALWAYS_BY_T0 or (t is not None and _norm(t.anchor) not in ctx.t0_names):
+        return False
+    tz = spec.time_zero
+    return Domain(ref.domain) == Domain(tz.domain) and bool(set(ids) & set(tz.concept_ids))
+
+
 def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom, warnings: list[str],
           k: int | None = None) -> tuple[str, str]:  # fmt: skip
     """SQL predicate and a readable description for one atom (``k``: A2, at least k of its
@@ -518,6 +540,10 @@ def _atom(ctx: _Ctx, crit: Criterion, atom: CriterionAtom, warnings: list[str],
             parts.append(sql)
             desc.append(f"{ref.name}: {d}")
             continue
+        if ids and _is_index_event(ctx, crit, atom, ref, ids):
+            raise _Skip(f"'{ref.name}' is the time-zero event, which every patient has at time "
+                        "zero: as an exclusion it would remove the whole cohort, so it is not "
+                        "applied (compiler-v2; a qualifier the draft dropped cannot be seen)")
         if not ids:
             if ref.status == MappingStatus.UNMAPPABLE and atom.concept_logic == "any" \
                     and len(atom.concepts) > 1:  # fmt: skip
