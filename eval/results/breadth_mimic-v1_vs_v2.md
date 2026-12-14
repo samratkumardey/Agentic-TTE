@@ -73,6 +73,62 @@ RSI's S-W variants were not estimable in either version.
 - **Item 9's recompute of the breadth set after the S8 exclusions (CATS, ROSE)** has not been performed. Whether and how it applies to the held-out set is the user's decision.
 - **Small set.** With 8 scored trials, every interval is wide; no result here is described as significant.
 
-## Item 40: right decision per trial
+## Item 40: right decision per trial (secondary)
 
-To be added from `eval/score_emulability.py` (E-B to E-D against the clinician's labels).
+Scored with `eval/score_emulability.py` (2026-12-14) against the clinician's labels (E-A, frozen at `3cddc70` before any breadth run). Two of the eight scored trials are labelled emulable (RSI, SOAP II); six are not. CATS and ROSE are reported apart (S8).
+
+### E-B: the pipeline's decision
+
+| Trial | Label | v1 | v2 |
+|---|---|---|---|
+| RSI | emulable | correct pass | correct pass |
+| SOAP II | emulable | wrong refusal | wrong refusal |
+| BICARICU-2 | not emulable | correct refusal (crash) | **wrong pass** |
+| SUP-ICU | not emulable | correct refusal (crash) | correct refusal (crash) |
+| VIOLET | not emulable | correct refusal | correct refusal |
+| NCT03872011 | not emulable | correct refusal | correct refusal |
+| DESIRE | not emulable | correct refusal | correct refusal |
+| Tongyoo (NCT01284452) | not emulable | correct refusal | correct refusal |
+
+| | v1 | v2 |
+|---|---|---|
+| Sensitivity (passes among emulable trials) | 1/2 (50%, exact 95% CI 1–99%) | 1/2 (50%, 1–99%) |
+| Specificity (refusals among trials not emulable) | 6/6 (100%, 54–100%) | 5/6 (83%, 36–100%) |
+| Gate alone, runs that reached it: sensitivity | 1/1 | 1/1 |
+| Gate alone, runs that reached it: specificity | 1/2 | 1/3 |
+
+- **v2's only wrong pass is BICARICU-2:** the trial whose RCT agreement rests on a wide interval (see above).
+- **Two of v1's correct refusals are crashes,** so they are right by accident. Without them, v1's specificity would be 4/4.
+- **The gate alone passed most trials the clinician labels not emulable** that reached it (VIOLET in both versions, BICARICU-2 in v2). Most correct refusals came from later steps: no analysis frame, design stops and crashes.
+
+### E-C: why each refusal happened (the fixed rule in item 40)
+
+| | v1 (7 refusals) | v2 (6 refusals) |
+|---|---|---|
+| Data limitation | 1 | 1 |
+| Expressibility | 3 | 3 |
+| Design | 0 | 0 |
+| Software | 2 | 1 |
+| Unclassified | 1 | 1 |
+
+- **Placed by the rule:** 6/7 refusals (v1) and 5/6 (v2). The unclassified one, NCT03872011, stopped with no stop reason in its result.
+- **Caveat on the reason text:** for the three stopped runs (SOAP II, DESIRE, NCT03872011), `result.json` holds no stop reason. The rule therefore read the report's audit warning ("no analysis frame: the start of treatment was not checked"), which may not be what stopped the run. The categories are reported as the rule gives them and are not changed by hand.
+- **A traceability gap:** a stopped run should record why it stopped. The frozen pipeline is not changed for this.
+
+### E-D: RCT agreement among the emulable trials
+
+| | v1 | v2 |
+|---|---|---|
+| Standardized difference, refusals as disagreement | 0/2 | 1/2 (RSI) |
+| Standardized difference, analysed emulable trials only | – (0 with an estimate) | 1/1 |
+| Estimate, regulatory and direction agreement | as above | as above |
+
+v1 counts RSI as a pass in E-B: it was analysed. But v1 produced no risk difference for RSI, so RSI has no estimate in E-D.
+
+## Summary in one paragraph
+
+On ten held-out trials, v2 agreed with the RCT on 2 of 8 scored trials and v1 on none (McNemar p = 0.5, not significant). Of the two v2 agreements, RSI is robust, while BICARICU-2 comes from imprecision on a trial the clinician labelled not emulable.
+
+Against the clinician's labels, both versions refused nearly every trial that cannot be emulated in MIMIC-IV: specificity 6/6 for v1 (two by crash) and 5/6 for v2. Both found one of the two emulable trials (RSI) and wrongly refused the other (SOAP II).
+
+The Data Support Gate alone let through most non-emulable trials that reached it; later steps refused them. All of these intervals are wide: eight trials cannot show a significant difference.
