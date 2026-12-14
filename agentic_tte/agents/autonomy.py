@@ -391,7 +391,7 @@ def _ratio_parts(con, book: ConceptSetBook, protocol: TargetTrialProtocol) -> li
             if got is None:
                 break
             sub.concept_ids, sub.status = got[0], "proposed"
-            sub.note = f"data-v3 A1: {role} of '{s.concept_name}': {got[1].split(';')[0]}"
+            sub.note = f"data-v3 A1: {role} of '{s.concept_name}': {got[1]}"
             chosen.append(sub)
         if len(chosen) < 2:
             notes.append(f"`{s.key}`: data-v3 A1: a ratio, but '{parts[len(chosen)]}' has no "
@@ -470,7 +470,7 @@ def _composite_parts(con, book: ConceptSetBook, protocol: TargetTrialProtocol) -
             got = _pick(con, sub, cache)
             if got is not None:
                 sub.concept_ids, sub.status = got[0], "proposed"
-                sub.note = f"data-v3 A3: component {i}: {dom.value} {got[1].split(';')[0]}"
+                sub.note = f"data-v3 A3: component {i}: {dom.value} {got[1]}"
                 found = sub
                 break
         if found is None:

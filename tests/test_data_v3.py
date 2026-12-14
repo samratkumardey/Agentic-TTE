@@ -148,3 +148,15 @@ def test_a3_fails_as_before_when_a_component_has_no_concept():
     spec, tz = time_zero_spec(p, sets, version="v2")
     assert "outcome" not in spec
     assert any("fails as before" in n for n in tz.notes)
+
+
+def test_composite_note_names_the_chosen_concept(monkeypatch):
+    """The data rule's fallback (an in-use concept matching the name) is named in full."""
+    from agentic_tte.agents import autonomy
+
+    text = ("data rule: no vocabulary candidate matching 'kidney failure' has records; in use "
+            f"and matching the name: {KIDNEY} Acute kidney failure (<11)")
+    monkeypatch.setattr(autonomy, "_pick", lambda con, s, cache: ([KIDNEY], text))
+    book, _ = choose_in_data(_db(), _book(), _protocol(), rules="data-v3")
+    comp = [s for s in book.sets if s.key.startswith("O:death or kidney failure#2:")]
+    assert f"{KIDNEY} Acute kidney failure" in comp[0].note
