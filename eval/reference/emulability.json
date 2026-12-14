@@ -2,9 +2,9 @@
   "_about": "SCORING item 40, E-A. Fill per eval/reference/emulability_instructions.md. Labels: 'emulable' or 'not_emulable', each with a one-line reason.",
   "database": "MIMIC-IV 3.1, OMOP CDM 5.4",
   "rater": {
-    "name": "",
-    "role": "",
-    "date": ""
+    "name": "Md. Hassan Raza",
+    "role": "clinical trial emulation reviewer",
+    "date": "2026-12-13"
   },
   "second_rater": null,
   "trials": [
@@ -16,23 +16,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT00299650",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Timed cisatracurium infusion and administered amount distinguish a scheduled 48-hour course from a single procedure dose."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Define no routine early cisatracurium at the same eligibility time, allowing protocol-permitted rescue."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Hospital disposition and death dates support the published 90-day in-hospital mortality endpoint."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Gas exchange and PEEP are charted, but early ARDS requires bilateral infiltrates and exclusion of hydrostatic edema within 48 hours."
         }
       },
-      "notes": ""
+      "notes": "Use the publication’s in-hospital definition. PMID 20843245."
     },
     {
       "nct_id": "NCT00318942",
@@ -42,23 +42,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT00318942",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Fluid product and bolus amount identify colloid initiation for volume expansion when the resuscitation order is identifiable."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Crystalloid is also given for maintenance and replacement in both arms. Saline exposure alone cannot establish the all-resuscitation-fluid strategy."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Day-28 all-cause death is within linked mortality follow-up."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The first decision that acute hypovolemia warrants resuscitation is difficult to distinguish from fluid given for other indications in these records."
         }
       },
-      "notes": ""
+      "notes": "Borderline fluid classification. This rating requires attribution to resuscitation throughout the ICU stay. PMID 24108515."
     },
     {
       "nct_id": "NCT00625209",
@@ -68,23 +68,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT00625209",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "IV hydrocortisone 50 mg every 6 hours plus enteral fludrocortisone 50 µg daily is identifiable by separate administrations."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Use the same septic-shock entry time with neither study steroid initiated. Track later steroid rescue separately."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "All-cause death by day 90 is available after hospital discharge."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Eligibility requires six consecutive hours above a drug-specific vasopressor dose threshold. Amounts alone cannot establish this window."
         }
       },
-      "notes": ""
+      "notes": "Rated the published steroid comparison. The original factorial design also randomized activated protein C before its withdrawal. DOI 10.1186/s13613-016-0147-3."
     },
     {
       "nct_id": "NCT00935168",
@@ -94,23 +94,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT00935168",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "A 6% HES 130/0.4 infusion can be identified from the specific fluid product and administered volume. Other starches do not qualify."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "0.9% saline is identifiable, but carrier and maintenance saline can resemble the trial’s saline-only volume resuscitation."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Death within 90 days is available from linked dates."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Vitals can identify circulatory abnormalities, but the clinician’s decision that additional volume expansion is needed and either fluid is suitable is unrecorded."
         }
       },
-      "notes": ""
+      "notes": "Comparator rating would change with validated resuscitation-purpose orders. An arbitrary saline administration is insufficient."
     },
     {
       "nct_id": "NCT01448109",
@@ -120,23 +120,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT01448109",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "A continuous IV hydrocortisone order and administered daily amount identify initiation of the 200 mg/day strategy."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Select patients meeting the same criteria without hydrocortisone initiation. The blinded carrier is unnecessary for this contrast."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Linked death dates cover the 90-day all-cause endpoint."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Concurrent ventilation, infection indicators and ≥4 hours of ongoing pressor/inotrope exposure can anchor entry within the 24-hour window."
         }
       },
-      "notes": ""
+      "notes": "Unlike APROCCHSS, pressor duration rather than a minimum weight-adjusted dose defines the hemodynamic entry criterion. Prognostic exclusions are less certain."
     },
     {
       "nct_id": "NCT01636089",
@@ -146,23 +146,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT01636089",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "A formulation-specific 1.4% IV bicarbonate record timed around contrast identifies prophylaxis when the hydration order is documented."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "0.9% saline in the specified pre/post-contrast hydration schedule can be distinguished if the paired regimen is charted."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The primary 72-hour AKIN endpoint includes oliguria. The creatinine-only definition was a secondary analysis."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Contrast timing and creatinine trends are measurable. The prior 12-hour anuria exclusion cannot be evaluated without urine output."
         }
       },
-      "notes": ""
+      "notes": "Arm ratings assume timed contrast and hydration orders. Exact instantaneous infusion rates cannot be audited. PMID 28181941."
     },
     {
       "nct_id": "NCT02476253",
@@ -172,23 +172,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT02476253",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Identify IV 4.2% bicarbonate doses and subsequent blood gases in the pH-targeted strategy. Product strength and volume matter."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "The comparator is no protocol bicarbonate initiation at the same qualifying blood gas."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Death by day 28 is observable, but day-7 organ failure includes SOFA renal and cardiovascular criteria requiring urine output or pressor rates."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Blood gases and lactate identify many qualifying patients. The SOFA-only entry pathway cannot be recovered completely without rates and urine output."
         }
       },
-      "notes": ""
+      "notes": "Published entry uses SOFA ≥4 or lactate ≥2 mmol/L. Published organ failure is assessed at day 7. PMID 29910040."
     },
     {
       "nct_id": "NCT02517489",
@@ -198,23 +198,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT02517489",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "IV hydrocortisone initiation, daily amount, duration and taper can be tracked in administration records."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "The placebo analogue is no new protocol hydrocortisone at the same severe-pneumonia decision time."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Published severe CAP outcome is all-cause death at day 28. Mortality and respiratory support are also structured for the COVID subgroup endpoint."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The registry requires focal infiltrate on chest X-ray/CT and symptom-based CAP criteria. The first qualifying severity time alone cannot establish CAP."
         }
       },
-      "notes": ""
+      "notes": "Rated the main severe CAP trial. Registry also lists day-21 failure in the COVID-19 subgroup."
     },
     {
       "nct_id": "NCT02568722",
@@ -224,23 +224,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT02568722",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "RRT procedure starts are timestamped, allowing a ≤12-hour initiation rule when a valid eligibility time is available."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The standard strategy allows deferral, rescue for specific indications and clinical discretion. A start after 12 hours cannot identify this policy."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Linked death dates cover all-cause mortality 90 days after entry."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Urine-output-only severe AKI and clinician equipoise determine eligibility. Creatinine alone can change both who enters and when."
         }
       },
-      "notes": ""
+      "notes": "The treatment label rates observability of RRT initiation. The missing common time zero is scored separately."
     },
     {
       "nct_id": "NCT02643381",
@@ -250,23 +250,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT02643381",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "A timed etomidate dose immediately before emergency intubation identifies the induction agent."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "A timed ketamine induction dose identifies the active comparator. Exclude infusions used later for sedation."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Seven-day survival after the procedure is available from linked mortality dates."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Adult age, unscheduled ED/ICU intubation, induction medication and ventilation onset provide a common procedure-based start."
         }
       },
-      "notes": ""
+      "notes": "Use time-resolved airway records and separate elective operating-room cases. This is the day-7 EvK endpoint."
     },
     {
       "nct_id": "NCT03637205",
@@ -276,23 +276,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT03637205",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Venoarterial ECLS cannulation around index revascularization can be identified with mode-specific procedure and support records."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Revascularization plus medical care without early VA-ECLS is expressible. Subsequent rescue support is a separate event."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "All-cause death 30 days after entry is within linked follow-up."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The decision to revascularize and signs of hypoperfusion such as cold extremities or oliguria are incompletely captured before treatment."
         }
       },
-      "notes": ""
+      "notes": "Do not classify by eventual PCI or any ECMO code. Timing and VA mode distinguish the study strategy."
     },
     {
       "nct_id": "NCT03680274",
@@ -302,23 +302,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT03680274",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "IV vitamin C 50 mg/kg every 6 hours is identifiable from weight, dose, route and administration times."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "No high-dose IV vitamin C at the same pressor-dependent infection time defines the placebo analogue."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Death is captured, but persistent invasive ventilation, vasopressors or new dialysis at day 28 may be unobserved after transfer outside BIDMC."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Infection as the admitting problem, ICU entry within 24 hours and a current continuous vasopressor can be anchored without a dose threshold."
         }
       },
-      "notes": ""
+      "notes": "Conservative outcome call. Discharge/transfer handling is decisive. The published analysis plan gives transfer assumptions for secondary organ-support-free days. PMID 35420994."
     },
     {
       "nct_id": "NCT02467621",
@@ -328,23 +328,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT02467621",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "IV pantoprazole 40 mg daily identifies initiation of the prophylaxis regimen."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Eligible patients without newly initiated acid suppression provide the placebo analogue. Account for baseline PPI/H2-blocker use."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Day-90 mortality is covered by linked inpatient and postdischarge death dates."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Shock and coagulopathy are observable, but the sole risk factor can be anticipated ventilation >24 hours or preadmission risk history unavailable at entry."
         }
       },
-      "notes": ""
+      "notes": "Borderline. Restricting to measured shock/coagulopathy gives a valid subgroup with a narrower target population."
     },
     {
       "nct_id": "NCT05277896",
@@ -354,23 +354,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT05277896",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "A timed ketamine induction dose linked to emergency laryngoscopy/intubation identifies treatment."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "A timed etomidate bolus at the same procedure identifies the active induction comparator."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Index-hospital death and discharge dates distinguish death before discharge through day 28."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Adult nontrauma ED/ICU intubations using induction medication give a timed procedural entry. Exclude elective cases and primary trauma."
         }
       },
-      "notes": ""
+      "notes": "Rater assumes documented procedure times and acute location. Clinician-specific contraindications are incompletely captured. Primary endpoint is the final trial’s 28-day in-hospital mortality."
     },
     {
       "nct_id": "NCT00314704",
@@ -380,23 +380,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT00314704",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "The first dopamine infusion identifies the initial pressor strategy. Later rescue medication can be tracked separately."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "The first norepinephrine infusion identifies the active comparator under the same entry rule."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Vital status 28 days after shock enrollment is available from linked death dates."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Timed hypotension, crystalloid/colloid loading or filling pressures, and ≤4 hours of prior pressors anchor the treatment decision."
         }
       },
-      "notes": ""
+      "notes": "Rate ceilings govern rescue. Initial-agent assignment does not require reconstruction of every titration. DOI 10.1056/NEJMoa0907118."
     },
     {
       "nct_id": "NCT03096314",
@@ -406,23 +406,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT03096314",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "The single 540,000-IU enteral cholecalciferol load is distinguishable by ingredient, route, dose and time."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Define no high-dose enteral loading at the same screening time. Routine replacement is a different exposure."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Linked death dates cover day-90 all-location mortality."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The qualifying 25-OH vitamin D level is measurable when drawn, but the 12-hour clock begins at the ICU admission decision, which may precede transfer."
         }
       },
-      "notes": ""
+      "notes": "Using ICU arrival as a substitute can shift eligibility and treatment timing."
     },
     {
       "nct_id": "NCT02509078",
@@ -432,23 +432,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT02509078",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "The cisatracurium bolus followed by a continuous infusion, with deep sedation, is identifiable from drug and sedation records."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Use no routine early continuous blockade with lighter sedation targets. Isolated rescue blockade need not exclude control patients."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Hospital disposition and death timing support in-hospital mortality through day 90, with discharge home handled per registry."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The qualifying 48-hour ARDS window requires bilateral opacities and a noncardiogenic cause. Oxygenation and PEEP alone cannot identify it."
         }
       },
-      "notes": ""
+      "notes": "Distinguish a routine course from brief rescue paralysis."
     },
     {
       "nct_id": "NCT04010630",
@@ -458,23 +458,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT04010630",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "IV 4.2% bicarbonate administrations and serial arterial pH identify initiation of pH-targeted treatment."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Define no bicarbonate infusion at the same qualifying acidosis/AKI decision time."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Linked death dates cover the primary day-90 all-cause mortality outcome."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "KDIGO stage 2–3 can first be met by oliguria. Missing urine output loses these patients or delays time zero until creatinine rises."
         }
       },
-      "notes": ""
+      "notes": "A creatinine-defined subgroup is possible. This trial’s primary endpoint differs from the BICAR-ICU composite. PMID 37591655."
     },
     {
       "nct_id": "NCT03872011",
@@ -484,23 +484,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT03872011",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "All three IV agents can be linked by dose and timing, including continuous hydrocortisone and repeated vitamin C and thiamine."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Identify no initiation of the study combination at the same shock time and distinguish background or rescue corticosteroids from the full regimen."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "All-cause death at 90 days is covered by linked dates."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "A 12-hour shock-onset window can often be built, but exclusion of systemic steroids in the prior three months requires outpatient history beyond this hospital."
         }
       },
-      "notes": ""
+      "notes": "The published target excludes recent steroid users. Inpatient medication history alone may admit ineligible patients."
     },
     {
       "nct_id": "NCT00148278",
@@ -510,23 +510,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT00148278",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Norepinephrine initiation is timed in infusion records. Subsequent dobutamine can be identified when added for low cardiac index."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Epinephrine initiation without planned dobutamine is distinguishable from the norepinephrine strategy."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Linked death dates support mortality through day 28, including after discharge."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "The dopamine entry pathway requires ≥15 µg/kg/min for ≥1 hour, and oliguria can establish organ dysfunction. Rates and urine output are unavailable."
         }
       },
-      "notes": ""
+      "notes": "Dobutamine was conditional. Requiring both drugs at time zero would select the wrong patients."
     },
     {
       "nct_id": "NCT01760967",
@@ -536,23 +536,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT01760967",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Timed dexmedetomidine infusion identifies sedation with the study drug from ICU treatment initiation."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Other sedative administrations without dexmedetomidine identify the active control strategy."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Death, discharge and invasive/noninvasive ventilation intervals support the 28-day mortality and ventilator-free-day endpoints."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "Enrollment depends on an anticipated ≥24 hours of ventilation. Using actual subsequent duration selects on a post-baseline event."
         }
       },
-      "notes": ""
+      "notes": "The final paper specifies ventilator-free days and explains the amendment from ventilation duration. PMID 28322414."
     },
     {
       "nct_id": "NCT01284452",
@@ -562,23 +562,23 @@
       "registry": "https://clinicaltrials.gov/study/NCT01284452",
       "components": {
         "treatment": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "IV hydrocortisone 50 mg every 6 hours has identifiable dose, route and administration times."
         },
         "comparator": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "Define no new study-dose hydrocortisone at the same qualifying sepsis/ALI entry time."
         },
         "primary_outcome": {
-          "label": null,
-          "reason": ""
+          "label": "emulable",
+          "reason": "All-cause death within 28 days of severe sepsis or septic shock can be measured from linked death dates."
         },
         "population_time_zero": {
-          "label": null,
-          "reason": ""
+          "label": "not_emulable",
+          "reason": "ALI/ARDS requires radiographic findings and a noncardiogenic explanation, alongside organ dysfunction onset within 12 hours. The extract lacks imaging and notes."
         }
       },
-      "notes": ""
+      "notes": "A sepsis-plus-ventilation cohort would omit the lung-injury definition."
     }
   ]
 }
