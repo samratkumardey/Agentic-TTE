@@ -10,8 +10,9 @@
 #   bash hpc/clinician_core_submit.sh interactive                # now, on this session's GPU
 #
 # ATTE_SET=breadth runs the 10 held-out breadth trials (SCORING item 39, step 5): drafts from
-# ATTE_DRAFTS (required: the breadth drafts' rep1 folder), literature in runs/literature-v4
-# (the clinician-v4 retrieval, as for the core sheets), tag "breadth-clinician-v4".
+# ATTE_DRAFTS (required: the breadth drafts' rep1 folder), literature in its own folder
+# runs/literature-v4-breadth (the clinician-v4 retrieval, as for the core sheets; the core
+# folder runs/literature-v4 is read-only and never touched), tag "breadth-clinician-v4".
 #
 # "interactive" runs both replicates one after the other in the current GPU session (Open
 # OnDemand), through exit_run_interactive.sh with the same settings, so nothing waits in the
@@ -41,7 +42,7 @@ source hpc/trial_set.sh
 CORE="$(atte_trial_set "$SET")" || exit 1
 if [[ "$SET" == breadth ]]; then
   DRAFTS="${ATTE_DRAFTS:?ATTE_SET=breadth needs ATTE_DRAFTS (the breadth drafts, rep1)}"
-  LIT="${ATTE_LITERATURE:-runs/literature-v4}"
+  LIT="${ATTE_LITERATURE:-runs/literature-v4-breadth}"
   TAG_DEFAULT=breadth-clinician-v4
 else
   DRAFTS="${ATTE_DRAFTS:-runs/exit-H100-core/qwen3_32b/rep1}"
@@ -57,7 +58,7 @@ for t in $CORE; do
   if [[ -f "$LIT/$t.json" ]]; then
     echo "[atte] $t: literature exists, kept as it is"
   elif ! uv run agentic-tte literature "$t" --protocol "$DRAFTS/$t.protocol.json" -o "$LIT/$t.json"; then
-    echo "[atte] could not build the literature for $t: run this script from a node with internet (login or OnDemand)"
+    echo "[atte] could not build the literature for $t (see the error above: no internet, or $LIT not writable)"
     exit 1
   fi
 done
