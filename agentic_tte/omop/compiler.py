@@ -404,6 +404,7 @@ class _Ctx:
         tz = protocol.time_zero.anchor_event if protocol.time_zero else None
         self.t0_names = T0_ALIASES | ({_norm(tz)} if tz else set())
         self.anchors = {_norm(k): v for k, v in spec.anchors.items()}
+        self.sev_alias: dict[str, str] = {}  # severity item -> the protocol column it merged into
 
     def ids_for(self, key: str, ref: ConceptRef) -> list[int] | None:
         ids = self.spec.concept_sets.get(key)
@@ -959,6 +960,7 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
             if same is not None:
                 notes.append(f"B2 severity covariate {name} left out: the protocol's confounder "
                              f"{same} is the same measurement (one column, not two)")
+                ctx.sev_alias[name] = same
                 continue
             conf_sql.append(f"{expr} AS {name}")
             conf_cols.append(name)
@@ -1079,13 +1081,19 @@ def _severity_baseline(sev: SeveritySet, descendants: bool) -> dict[str, str]:
     return out
 
 
-def _severity_tv(sev: SeveritySet, descendants: bool, grace: Duration) -> tuple[str, list[str]]:
+def _severity_tv(sev: SeveritySet, descendants: bool, grace: Duration,
+                 alias: dict[str, str] | None = None) -> tuple[str, list[str]]:  # fmt: skip
     """B2/B1: the time-varying severity records after time zero and within the grace period,
-    one row per record: person_id, time (days from time zero), and the item's column."""
-    cols = [n for n in TIME_VARYING if n in sev.items]
+    one row per record: person_id, time (days from time zero), and the item's column. An item
+    merged into a protocol confounder (``alias``) takes that confounder's column, so its
+    baseline is the confounder's value."""
+    alias = alias or {}
+    items = [n for n in TIME_VARYING if n in sev.items]
+    cols = list(dict.fromkeys(alias.get(n, n) for n in items))
     parts = []
-    for name in cols:
-        item = sev.items[name]
+    for item_name in items:
+        name = alias.get(item_name, item_name)
+        item = sev.items[item_name]
         dom = Domain(item.domain)
         table, col, _, _ = EVENT_TABLE[dom]
         x = _time("r", dom)
@@ -1157,7 +1165,8 @@ def compile_protocol(protocol: TargetTrialProtocol, spec: CompileSpec) -> Compil
     if frame and spec.version == "v2" and spec.severity is not None and arm is not None \
             and arm.grace_period is not None and not any(
                 n.startswith("active comparator:") for n in notes):  # fmt: skip
-        body, tv_cols = _severity_tv(spec.severity, spec.descendants, arm.grace_period)
+        body, tv_cols = _severity_tv(spec.severity, spec.descendants, arm.grace_period,
+                                     ctx.sev_alias)  # fmt: skip
         tv_sql = f"WITH {ctes},\n{body}"
         notes.append(f"B1: severity ({', '.join(tv_cols[2:])}) recorded after time zero within "
                      f"the {arm.grace_period.amount:g}-{arm.grace_period.unit} grace period, for "

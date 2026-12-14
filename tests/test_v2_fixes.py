@@ -106,14 +106,16 @@ def test_stable_imputation_with_a_duplicated_confounder():
     n = 400
     x = rng.normal(2, 1, n)
     d = pd.DataFrame({"lactate": x, "serum_lactate": x, "age": rng.normal(60, 10, n),
-                      "treated": rng.integers(0, 2, n), "event": rng.integers(0, 2, n)})
+                      "treated": rng.integers(0, 2, n), "event": rng.integers(0, 2, n),
+                      "never": 0.0, "scale": x * 1e4})  # a constant and a rescaled copy
     miss = rng.random(n) < 0.3
     d.loc[miss, ["lactate", "serum_lactate"]] = np.nan
     d.loc[rng.random(n) < 0.2, "age"] = np.nan
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
         sets = sens.mice(d, ["lactate", "serum_lactate", "age"],
-                         ["lactate", "serum_lactate", "age", "treated", "event"], m=3,
+                         ["lactate", "serum_lactate", "age", "treated", "event", "never",
+                          "scale"], m=3,
                          iterations=5, seed=1, stable=True)  # fmt: skip
     for s in sets:
         assert not s[["lactate", "serum_lactate", "age"]].isna().any().any()
@@ -139,3 +141,26 @@ def test_a_protocol_confounder_replaces_the_same_severity_column():
     assert any("lactate left out: the protocol's confounder serum_lactate" in n
                for n in cc.frame_notes)
     assert "creatinine" in cc.frame_columns  # other severity columns stay
+
+
+def test_merged_severity_items_keep_their_time_varying_values():
+    """The Hellbender crash (2026-12-13): every time-varying column must be a frame column."""
+    from tests.test_severity import _db as frame_db
+
+    con = frame_db()
+    sev = resolve(con, sofa=False)
+    p = _protocol()
+    p.assignment.confounders = [
+        ConceptRef(name="serum lactate", domain="Measurement",
+                   omop_concept_id=sev.items["lactate"].concept_ids[0]),
+        ConceptRef(name="mechanical ventilation", domain=sev.items["ventilation"].domain,
+                   omop_concept_id=sev.items["ventilation"].concept_ids[0])]  # fmt: skip
+    tz = EventDef(domain="Visit", concept_ids=[10])
+    cc = compile_protocol(p, CompileSpec(time_zero=tz, version="v2", severity=sev))
+    assert cc.tv_sql is not None
+    assert set(cc.tv_columns[2:]) <= set(cc.frame_columns)
+    assert "serum_lactate" in cc.tv_columns and "lactate" not in cc.tv_columns
+    assert "mechanical_ventilation" in cc.tv_columns and "ventilation" not in cc.tv_columns
+    tv = con.execute(cc.tv_sql).df()
+    row = tv[(tv.person_id == 2) & tv.serum_lactate.notna()]
+    assert len(row) == 1 and abs(row.time.iloc[0] - 1.25) < 1e-6  # p2's lactate on day 1.25
