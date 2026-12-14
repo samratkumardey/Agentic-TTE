@@ -450,3 +450,27 @@ def test_active_comparator_frame_assigns_the_first_strategy_started():
     p.treatment_strategies[0].grace_period = None
     cc = compile_protocol(p, SPEC)
     assert cc.frame_sql is None and any("needs a grace period" in n for n in cc.frame_notes)
+
+
+def test_a_confounder_listed_twice_gives_one_column():
+    """SCORING item 41, F1: two confounders with one column name (the same person-table field,
+    or names that differ only in case or punctuation) give one column, with a note."""
+    p = TargetTrialProtocol(
+        protocol_id="T", eligibility=[crit("A", "inclusion", atom(ref("x", "Condition", 100)))],
+        treatment_strategies=[
+            TreatmentStrategy(label="Rx", components=[TreatmentComponent(
+                concept=ref("drug", "Drug", 300))]),
+            TreatmentStrategy(label="None", is_comparator=True)],
+        assignment=AssignmentProcedure(confounders=[
+            ref("lactate", "Measurement", 200), ref("Lactate", "Measurement", 200),
+            ref("age", "Demographic"), ref("Age", "Demographic"),
+            ref("sex", "Demographic"), ref("female", "Demographic")]),
+        outcomes=[Outcome(name="organ failure", primary=True, concept=ref("of", "Condition", 500),
+                          horizon=Duration(amount=28, unit="day"))])  # fmt: skip
+    for version in ("v1", "v2"):
+        cc = compile_protocol(p, SPEC.model_copy(update={"version": version}))
+        assert cc.frame_columns == ["person_id", "lactate", "age", "female", "treated",
+                                    "treat_start", "time", "event", "end_reason"]
+        assert sum("listed twice" in n for n in cc.frame_notes) == 3
+        f = _db().execute(cc.frame_sql).df()
+        assert list(f.columns) == cc.frame_columns and f.columns.is_unique

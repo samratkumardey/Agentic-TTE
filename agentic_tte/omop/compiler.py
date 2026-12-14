@@ -390,8 +390,18 @@ def _converted(expr: str, factors: dict[str, float]) -> str:
 
 def _value_sql(expr: str, v) -> str:
     if v.comparator == Comparator.BETWEEN:
+        if v.value is None or v.upper is None:  # SCORING item 41, F2: never guess a bound
+            raise _Skip("a range with one bound missing")
         return f"{expr} BETWEEN {float(v.value)} AND {float(v.upper)}"
+    if v.value is None and v.upper is None:
+        raise _Skip("a value with no bound")
     return f"{expr} {v.comparator} {float(v.value if v.value is not None else v.upper)}"
+
+
+def _bound(v) -> str:
+    """The value condition as text (as before), with the bound the SQL uses when only the
+    upper one is given (item 41, F2)."""
+    return f"{v.comparator} {v.value if v.value is not None else v.upper:g}"
 
 
 class _Skip(Exception):
@@ -441,7 +451,7 @@ def _demographic(atom: CriterionAtom, ref: ConceptRef, warnings: list[str]) -> t
         if unit in ("", "year", "yr", "y"):
             if not unit:
                 warnings.append("age bound has no unit: read as years")
-            return _value_sql("b.age", v), f"age at time zero {v.comparator} {v.value:g} years"
+            return _value_sql("b.age", v), f"age at time zero {_bound(v)} years"
         if unit == "month":
             return _value_sql("(b.age * 12)", v), f"age at time zero in months {v.comparator}"
         raise _Skip(f"age unit '{v.unit}' not supported")
@@ -658,14 +668,14 @@ def _record(ctx: _Ctx, dom: Domain, ids: list[int], atom: CriterionAtom,
     if ratio is not None and latest and v is not None:
         sql = (f"(SELECT {val} FROM {src} WHERE {cond} "
                f"AND r.value_as_number IS NOT NULL ORDER BY {x} DESC LIMIT 1)")
-        return f"({_value_sql(sql, v)})", f"{concept_txt}, {d} {v.comparator} {v.value:g}"
+        return f"({_value_sql(sql, v)})", f"{concept_txt}, {d} {_bound(v)}"
     if latest and v is not None:
         sql = (f"(SELECT {val} FROM {src} WHERE {cond} "
                f"AND r.value_as_number IS NOT NULL ORDER BY {x} DESC LIMIT 1)")
-        return f"({_value_sql(sql, v)})", f"{concept_txt}, {d} {v.comparator} {v.value:g}"
+        return f"({_value_sql(sql, v)})", f"{concept_txt}, {d} {_bound(v)}"
     if v is not None:
         cond += f" AND {_value_sql(val, v)}"
-        d += f", value {v.comparator} {v.value:g}"
+        d += f", value {_bound(v)}"
     return f"EXISTS (SELECT 1 FROM {src} WHERE {cond})", f"{concept_txt}, {d}"
 
 
@@ -945,6 +955,11 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
         name = _column(ref.name)
         if ref.domain == Domain.DEMOGRAPHIC:
             n = _norm(ref.name)
+            col = "age" if n == "age" else "female" if n in ("sex", "gender", "female") else None
+            if col is not None and col in conf_cols:  # SCORING item 41, F1
+                notes.append(f"confounder '{ref.name}' left out: listed twice (one column, "
+                             "not two)")
+                continue
             if n == "age":
                 conf_sql.append("c.age")
                 conf_cols.append("age")
@@ -953,6 +968,9 @@ def _frame(ctx: _Ctx, notes: list[str]) -> tuple[str, list[str]] | None:
                 conf_cols.append("female")
             else:
                 notes.append(f"confounder '{ref.name}' left out: no person-table field")
+            continue
+        if name in conf_cols:  # SCORING item 41, F1: one column per name
+            notes.append(f"confounder '{ref.name}' left out: listed twice (one column, not two)")
             continue
         cids = ctx.ids_for(f"C:{ref.name}", ref)
         if not cids:

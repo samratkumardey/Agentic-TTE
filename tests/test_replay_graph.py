@@ -153,8 +153,10 @@ def test_reviewer_can_stop_at_an_amber_gate(synthetic, nct03872011_study):
                                  "spec": SPEC}), cfg)  # fmt: skip
     graph.invoke(Command(resume=OVERRIDE), cfg)  # audit override, with a reason
     assert pending(graph, cfg)["stage"] == "gate"
-    state = graph.invoke(Command(resume={"proceed": False, "reviewer": "Dr Test"}), cfg)
+    state = graph.invoke(Command(resume={"proceed": False, "reviewer": "Dr Test",
+                                         "note": "too few patients"}), cfg)
     assert state["status"] == "stopped" and "analysis" not in state
+    assert state["stop_reason"] == "stopped at the gate by Dr Test: too few patients"  # item 41
     assert pending(graph, cfg) is None  # nothing to sign off: no analysis was run
 
 
@@ -350,3 +352,5 @@ def test_auto_approve_can_stop_on_a_failed_audit(synthetic, nct03872011_study):
     state = graph.invoke({"study": nct03872011_study})
     assert state["status"] == "stopped" and "analysis" not in state
     assert "audit: failed A-f" in state["report"]
+    assert state["stop_reason"].startswith("the design failed the audit: ")  # item 41, F3
+    assert "A-f" in state["stop_reason"]

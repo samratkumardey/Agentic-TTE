@@ -226,3 +226,28 @@ def test_an_exclusion_that_is_the_time_zero_event_is_not_applied():
     inc = Criterion(id="I1", kind="inclusion", text="admitted to the ICU",
                     atoms=[CriterionAtom(concepts=[visit])])
     assert _run([inc], SPEC)[0].criteria[0].status == "compiled"
+
+
+def test_a_range_with_one_bound_missing_is_not_compiled():
+    """SCORING item 41, F2: a 'between' value without one bound is reported, never guessed."""
+    for version in ("v1", "v2"):
+        spec = SPEC.model_copy(update={"version": version})
+        for v in (ValueConstraint(comparator="between", value=100),
+                  ValueConstraint(comparator="between", upper=140)):
+            c = Criterion(id="I2", kind="inclusion", text="heart rate in a range",
+                          atoms=[CriterionAtom(concepts=[_ref("heart rate", cid=HR)], value=v)])
+            cc, df = _run([c], spec)
+            assert cc.criteria[0].status == "not_compiled"
+            assert "a range with one bound missing" in cc.criteria[0].reasons[0]
+            assert df["eligible"].all()  # not applied
+        ok = Criterion(id="I2", kind="inclusion", text="heart rate 100 to 140",
+                       atoms=[CriterionAtom(concepts=[_ref("heart rate", cid=HR)], value=(
+                           ValueConstraint(comparator="between", value=100, upper=140)))])
+        cc, df = _run([ok], spec)
+        assert cc.criteria[0].status == "compiled" and _met(df, "c_i2") == [1, 2, 5]
+        up = Criterion(id="I2", kind="inclusion", text="heart rate at most 125",
+                       atoms=[CriterionAtom(concepts=[_ref("heart rate", cid=HR)], value=(
+                           ValueConstraint(comparator="<=", upper=125)))])
+        cc, df = _run([up], spec)  # the bound the SQL uses is the one the text shows
+        assert cc.criteria[0].status == "compiled"
+        assert any("<= 125" in d for d in cc.criteria[0].description)

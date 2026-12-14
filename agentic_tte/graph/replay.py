@@ -583,8 +583,9 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                           f"{ov.get('reviewer')}: {ov.get('reason')}"]
             return out
         if auto is not None and "design" in auto.stages:
-            if auto.audit == "stop":
-                return {**out, "status": "stopped"}
+            if auto.audit == "stop":  # SCORING item 41, F3: the reason is recorded
+                return {**out, "status": "stopped",
+                        "stop_reason": f"the design failed the audit: {', '.join(rep.failed)}"}
             reason = "auto: audit findings accepted for benchmarking; not reviewed by a person"
             rec = {"reviewer": auto.reviewer, "note": reason}
             return {**out, "audit_override": {"checks": rep.failed, "reason": reason,
@@ -623,7 +624,9 @@ def build_replay(con, *, llm=None, ctgov=None, context: DataContext | None = Non
                                  _rb_gate() if rulebook else None)  # fmt: skip
         who = answer.get("reviewer") or "reviewer"
         if not answer.get("proceed"):
+            note = answer.get("note") or answer.get("reason") or ""
             return {"status": "stopped", "log": [f"stopped at the gate by {who}"],
+                    "stop_reason": f"stopped at the gate by {who}" + (f": {note}" if note else ""),
                     "reviews": [_record("gate", answer, is_auto, "stop")]}
         return {"log": [f"gate limitations accepted by {who}: {answer.get('note') or ''}"],
                 "reviews": [_record("gate", answer, is_auto, "proceed")]}
