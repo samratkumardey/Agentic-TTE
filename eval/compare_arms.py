@@ -2,13 +2,16 @@
 standardized-difference agreement, on the trials in both agreement sets.
 
     uv run python eval/compare_arms.py <e5_A.json> <e5_B.json> [--rulebook-run runs/<B>]
-                                       [--out DIR]
+                                       [--set core|breadth] [--out DIR]
 
 The two inputs are ``eval/score_concordance.py`` outputs (``e5_agreement_<label>.json``), arm A
 first. ``--rulebook-run``: the secondary arm's run folder, to report the flagged items, the
 user's answers and the time from each pause to its answer, per trial. Writes
 ``arms_<A>_vs_<B>.md`` and ``.json`` to ``--out`` (default ``eval/results``; on Hellbender use
 a folder under ``runs/``). Aggregates only, no data.
+
+``--set breadth``: SCORING.md item 39's held-out test, v1 against v2 on the breadth set by the
+same paired test (default ``core``, item 38).
 """
 
 from __future__ import annotations
@@ -66,6 +69,10 @@ def main(argv: list[str]) -> int:
     argv = list(argv)
     rb = _opt(argv, "--rulebook-run")
     out = Path(_opt(argv, "--out") or ROOT / "eval" / "results")
+    which = (_opt(argv, "--set") or "core").lower()
+    if which not in ("core", "breadth"):
+        print(__doc__)
+        return 2
     if len(argv) != 2:
         print(__doc__)
         return 2
@@ -73,12 +80,13 @@ def main(argv: list[str]) -> int:
     ja, jb = (json.loads(p.read_text(encoding="utf-8")) for p in (pa, pb))
     la, lb = (p.stem.removeprefix("e5_agreement_") for p in (pa, pb))
     eff = effort(Path(rb)) if rb else None
-    md = [f"# Arm comparison: {la} vs {lb} (SCORING.md item 38)", "",
+    item = "39" if which == "breadth" else "38"
+    md = [f"# Arm comparison: {la} vs {lb} (SCORING.md item {item})", "",
           "Primary result of each arm only; failures count as no agreement (item 33). "
           "Each set on its own, never pooled.", ""]
     res = {}
     for name in ja:
-        if not name.startswith("Core") or name not in jb:  # item 38 ran the core set only
+        if not name.lower().startswith(which) or name not in jb:  # one set, never pooled
             continue
         rows = [[TrialAgreement.model_validate(t) for t in j[name]["trials"]] for j in (ja, jb)]
         c = compare_arms(name, (la, lb), *rows)
