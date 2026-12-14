@@ -70,7 +70,7 @@ RSI's S-W variants were not estimable in either version.
 ## Disclosures
 
 - **The bootstrap note on v2's estimates.** The scorer notes "bootstrap 200 resamples, seed None: not the pre-registered 500 / 20261027". v2's primary is item 39's S-MI: 20 imputations, seed 20261204, 200 resamples per imputation, pooled. Those are item 39's pre-registered settings. The note comes from the scorer's R4 check, written for v1. It is disclosed, not changed: the scorer is part of the frozen package.
-- **Item 9's recompute of the breadth set after the S8 exclusions (CATS, ROSE)** has not been performed. Whether and how it applies to the held-out set is the user's decision.
+- **Item 9's recompute of the breadth set after the S8 exclusions (CATS, ROSE) is not performed** (the user's decision, 2026-12-14). The held-out set stays the 10 trials fixed before the run, with CATS and ROSE reported apart, as was done for the core set.
 - **Small set.** With 8 scored trials, every interval is wide; no result here is described as significant.
 
 ## Item 40: right decision per trial (secondary)
