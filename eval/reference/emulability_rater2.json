@@ -1,0 +1,584 @@
+{
+  "_about": "SCORING item 40, E-A. Fill per eval/reference/emulability_instructions.md. Labels: 'emulable' or 'not_emulable', each with a one-line reason.",
+  "database": "MIMIC-IV 3.1, OMOP CDM 5.4",
+  "rater": {
+    "name": "Rater 2",
+    "role": "Clinical Trial Emulability Rater",
+    "date": "2026-12-15"
+  },
+  "second_rater": null,
+  "trials": [
+    {
+      "nct_id": "NCT00299650",
+      "acronym": null,
+      "title": "Systematic Early Use of Neuromuscular Blocking Agents in ARDS Patients",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT00299650",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Cisatracurium IV administration is recorded in medication orders/infusions with timestamps and amounts (though continuous infusion rate is not)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible patients not receiving cisatracurium or other neuromuscular blocking agents can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality (before discharge or within 90 days) is recorded via in-hospital and state death records."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "Early severe ARDS (within 48h of onset) requires bilateral pulmonary infiltrates on chest imaging, which is absent (no imaging or clinical notes in OMOP)."
+        }
+      },
+      "notes": "Discharge ICD codes for ARDS lack onset timestamps and cannot substitute for radiographic bilateral opacities within 48h."
+    },
+    {
+      "nct_id": "NCT00318942",
+      "acronym": null,
+      "title": "Efficacy and Safety of Colloids Versus Crystalloids for Fluid Resuscitation in Critically Ill Patients",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT00318942",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Colloid infusions (albumin, starches, gelatins, dextrans) are recorded with timestamps and amounts in medication/fluid orders."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Crystalloid infusions (normal saline, balanced crystalloids) are recorded with timestamps and amounts in medication/fluid orders."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "28-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "ICU patients with acute hypovolemic shock (hypotension, tachycardia, elevated lactate) requiring fluid resuscitation can be identified; follow-up starts at resuscitation fluid start."
+        }
+      },
+      "notes": "Unsure on exact hypovolemia clinical signs (e.g., mottling, oliguria) without notes/urine output, but structured vitals, lactate, and fluid orders likely suffice."
+    },
+    {
+      "nct_id": "NCT00625209",
+      "acronym": "APROCCHS",
+      "title": "Activated Protein C and Corticosteroids for Human Septic Shock",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT00625209",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Hydrocortisone IV and fludrocortisone enteral (and pre-2011 drotrecogin alfa) are recorded in medication orders with timestamps."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible septic shock patients not receiving hydrocortisone plus fludrocortisone can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "Eligibility requires high-severity septic shock defined by vasopressor infusion rate >= 0.25 mcg/kg/min (or >= 1 mg/h) for >= 6h, but infusion rates are absent in OMOP."
+        }
+      },
+      "notes": "APROCCHS mortality benefit specifically depends on this high-dose vasopressor severity threshold; omitting it changes the target population."
+    },
+    {
+      "nct_id": "NCT00935168",
+      "acronym": "CHEST",
+      "title": "Crystalloid Versus Hydroxyethyl Starch Trials",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT00935168",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "6% Hydroxyethyl starch (HES) IV fluid orders are expressible in OMOP medication/fluid records with timestamps and amounts."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "0.9% Sodium chloride (normal saline) IV fluid orders are recorded with timestamps and amounts."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adults in ICU requiring fluid resuscitation (tachycardia, hypotension, low CVP) can be identified; follow-up starts at resuscitation fluid initiation."
+        }
+      },
+      "notes": "Oliguria trigger (<0.5 mL/kg/h) is unavailable without urine output, but hemodynamic criteria (HR, BP, CVP) are structured."
+    },
+    {
+      "nct_id": "NCT01448109",
+      "acronym": "ADRENAL",
+      "title": "ADjunctive coRticosteroid trEatment iN criticAlly ilL Patients With Septic Shock",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT01448109",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Hydrocortisone IV (200 mg/day) is recorded in medication orders/infusions with timestamps and daily amounts (though continuous infusion rate is not)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible patients not receiving hydrocortisone can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Mechanically ventilated adults in ICU with septic shock on vasopressors/inotropes for >= 4 hours can be identified; follow-up starts at 4h of vasopressor/inotrope therapy."
+        }
+      },
+      "notes": "All core eligibility criteria (ventilation, ICU stay, sepsis, >=4h vasopressors/inotropes without a rate threshold) are structured."
+    },
+    {
+      "nct_id": "NCT01636089",
+      "acronym": "HYDRAREA",
+      "title": "Bicarbonates Versus Saline for Contrast Induced Acute Kidney Injury Prevention in Intensive Care Unit",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT01636089",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Sodium bicarbonate IV infusion orders and amounts are recorded with timestamps (though exact infusion rates are absent)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Normal saline (0.9% NaCl) IV infusion orders and amounts are recorded with timestamps."
+        },
+        "primary_outcome": {
+          "label": "not_emulable",
+          "reason": "Contrast-induced AKI within 72h requires exact contrast imaging timestamps and includes the AKIN urine output criterion, both absent in OMOP."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "Identifying ICU patients undergoing intravascular contrast-enhanced imaging and timing pre-contrast hydration (time zero) is not possible without imaging records."
+        }
+      },
+      "notes": "Missing both imaging timestamps (for contrast exposure/72h window) and urine output (for AKIN CI-AKI definition)."
+    },
+    {
+      "nct_id": "NCT02476253",
+      "acronym": "(BICAR-ICU)",
+      "title": "Sodium Bicarbonate to Treat Severe Acidosis in the Critically Ill",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT02476253",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Sodium bicarbonate IV infusion orders and amounts are recorded with timestamps (though infusion rates are not)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "No sodium bicarbonate (usual care): eligible patients not receiving IV sodium bicarbonate can be defined."
+        },
+        "primary_outcome": {
+          "label": "not_emulable",
+          "reason": "Composite of 28-day mortality or any organ failure (SOFA >= 3) at day 7 cannot be accurately computed because cardiovascular and renal SOFA require vasopressor rates and urine output."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adults within 48h of ICU admission with severe metabolic acidemia (pH <= 7.20, PaCO2 <= 45, HCO3 <= 20) and lactate >= 2 mmol/L are identifiable from structured labs."
+        }
+      },
+      "notes": "The alternative eligibility criterion (SOFA >= 4) is also partially limited without urine output/infusion rates, though lactate >= 2 is structured."
+    },
+    {
+      "nct_id": "NCT02517489",
+      "acronym": "CAPE_COD",
+      "title": "Community-Acquired Pneumonia : Evaluation of Corticosteroids",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT02517489",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Hydrocortisone IV (200 mg/day) is recorded in medication orders/infusions with timestamps and daily amounts (though continuous infusion rate is not)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible severe CAP patients not receiving hydrocortisone/corticosteroids can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "28-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Severe CAP in ICU without septic shock can likely be approximated via primary pneumonia diagnosis, ventilation/oxygen support, and no vasopressors, though imaging confirmation and PSI > 130 are unavailable (unsure)."
+        }
+      },
+      "notes": "Borderline on Population: chest imaging (for new infiltrate/pleural effusion) and clinical notes (CAP vs HAP) are absent, but admission pneumonia codes + respiratory support likely suffice."
+    },
+    {
+      "nct_id": "NCT02568722",
+      "acronym": null,
+      "title": "Standard vs. Accelerated Initiation of RRT in Acute Kidney Injury (STARRT-AKI: Principal Trial)",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT02568722",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Accelerated RRT initiation (CRRT or IHD within 12h of eligibility) is recorded in procedure/dialysis records with timestamps."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Standard/deferred RRT (not initiating RRT within 12h unless urgent lab/clinical indications arise) can be defined via grace-period/cloning emulation."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "KDIGO stage 2/3 AKI eligibility and onset timing rely on urine output (<6 mL/kg over 12h), which is absent, and required clinical equipoise is unrecorded without clinical notes."
+        }
+      },
+      "notes": "Urgent volume-overload trigger for standard RRT also lacks imaging/notes."
+    },
+    {
+      "nct_id": "NCT02643381",
+      "acronym": "EvK",
+      "title": "Etomidate Versus Ketamine for Emergency Endotracheal Intubation: a Prospective Randomized Clinical Trial",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT02643381",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Etomidate IV administration for emergency intubation is recorded in medication orders/administrations with timestamps."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Ketamine IV administration for emergency intubation is recorded in medication orders/administrations with timestamps."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "7-day all-cause mortality (and 28-day secondary mortality) is recorded via in-hospital and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Critically ill adults undergoing emergency endotracheal intubation can be identified from intubation/ventilation procedures and induction drug timestamps; follow-up starts at intubation."
+        }
+      },
+      "notes": "Active-comparator design with clear procedural time zero and short-term mortality outcome."
+    },
+    {
+      "nct_id": "NCT03637205",
+      "acronym": "ECLS-SHOCK",
+      "title": "Extracorporeal Life Support in Cardiogenic Shock",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT03637205",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Early VA-ECMO (extracorporeal life support) is recorded in procedure records with timestamps."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Usual medical therapy without routine early VA-ECMO can be defined as eligible patients not receiving early ECMO."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "30-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "Requires planned early revascularization (intent before PCI/CABG) and clinical/oliguric hypoperfusion signs; pre-procedure intent, cath-lab timing, and urine output (<30 mL/h) are absent without notes/urine output."
+        }
+      },
+      "notes": "Conditioning on completed PCI/CABG instead of pre-procedure planned revascularization introduces immortal time bias."
+    },
+    {
+      "nct_id": "NCT03680274",
+      "acronym": "LOVIT",
+      "title": "Lessening Organ Dysfunction With VITamin C",
+      "set": "core",
+      "registry": "https://clinicaltrials.gov/study/NCT03680274",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Intravenous vitamin C (ascorbic acid) orders and amounts are recorded with timestamps in medication records."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible septic ICU patients on vasopressors not receiving IV vitamin C can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "Composite of death or persistent organ dysfunction (vasopressors, mechanical ventilation, or new RRT) at day 28 is recorded in death, drug, ventilation, and procedure tables."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adults admitted to ICU <= 24h with proven/suspected infection receiving vasopressors can be identified from diagnoses/cultures/antibiotics and vasopressor start; follow-up starts at vasopressor initiation."
+        }
+      },
+      "notes": "Minor caveat: outpatient dialysis after discharge before day 28 is not captured in hospital records, though inpatient new RRT and 28-day mortality are."
+    },
+    {
+      "nct_id": "NCT02467621",
+      "acronym": "SUP-ICU",
+      "title": "Stress Ulcer Prophylaxis in the Intensive Care Unit",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT02467621",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Pantoprazole 40 mg IV daily is recorded in medication orders with timestamps and amounts."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible ICU patients not receiving pantoprazole (or other PPIs) can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adults acutely admitted to ICU with >=1 GI bleeding risk factor (shock, anticoagulants, RRT, ventilation, liver disease, coagulopathy) can be identified; follow-up starts at ICU admission."
+        }
+      },
+      "notes": "All major SUP-ICU risk factors are represented in structured diagnoses, procedures, drugs, and labs."
+    },
+    {
+      "nct_id": "NCT05277896",
+      "acronym": "RSI",
+      "title": "Randomized Trial of Sedative Choice for Intubation",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT05277896",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Ketamine IV for emergency tracheal intubation is recorded in medication orders/administrations with timestamps."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Etomidate IV for emergency tracheal intubation is recorded in medication orders/administrations with timestamps."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "28-day in-hospital mortality is recorded in hospital death records (and state death records)."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Critically ill adults undergoing emergency tracheal intubation in the ED or ICU can be identified from intubation/ventilation procedures and induction drug timestamps; follow-up starts at intubation."
+        }
+      },
+      "notes": "Active-comparator trial with structured procedure time zero and 28-day mortality."
+    },
+    {
+      "nct_id": "NCT00314704",
+      "acronym": null,
+      "title": "Dopamine and Norepinephrine in Shock Patients",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT00314704",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Dopamine IV infusion is recorded with timestamps and amounts in medication orders (assignment is by drug choice, not rate)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Norepinephrine IV infusion is recorded with timestamps and amounts in medication orders."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "28-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adults with shock (hypotension on charted vitals, lactate/hypoperfusion labs) requiring vasopressors can be identified; follow-up starts at vasopressor initiation."
+        }
+      },
+      "notes": "Oliguria as a hypoperfusion sign is unavailable without urine output, but MAP/SBP, lactate, and vasopressor start identify the shock population."
+    },
+    {
+      "nct_id": "NCT03096314",
+      "acronym": "VIOLET",
+      "title": "Vitamin D to Improve Outcomes by Leveraging Early Treatment",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT03096314",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "High-dose enteral vitamin D3 (cholecalciferol) is expressible in OMOP medication orders with timestamps and amounts."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible vitamin D-deficient patients not receiving high-dose vitamin D3 can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Critically ill adults with high-risk ICU conditions (sepsis, pneumonia, ventilation, shock) and 25-hydroxyvitamin D < 20 ng/mL are expressible in structured labs and diagnoses; follow-up starts at ICU/lab eligibility."
+        }
+      },
+      "notes": "25-hydroxyvitamin D is a structured lab in MIMIC-IV (data can express it, regardless of how many patients have it ordered)."
+    },
+    {
+      "nct_id": "NCT02509078",
+      "acronym": "ROSE",
+      "title": "Reevaluation Of Systemic Early Neuromuscular Blockade",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT02509078",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Cisatracurium IV administration is recorded in medication orders/infusions with timestamps and amounts (though continuous infusion rate is not)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Usual care without routine early neuromuscular blockade can be defined as eligible patients not receiving early cisatracurium/NMBAs."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day in-hospital mortality (death before discharge home up to day 90) is recorded in hospital death and discharge records."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "Early moderate-to-severe ARDS (within 48h, PaO2/FiO2 < 150, PEEP >= 8) requires bilateral opacities on chest imaging, which is absent in this OMOP version."
+        }
+      },
+      "notes": "Same radiographic ARDS limitation as ACURASYS (NCT00299650)."
+    },
+    {
+      "nct_id": "NCT04010630",
+      "acronym": "BICARICU-2",
+      "title": "Sodium Bicarbonate for the Treatment of Severe Metabolic Acidosis With Moderate or Severe Acute Kidney Injury in ICU",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT04010630",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Sodium bicarbonate IV infusion orders and amounts are recorded with timestamps (though infusion rates are not)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "No sodium bicarbonate (usual care): eligible patients not receiving IV sodium bicarbonate can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records (unlike BICAR-ICU 1, no day-7 SOFA composite)."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "Requires moderate-to-severe AKI (KDIGO stage 2 or 3) alongside severe metabolic acidemia; oliguric KDIGO stage 2/3 criteria (<0.5 mL/kg/h for >=12h) cannot be evaluated without urine output."
+        }
+      },
+      "notes": "Severe metabolic acidemia labs (pH, PaCO2, HCO3) are structured, but missing urine output omits oliguric AKI patients and mis-times AKI onset."
+    },
+    {
+      "nct_id": "NCT03872011",
+      "acronym": null,
+      "title": "Vitamin C, Thiamine and Hydrocortisone for the Treatment of Septic Shock",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT03872011",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "IV vitamin C, thiamine, and hydrocortisone are all recorded in medication orders/infusions with timestamps and amounts."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible septic shock patients not receiving the vitamin C, thiamine, and hydrocortisone combination can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "90-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adults with septic shock onset within 12h (vasopressors + lactate > 2 mmol/L + infection/sepsis in ICU) can be identified; follow-up starts at septic shock onset."
+        }
+      },
+      "notes": "All Sepsis-3 septic shock components and 90-day mortality are structured in MIMIC-IV OMOP."
+    },
+    {
+      "nct_id": "NCT00148278",
+      "acronym": "CATS",
+      "title": "Norepinephrine Plus Dobutamine Versus Epinephrine Alone for the Management of Septic Shock",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT00148278",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Epinephrine IV infusion is recorded with timestamps and amounts in medication orders (drug choice is identifiable without titration rates)."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Norepinephrine plus dobutamine IV infusions are recorded with timestamps and amounts in medication orders."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "28-day all-cause mortality is recorded via in-hospital death and state death records (up to 1 year)."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adult ICU patients with septic shock (sepsis diagnosis, hypotension/lactate, vasopressor start) can be identified; follow-up starts at vasopressor initiation."
+        }
+      },
+      "notes": "Infusion titration rates to MAP >= 70 mmHg are absent in OMOP, but arm assignment by vasopressor/inotrope drug choice is fully recorded."
+    },
+    {
+      "nct_id": "NCT01760967",
+      "acronym": "DESIRE",
+      "title": "Dexmedetomidine for Sepsis in ICU Randomized Evaluation Trial",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT01760967",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Dexmedetomidine IV sedation is recorded in medication orders/infusions with timestamps and amounts."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Sedation without dexmedetomidine (e.g., propofol, midazolam, fentanyl) can be defined from medication orders."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "Both co-primary outcomes—28-day mortality and 28-day ventilator-free days—are recorded via death records and ventilation timestamps."
+        },
+        "population_time_zero": {
+          "label": "emulable",
+          "reason": "Adults in ICU with sepsis requiring mechanical ventilation can be identified from diagnoses, labs/vitals, and ventilation records; follow-up starts at sedation/ventilation eligibility."
+        }
+      },
+      "notes": "Sedation depth (RASS) is charted in MIMIC-IV; titration rates are absent but drug choice and outcomes are structured."
+    },
+    {
+      "nct_id": "NCT01284452",
+      "acronym": null,
+      "title": "Efficacy of Hydrocortisone in Treatment of Severe Sepsis/Septic Shock Patients With Acute Lung Injury/Acute Respiratory Distress Syndrome (ARDS)",
+      "set": "breadth",
+      "registry": "https://clinicaltrials.gov/study/NCT01284452",
+      "components": {
+        "treatment": {
+          "label": "emulable",
+          "reason": "Hydrocortisone IV (50 mg q6h for 7 days) is recorded in medication orders with timestamps and amounts."
+        },
+        "comparator": {
+          "label": "emulable",
+          "reason": "Placebo: eligible patients not receiving hydrocortisone/corticosteroids can be defined."
+        },
+        "primary_outcome": {
+          "label": "emulable",
+          "reason": "28-day all-cause mortality is recorded via in-hospital death and state death records."
+        },
+        "population_time_zero": {
+          "label": "not_emulable",
+          "reason": "ALI/ARDS eligibility (AECC criteria) requires bilateral infiltrates on chest radiograph and exclusion of left atrial hypertension, which cannot be verified without imaging or notes."
+        }
+      },
+      "notes": "Sepsis/septic shock and PaO2/FiO2 are structured, but radiographic ALI/ARDS confirmation at time zero is missing."
+    }
+  ]
+}

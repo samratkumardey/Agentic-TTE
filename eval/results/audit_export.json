@@ -1,0 +1,3744 @@
+{
+  "seed": 20261215,
+  "core": [
+    "NCT00299650",
+    "NCT00318942",
+    "NCT00625209",
+    "NCT00935168",
+    "NCT01448109",
+    "NCT01636089",
+    "NCT02476253",
+    "NCT02517489",
+    "NCT02568722",
+    "NCT02643381",
+    "NCT03637205",
+    "NCT03680274"
+  ],
+  "sample": [
+    "NCT00318942",
+    "NCT01636089",
+    "NCT02517489"
+  ],
+  "trials": [
+    {
+      "arm": "autonomous",
+      "nct": "NCT00318942",
+      "status": "auto_approved",
+      "stop_reason": "",
+      "design": {
+        "treatment": "Colloids, including albumin, gelatines, starch any other synthetic colloids",
+        "comparator": "Crystalloids, any type of Crystalloids including isotonic or hypertonic saline, Ringer Lactates either modified or not",
+        "time_zero": "first ICU admission",
+        "time_zero_origin": "rule",
+        "grace_period": "0 days vs none",
+        "outcome": "28-day mortality",
+        "horizon": "28 days",
+        "contrast": "intention_to_treat",
+        "estimand": "hazard_ratio",
+        "immortal_time": "auto",
+        "confounders": "age, SOFA score, hemoglobin concentration, invasive mechanical ventilation, chronic kidney disease, chronic liver disease, severe sepsis, APACHE II score, vasopressor use, renal replacement therapy, comorbidity index, serum lactate, systolic blood pressure, heart rate, PaO2/FiO2 ratio, body temperature, thrombocytopenia, infection source, prior antibiotic use, sex"
+      },
+      "criteria": [
+        {
+          "id": "I1",
+          "kind": "inclusion",
+          "text": "Males and females, above the legal age of consent",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "I2",
+          "kind": "inclusion",
+          "text": "Hospitalized in intensive care unit",
+          "status": "compiled",
+          "as compiled": "hospitalization in intensive care unit: Visit {32037}+descendants, any record up to time zero"
+        },
+        {
+          "id": "I3",
+          "kind": "inclusion",
+          "text": "Need fluid resuscitation (according to the physician in charge of the patient)",
+          "status": "not_compiled",
+          "as compiled": "'need fluid resuscitation': unmappable"
+        },
+        {
+          "id": "E1",
+          "kind": "exclusion",
+          "text": "Patients who have one or more of the following items:",
+          "status": "not_compiled",
+          "as compiled": "no atoms"
+        },
+        {
+          "id": "E2",
+          "kind": "exclusion",
+          "text": "Known allergy to gelatins, albumin or starch",
+          "status": "not_compiled",
+          "as compiled": "qualitative value 'Known' is not compilable"
+        },
+        {
+          "id": "E3",
+          "kind": "exclusion",
+          "text": "Coagulation disorders (haemophilia, Willebrand disease, etc.)",
+          "status": "compiled",
+          "as compiled": "haemophilia: Condition {4236898}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E4",
+          "kind": "exclusion",
+          "text": "Chronic renal failure on permanent dialysis",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'permanent dialysis': unmappable"
+        },
+        {
+          "id": "E5",
+          "kind": "exclusion",
+          "text": "Severe hepatic failure",
+          "status": "compiled",
+          "as compiled": "severe hepatic failure: Condition {4245975, 4331292, 4340386, 4340390, 46269818, 46269836}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E6",
+          "kind": "exclusion",
+          "text": "Burns > 20 % of body surface",
+          "status": "not_compiled",
+          "as compiled": "value constraint '> 20 % of body surface' on a Condition concept (a count or a duration) is not supported yet"
+        },
+        {
+          "id": "E7",
+          "kind": "exclusion",
+          "text": "Pregnancy",
+          "status": "compiled",
+          "as compiled": "pregnancy: Condition {4299535}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E8",
+          "kind": "exclusion",
+          "text": "Volume replacement: As a part of anaesthesia, for anaphylactic shock, or for dehydration",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'volume replacement as part of anaesthesia': unmappable; atom 2: 'volume replacement for anaphylactic shock': unmappable; atom 3: 'volume replacement for dehydration': unmappable"
+        },
+        {
+          "id": "E9",
+          "kind": "exclusion",
+          "text": "Brain death",
+          "status": "compiled",
+          "as compiled": "brain death: Condition {4028689}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E10",
+          "kind": "exclusion",
+          "text": "Advance directive of withholding or withdrawal of life-sustaining treatments",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "E11",
+          "kind": "exclusion",
+          "text": "Any other investigational drugs",
+          "status": "not_compiled",
+          "as compiled": "'investigational drug': unmappable"
+        },
+        {
+          "id": "NU1",
+          "kind": "exclusion",
+          "text": "prior use of Colloids before time zero (new user)",
+          "status": "not_compiled",
+          "as compiled": "'Colloids': unmappable"
+        }
+      ],
+      "concepts": [
+        {
+          "key": "I1:sex - male",
+          "protocol name": "sex - male",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I1:sex - female",
+          "protocol name": "sex - female",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I1:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I1:consent",
+          "protocol name": "consent",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I2:hospitalization in intensive care unit",
+          "protocol name": "hospitalization in intensive care unit",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "32037",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "I3:need fluid resuscitation",
+          "protocol name": "need fluid resuscitation",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E2:allergy to gelatin",
+          "protocol name": "allergy to gelatin",
+          "domain": "Observation",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Allergy to drug",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E2:allergy to albumin",
+          "protocol name": "allergy to albumin",
+          "domain": "Observation",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Allergic disposition",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E2:allergy to starch",
+          "protocol name": "allergy to starch",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E3:haemophilia",
+          "protocol name": "haemophilia",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Hemophilia",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E3:Willebrand disease",
+          "protocol name": "Willebrand disease",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E4:chronic renal failure",
+          "protocol name": "chronic renal failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Chronic renal failure",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E4:permanent dialysis",
+          "protocol name": "permanent dialysis",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E5:severe hepatic failure",
+          "protocol name": "severe hepatic failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "4245975; 4340386; 4340390; 46269818; 4331292; 46269836",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E6:burns",
+          "protocol name": "burns",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Burn",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E7:pregnancy",
+          "protocol name": "pregnancy",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Pregnancy",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E8:volume replacement as part of anaesthesia",
+          "protocol name": "volume replacement as part of anaesthesia",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E8:volume replacement for anaphylactic shock",
+          "protocol name": "volume replacement for anaphylactic shock",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E8:volume replacement for dehydration",
+          "protocol name": "volume replacement for dehydration",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E9:brain death",
+          "protocol name": "brain death",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Electrocerebral silence",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E10:advance directive of withholding or withdrawal of life-sustaining treatments",
+          "protocol name": "advance directive of withholding or withdrawal of life-sustaining treatments",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E11:investigational drug",
+          "protocol name": "investigational drug",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "NU1:Colloids",
+          "protocol name": "Colloids",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "T:2:Colloids",
+          "protocol name": "Colloids",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:SOFA score",
+          "protocol name": "SOFA score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:hemoglobin concentration",
+          "protocol name": "hemoglobin concentration",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:invasive mechanical ventilation",
+          "protocol name": "invasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Invasive mechanical ventilation",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:chronic kidney disease",
+          "protocol name": "chronic kidney disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Chronic kidney disease",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:chronic liver disease",
+          "protocol name": "chronic liver disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Chronic liver disease",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:severe sepsis",
+          "protocol name": "severe sepsis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Severe sepsis",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:APACHE II score",
+          "protocol name": "APACHE II score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:vasopressor use",
+          "protocol name": "vasopressor use",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:renal replacement therapy",
+          "protocol name": "renal replacement therapy",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Continuous renal replacement therapy",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:comorbidity index",
+          "protocol name": "comorbidity index",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:serum lactate",
+          "protocol name": "serum lactate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "3047181",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:systolic blood pressure",
+          "protocol name": "systolic blood pressure",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Systolic blood pressure",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:heart rate",
+          "protocol name": "heart rate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Heart rate",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:PaO2/FiO2 ratio",
+          "protocol name": "PaO2/FiO2 ratio",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:body temperature",
+          "protocol name": "body temperature",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Body temperature",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:thrombocytopenia",
+          "protocol name": "thrombocytopenia",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:infection source",
+          "protocol name": "infection source",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:prior antibiotic use",
+          "protocol name": "prior antibiotic use",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:sex",
+          "protocol name": "sex",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        }
+      ],
+      "notes": {
+        "repair_md": "## Repair agent (repair-v4)\n\nFixed rules, no LLM; the contrast is 'colloids vs crystalloids'.\n\n| Rule | Element | Target | Repair |\n|---|---|---|---|\n| R-arm-standard | treatment_strategies | 1 | standard fluids ['Crystalloids']: nearly every patient gets them, so the comparator is no initiation of the study fluid |\n| R-new-user | eligibility | NU1 | no exclusion of prior use: excludes any record of 'Colloids' before time zero |\n",
+        "autonomy_md": "## Concepts chosen from the data (data-v2)\n\nFixed rules, no person.\n\n- `I2:hospitalization in intensive care unit`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `I3:need fluid resuscitation`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E2:allergy to starch`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E3:Willebrand disease`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E4:permanent dialysis`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E5:severe hepatic failure`: data rule: no vocabulary candidate matching 'severe hepatic failure' has records; in use and matching the name: 4245975 Hepatic failure (4598); 4340386 Alcoholic hepatic failure (943); 4340390 Chronic hepatic failure (313); 46269818 Hepatic coma due to alcoholic liver failure (46); 4331292 Hepatic failure due to a procedure (21) and 1 more\n- `E8:volume replacement as part of anaesthesia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E8:volume replacement for anaphylactic shock`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E8:volume replacement for dehydration`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E11:investigational drug`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `NU1:Colloids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `T:2:Colloids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:SOFA score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:hemoglobin concentration`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:APACHE II score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:vasopressor use`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:comorbidity index`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:serum lactate`: data rule: no vocabulary candidate matching 'serum lactate' has records; in use and matching the name: 3047181 Lactate [Moles/volume] in Blood (652719)\n- `C:PaO2/FiO2 ratio`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:thrombocytopenia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:infection source`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:prior antibiotic use`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n## Time zero by rule (tz-v1)\n\nFixed rules, no person.\n\n- time zero starts at the first ICU admission (Visit 32037)\n- no time-stamped inclusion event: time zero is the admission itself\n",
+        "rulebook_md": "",
+        "audit_md": "## Protocol audit: NCT00318942-replay\n\n**Passed**\n\n| Check | Result |\n|---|---|\n| A-a immortal time | WARN: no analysis frame: the start of treatment was not checked |\n| A-b look-ahead in eligibility | ok |\n| A-c time zero after treatment start | WARN: no treatment concept set or data: not checked |\n| A-d treatment and comparator arms | ok |\n| A-e outcome horizon | ok |\n| A-f new users (prior treatment excluded) | ok |\n| A-g death not censored for a mortality outcome | ok |\n| A-h confounders measured before treatment | ok |\n| A-i grace period for a stated initiation window | ok |\n| A-j reviewed concept sets | WARN: no reviewed sets or vocabulary given: not checked |\n"
+      }
+    },
+    {
+      "arm": "autonomous",
+      "nct": "NCT01636089",
+      "status": "auto_approved",
+      "stop_reason": "",
+      "design": {
+        "treatment": "sodium bicarbonates 1,4%",
+        "comparator": "sodium chloride 0,9%",
+        "time_zero": "first ICU admission",
+        "time_zero_origin": "rule",
+        "grace_period": "24 hours vs none",
+        "outcome": "contrast induced acute kidney injury",
+        "horizon": "72 hours",
+        "contrast": "intention_to_treat",
+        "estimand": "hazard_ratio",
+        "immortal_time": "auto",
+        "confounders": "age, chronic kidney disease, diabetes mellitus, hypertension, left ventricular ejection fraction, baseline serum creatinine, estimated glomerular filtration rate, hyperuricemia, pre-procedural glucose levels, volume of contrast agent, use of diuretics, use of nephrotoxic antibiotics, admission source, time from ICU admission to contrast injection, use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers, red blood cell distribution width, C-reactive protein, low-density lipoprotein cholesterol, glycated albumin, albuminuria, sex"
+      },
+      "criteria": [
+        {
+          "id": "I1",
+          "kind": "inclusion",
+          "text": "patient > 18 years old",
+          "status": "compiled",
+          "as compiled": "age at time zero > 18 years"
+        },
+        {
+          "id": "I2",
+          "kind": "inclusion",
+          "text": "in intensive care unit since 24h and for up to 48 hours",
+          "status": "compiled",
+          "as compiled": "intensive care unit: Visit {32037}+descendants, within 24 hour(s) before time zero"
+        },
+        {
+          "id": "I3",
+          "kind": "inclusion",
+          "text": "with contrast medium injection",
+          "status": "not_compiled",
+          "as compiled": "'contrast medium injection': unmappable"
+        },
+        {
+          "id": "E1",
+          "kind": "exclusion",
+          "text": "patient under renal replacement therapy",
+          "status": "compiled",
+          "as compiled": "renal replacement therapy: Procedure {37018292}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E2",
+          "kind": "exclusion",
+          "text": "rise in creatinine > 26µmol/L within 48hours",
+          "status": "not_compiled",
+          "as compiled": "the criterion describes a change from a baseline value, not a level; relative changes are not supported yet"
+        },
+        {
+          "id": "E3",
+          "kind": "exclusion",
+          "text": "anuria within 12 hours",
+          "status": "not_compiled",
+          "as compiled": "'anuria': unmappable"
+        },
+        {
+          "id": "E4",
+          "kind": "exclusion",
+          "text": "cardiogenic pulmonary oedema",
+          "status": "not_compiled",
+          "as compiled": "'cardiogenic pulmonary oedema': unmappable"
+        },
+        {
+          "id": "E5",
+          "kind": "exclusion",
+          "text": "pH > 7.50 or kaliemia < 3mmol/L",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'kaliemia': unmappable"
+        },
+        {
+          "id": "E6",
+          "kind": "exclusion",
+          "text": "pregnancy",
+          "status": "compiled",
+          "as compiled": "pregnancy: Condition {4299535}+descendants, any record up to time zero"
+        },
+        {
+          "id": "NU1",
+          "kind": "exclusion",
+          "text": "prior use of sodium bicarbonate before time zero (new user)",
+          "status": "compiled",
+          "as compiled": "sodium bicarbonate: Drug {939506}+descendants, before time zero"
+        }
+      ],
+      "concepts": [
+        {
+          "key": "I1:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "I2:intensive care unit",
+          "protocol name": "intensive care unit",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "32037",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "I3:contrast medium injection",
+          "protocol name": "contrast medium injection",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E1:renal replacement therapy",
+          "protocol name": "renal replacement therapy",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Continuous renal replacement therapy",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E2:creatinine",
+          "protocol name": "creatinine",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Creatinine [Mass/volume] in Urine",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E3:anuria",
+          "protocol name": "anuria",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E4:cardiogenic pulmonary oedema",
+          "protocol name": "cardiogenic pulmonary oedema",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E5:pH",
+          "protocol name": "pH",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "3011904",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E5:kaliemia",
+          "protocol name": "kaliemia",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E6:pregnancy",
+          "protocol name": "pregnancy",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Pregnancy",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "NU1:sodium bicarbonate",
+          "protocol name": "sodium bicarbonate",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "sodium bicarbonate",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "T:bicarbonates:sodium bicarbonate",
+          "protocol name": "sodium bicarbonate",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "sodium bicarbonate",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:chronic kidney disease",
+          "protocol name": "chronic kidney disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Chronic kidney disease",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:diabetes mellitus",
+          "protocol name": "diabetes mellitus",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Diabetes mellitus",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:hypertension",
+          "protocol name": "hypertension",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Hypertensive disorder",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:left ventricular ejection fraction",
+          "protocol name": "left ventricular ejection fraction",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:baseline serum creatinine",
+          "protocol name": "baseline serum creatinine",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:estimated glomerular filtration rate",
+          "protocol name": "estimated glomerular filtration rate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "46236952",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:hyperuricemia",
+          "protocol name": "hyperuricemia",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:pre-procedural glucose levels",
+          "protocol name": "pre-procedural glucose levels",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "3037292",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:volume of contrast agent",
+          "protocol name": "volume of contrast agent",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:use of diuretics",
+          "protocol name": "use of diuretics",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "timolol",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:use of nephrotoxic antibiotics",
+          "protocol name": "use of nephrotoxic antibiotics",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:admission source",
+          "protocol name": "admission source",
+          "domain": "Visit",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:time from ICU admission to contrast injection",
+          "protocol name": "time from ICU admission to contrast injection",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "32037",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers",
+          "protocol name": "use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:red blood cell distribution width",
+          "protocol name": "red blood cell distribution width",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:C-reactive protein",
+          "protocol name": "C-reactive protein",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "C reactive protein [Mass/volume] in Serum or Plasma",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:low-density lipoprotein cholesterol",
+          "protocol name": "low-density lipoprotein cholesterol",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:glycated albumin",
+          "protocol name": "glycated albumin",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:albuminuria",
+          "protocol name": "albuminuria",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:sex",
+          "protocol name": "sex",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        }
+      ],
+      "notes": {
+        "repair_md": "## Repair agent (repair-v4)\n\nFixed rules, no LLM; the contrast is 'saline vs bicarbonate (as reported: saline 33.3%, bicarbonate 35.1%)'.\n\n| Rule | Element | Target | Repair |\n|---|---|---|---|\n| R-arm-standard | treatment_strategies | saline | standard fluids ['sodium chloride']: nearly every patient gets them, so the comparator is no initiation of the study fluid |\n| R-grace | treatment_strategies | bicarbonates | no grace period: 24 hours (default) |\n| R-value | eligibility | I2 | cumulative duration read as a window: within 24 hour(s) before time zero |\n| R-new-user | eligibility | NU1 | no exclusion of prior use: excludes any record of 'sodium bicarbonate' before time zero |\n",
+        "autonomy_md": "## Concepts chosen from the data (data-v2)\n\nFixed rules, no person.\n\n- `I2:intensive care unit`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `I3:contrast medium injection`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E2:creatinine`: data rule: 36031566 Creatinine [Mass/volume] in DBS has no records; 3017250 Creatinine [Mass/volume] in Urine has 227042\n- `E3:anuria`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E4:cardiogenic pulmonary oedema`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E5:pH`: data rule: no vocabulary candidate matching 'pH' has records; in use and matching the name: 3011904 Phosphate [Mass/volume] in Serum or Plasma (2781621)\n- `E5:kaliemia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:left ventricular ejection fraction`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:baseline serum creatinine`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:estimated glomerular filtration rate`: data rule: no vocabulary candidate matching 'estimated glomerular filtration rate' has records; in use and matching the name: 46236952 Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (MDRD)/1.73 sq M (1522376)\n- `C:hyperuricemia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:pre-procedural glucose levels`: data rule: no vocabulary candidate matching 'pre-procedural glucose levels' has records; in use and matching the name: 3037292 Glucose-6-Phosphate dehydrogenase [Presence] in Red Blood Cells (2542)\n- `C:volume of contrast agent`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:use of nephrotoxic antibiotics`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:admission source`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:time from ICU admission to contrast injection`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `C:use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:red blood cell distribution width`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:C-reactive protein`: data rule: 3028766 C reactive protein [Titer] in Serum or Plasma has no records; 3020460 C reactive protein [Mass/volume] in Serum or Plasma has 163936\n- `C:low-density lipoprotein cholesterol`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:glycated albumin`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:albuminuria`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n## Time zero by rule (tz-v1)\n\nFixed rules, no person.\n\n- time zero starts at the first ICU admission (Visit 32037)\n- I3 (contrast medium injection): no approved concept set, not used\n- no time-stamped inclusion event: time zero is the admission itself\n",
+        "rulebook_md": "",
+        "audit_md": "## Protocol audit: NCT01636089-replay\n\n**Passed**\n\n| Check | Result |\n|---|---|\n| A-a immortal time | WARN: no analysis frame: the start of treatment was not checked |\n| A-b look-ahead in eligibility | ok |\n| A-c time zero after treatment start | ok |\n| A-d treatment and comparator arms | ok |\n| A-e outcome horizon | ok |\n| A-f new users (prior treatment excluded) | ok |\n| A-g death not censored for a mortality outcome | ok |\n| A-h confounders measured before treatment | ok |\n| A-i grace period for a stated initiation window | ok |\n| A-j reviewed concept sets | ok |\n"
+      }
+    },
+    {
+      "arm": "autonomous",
+      "nct": "NCT02517489",
+      "status": "auto_approved",
+      "stop_reason": "",
+      "design": {
+        "treatment": "Patients in the treatment group will receive intra-venous hydrocortisone (in addition to the standard treatment of severe Community-Acquired Pneumonia (CAP)",
+        "comparator": "Patients of the control group will receive an intravenous placebo by intravenous route (in addition to the standard treatment of severe Community-Acquired Pneumonia (CAP)",
+        "time_zero": "first ICU admission",
+        "time_zero_origin": "rule",
+        "grace_period": "24 hours vs none",
+        "outcome": "Day 28 all causes mortality",
+        "horizon": "28 days",
+        "contrast": "intention_to_treat",
+        "estimand": "hazard_ratio",
+        "immortal_time": "auto",
+        "confounders": "Age, Sex, Pneumonia Severity Index (PSI) score, SAPS II score, APACHE II score, Invasive mechanical ventilation, Noninvasive mechanical ventilation, PaO2/FiO2 ratio, Platelet count, Serum lactate, Chronic obstructive pulmonary disease (COPD), Diabetes mellitus, Chronic kidney disease, Heart failure, Cancer, Time from CAP onset to ICU admission, Prior antibiotic use, Immunosuppression, Respiratory failure, Septic shock"
+      },
+      "criteria": [
+        {
+          "id": "I1",
+          "kind": "inclusion",
+          "text": "Age ≥ 18 years",
+          "status": "compiled",
+          "as compiled": "age at time zero >= 18 years"
+        },
+        {
+          "id": "I2",
+          "kind": "inclusion",
+          "text": "Patients affiliated to social security scheme",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "I3",
+          "kind": "inclusion",
+          "text": "Admission to an Intensive Care Unit (ICU) or intermediate care unit participating to the trial",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'admission to an intermediate care unit': unmappable"
+        },
+        {
+          "id": "I4",
+          "kind": "inclusion",
+          "text": "Diagnosis of Community- Acquired Pneumonia (CAP) suggested by at least two of the following: cough, purulent sputum, chest pain and dyspnea",
+          "status": "compiled",
+          "as compiled": "any of: cough: Condition {254761}+descendants, any record up to time zero; chest pain: Condition {77670}+descendants, any record up to time zero; dyspnea: Condition {312437}+descendants, any record up to time zero"
+        },
+        {
+          "id": "I5",
+          "kind": "inclusion",
+          "text": "Focal shadowing/infiltrate on chest X-ray or CT-scan",
+          "status": "not_compiled",
+          "as compiled": "atom 1: no concept left to compile; atom 2: 'chest X-ray': unmappable"
+        },
+        {
+          "id": "I8",
+          "kind": "inclusion",
+          "text": "Severity defined by at least one of the following: Pneumonia Severity Index (PSI) > 130 (Fine class V); Patient placed on mechanical ventilation (invasive or not) for acute respiratory failure, with a PEEP level of 5 cm of water or more; Patient treated by high-flow oxygen therapy with a FiO2 of 50% or more and a P/F ratio less than 300; Patient treated by oxygen therapy with a partial rebreathing-mask with a reservoir bag, provided that the PaO2 is less than (cf. table):",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'Pneumonia Severity Index (PSI) > 130 (Fine class V)': unmappable; atom 2: value constraint on concepts of several domains (Measurement, Procedure): split the atom; atom 3: value constraint on concepts of several domains (Measurement, Procedure): split the atom; atom 4: value constraint on concepts of several domains (Measurement, Procedure): split the atom"
+        },
+        {
+          "id": "I9",
+          "kind": "inclusion",
+          "text": "Oxygen flow (L/min) 6 7 8 9 10 or more PaO2 (mmHg) less than 180 210 240 270 300",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'PaO2': unmappable"
+        },
+        {
+          "id": "I10",
+          "kind": "inclusion",
+          "text": "Patient already treated by antibiotics (at least one dose since admission to hospital)",
+          "status": "not_compiled",
+          "as compiled": "'antibiotics': unmappable"
+        },
+        {
+          "id": "I11",
+          "kind": "inclusion",
+          "text": "Informed consent signed by the patient, its relatives or emergency procedure",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "I14",
+          "kind": "inclusion",
+          "text": "Study drug infusion initiated no longer than 24 hours post first severity criterion ; in case of transfer from another hospital, this period will be prolonged to 48 hours",
+          "status": "not_compiled",
+          "as compiled": "atom 1: anchor 'first severity criterion' is not defined in the compile spec; atom 2: anchor 'first severity criterion' is not defined in the compile spec"
+        },
+        {
+          "id": "I15",
+          "kind": "inclusion",
+          "text": "Patient receiving the best available treatment as define by up-to-date scientific knowledge",
+          "status": "not_compiled",
+          "as compiled": "'receiving the best available treatment as defined by up-to-date scientific knowledge': unmappable"
+        },
+        {
+          "id": "E1",
+          "kind": "exclusion",
+          "text": "Patient treated by vasopressors for septic shock at the time of inclusion",
+          "status": "not_compiled",
+          "as compiled": "'treatment with vasopressors': unmappable"
+        },
+        {
+          "id": "E2",
+          "kind": "exclusion",
+          "text": "Clinical history suggesting of aspiration of gastric content",
+          "status": "not_compiled",
+          "as compiled": "'aspiration of gastric content': unmappable"
+        },
+        {
+          "id": "E3",
+          "kind": "exclusion",
+          "text": "Patient treated by invasive mechanical ventilation within 14 days before current hospital admission",
+          "status": "compiled",
+          "as compiled": "invasive mechanical ventilation: Procedure {37158404}+descendants, within 14 day(s) before 'current hospital admission'"
+        },
+        {
+          "id": "E4",
+          "kind": "exclusion",
+          "text": "Patient treated by antibiotics for a respiratory infection for more than seven days at the admission to the hospital (except if a pathogen resistant to this antibiotics is isolated)",
+          "status": "not_compiled",
+          "as compiled": "atom 3: cumulative duration is not supported yet"
+        },
+        {
+          "id": "E5",
+          "kind": "exclusion",
+          "text": "History of cystic fibrosis",
+          "status": "compiled",
+          "as compiled": "cystic fibrosis: Condition {441267}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E6",
+          "kind": "exclusion",
+          "text": "Post-obstructive pneumonia",
+          "status": "compiled",
+          "as compiled": "post-obstructive pneumonia: Condition {4310964}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E7",
+          "kind": "exclusion",
+          "text": "Patients in which rapid PCR-test is positive for flu",
+          "status": "not_compiled",
+          "as compiled": "qualitative value 'positive for flu' is not compilable"
+        },
+        {
+          "id": "E8",
+          "kind": "exclusion",
+          "text": "Active tuberculosis or fungal infection",
+          "status": "compiled",
+          "as compiled": "active tuberculosis: Condition {4003404}+descendants, any record up to time zero; fungal infection: Condition {433701}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E9",
+          "kind": "exclusion",
+          "text": "Active viral hepatitis or active infection with herpes viruses",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'active infection with herpes viruses': unmappable"
+        },
+        {
+          "id": "E10",
+          "kind": "exclusion",
+          "text": "Myelosuppression",
+          "status": "not_compiled",
+          "as compiled": "'myelosuppression': unmappable"
+        },
+        {
+          "id": "E11",
+          "kind": "exclusion",
+          "text": "Decision of withholding mechanical ventilation or endotracheal intubation",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'decision of withholding mechanical ventilation': unmappable"
+        },
+        {
+          "id": "E12",
+          "kind": "exclusion",
+          "text": "Hypersensitivity to corticosteroids",
+          "status": "not_compiled",
+          "as compiled": "'hypersensitivity to corticosteroids': unmappable"
+        },
+        {
+          "id": "E13",
+          "kind": "exclusion",
+          "text": "Patient needing anti-inflammatory corticosteroids or substitutive hydrocortisone for any reason",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'anti-inflammatory corticosteroids': unmappable; atom 2: 'substitutive hydrocortisone': unmappable"
+        },
+        {
+          "id": "E14",
+          "kind": "exclusion",
+          "text": "Patients under treatment by more than 15 mg/d of prednisone (or equivalent) for more than 30 days",
+          "status": "not_compiled",
+          "as compiled": "value constraint 'more than 15 mg/d' on a Drug concept (a count or a duration) is not supported yet"
+        },
+        {
+          "id": "E15",
+          "kind": "exclusion",
+          "text": "Patient already enrolled in another drug trial with mortality as an end-point. If the patient is already participating in another therapeutic trial with a different endpoint, the investigator must verify that inclusion in CAPE COD can not prejudice it.",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "E16",
+          "kind": "exclusion",
+          "text": "Pregnant or breastfeeding woman",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "E17",
+          "kind": "exclusion",
+          "text": "Patient on judicial protection",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "NU1",
+          "kind": "exclusion",
+          "text": "prior use of Hydrocortisone before time zero (new user)",
+          "status": "compiled",
+          "as compiled": "Hydrocortisone: Drug {975125}+descendants, before time zero"
+        }
+      ],
+      "concepts": [
+        {
+          "key": "I1:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "I2:affiliated to social security scheme",
+          "protocol name": "affiliated to social security scheme",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I3:admission to an Intensive Care Unit (ICU)",
+          "protocol name": "admission to an Intensive Care Unit (ICU)",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "32037",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "I3:admission to an intermediate care unit",
+          "protocol name": "admission to an intermediate care unit",
+          "domain": "Visit",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I4:cough",
+          "protocol name": "cough",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Cough",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "I4:purulent sputum",
+          "protocol name": "purulent sputum",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I4:chest pain",
+          "protocol name": "chest pain",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Chest pain",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "I4:dyspnea",
+          "protocol name": "dyspnea",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Dyspnea",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "I5:focal shadowing",
+          "protocol name": "focal shadowing",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I5:infiltrate",
+          "protocol name": "infiltrate",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I5:chest X-ray",
+          "protocol name": "chest X-ray",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:Pneumonia Severity Index (PSI) > 130 (Fine class V)",
+          "protocol name": "Pneumonia Severity Index (PSI) > 130 (Fine class V)",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:mechanical ventilation (invasive or not) for acute respiratory failure",
+          "protocol name": "mechanical ventilation (invasive or not) for acute respiratory failure",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:positive end-expiratory pressure (PEEP) level of 5 cm of water or more",
+          "protocol name": "positive end-expiratory pressure (PEEP) level of 5 cm of water or more",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:high-flow oxygen therapy",
+          "protocol name": "high-flow oxygen therapy",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:fraction of inspired oxygen (FiO2) of 50% or more",
+          "protocol name": "fraction of inspired oxygen (FiO2) of 50% or more",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:partial pressure of oxygen to fraction of inspired oxygen (P/F) ratio less than 300",
+          "protocol name": "partial pressure of oxygen to fraction of inspired oxygen (P/F) ratio less than 300",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:oxygen therapy with a partial rebreathing-mask with a reservoir bag",
+          "protocol name": "oxygen therapy with a partial rebreathing-mask with a reservoir bag",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I8:partial pressure of oxygen (PaO2) less than (cf. table)",
+          "protocol name": "partial pressure of oxygen (PaO2) less than (cf. table)",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I9:oxygen flow",
+          "protocol name": "oxygen flow",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "3005629",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "I9:PaO2",
+          "protocol name": "PaO2",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I10:antibiotics",
+          "protocol name": "antibiotics",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I11:informed consent",
+          "protocol name": "informed consent",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I14:study drug infusion",
+          "protocol name": "study drug infusion",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "I15:receiving the best available treatment as defined by up-to-date scientific knowledge",
+          "protocol name": "receiving the best available treatment as defined by up-to-date scientific knowledge",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E1:treatment with vasopressors",
+          "protocol name": "treatment with vasopressors",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E1:septic shock",
+          "protocol name": "septic shock",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Septic shock",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E2:aspiration of gastric content",
+          "protocol name": "aspiration of gastric content",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E3:invasive mechanical ventilation",
+          "protocol name": "invasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Invasive mechanical ventilation",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E4:antibiotics",
+          "protocol name": "antibiotics",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "fluocinonide",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E4:respiratory infection",
+          "protocol name": "respiratory infection",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Respiratory tract infection",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E4:duration of antibiotics treatment",
+          "protocol name": "duration of antibiotics treatment",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E5:cystic fibrosis",
+          "protocol name": "cystic fibrosis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Cystic fibrosis",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E6:post-obstructive pneumonia",
+          "protocol name": "post-obstructive pneumonia",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "4310964",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E7:positive for flu",
+          "protocol name": "positive for flu",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E8:active tuberculosis",
+          "protocol name": "active tuberculosis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "4003404",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E8:fungal infection",
+          "protocol name": "fungal infection",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Mycosis",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E9:active viral hepatitis",
+          "protocol name": "active viral hepatitis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "197494; 198683; 439674; 763021; 439672; 4211974; 196625; 4093637; 45757141; 193693; 197795; 200031; 45757142; 4291005; 46273476; 192240; 45769824; 4063037; 45768827; 4012113; 196029; 194856; 4026125; 4340941",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E9:active infection with herpes viruses",
+          "protocol name": "active infection with herpes viruses",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E10:myelosuppression",
+          "protocol name": "myelosuppression",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E11:decision of withholding mechanical ventilation",
+          "protocol name": "decision of withholding mechanical ventilation",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E11:endotracheal intubation",
+          "protocol name": "endotracheal intubation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Insertion of endotracheal tube",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E12:hypersensitivity to corticosteroids",
+          "protocol name": "hypersensitivity to corticosteroids",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E13:anti-inflammatory corticosteroids",
+          "protocol name": "anti-inflammatory corticosteroids",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E13:substitutive hydrocortisone",
+          "protocol name": "substitutive hydrocortisone",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "E14:prednisone",
+          "protocol name": "prednisone",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "prednisone",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "E15:participation in another therapeutic trial",
+          "protocol name": "participation in another therapeutic trial",
+          "domain": "Visit",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E15:mortality as an end-point",
+          "protocol name": "mortality as an end-point",
+          "domain": "Condition",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E16:pregnancy",
+          "protocol name": "pregnancy",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E16:breastfeeding",
+          "protocol name": "breastfeeding",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E17:judicial protection",
+          "protocol name": "judicial protection",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "NU1:Hydrocortisone",
+          "protocol name": "Hydrocortisone",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "hydrocortisone",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "T:Hydrocortisone:Hydrocortisone",
+          "protocol name": "Hydrocortisone",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "19006967; 35604740",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "T:Placebo:Placebo",
+          "protocol name": "Placebo",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:Age",
+          "protocol name": "Age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:Sex",
+          "protocol name": "Sex",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:Pneumonia Severity Index (PSI) score",
+          "protocol name": "Pneumonia Severity Index (PSI) score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:SAPS II score",
+          "protocol name": "SAPS II score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:APACHE II score",
+          "protocol name": "APACHE II score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:Invasive mechanical ventilation",
+          "protocol name": "Invasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Invasive mechanical ventilation",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Noninvasive mechanical ventilation",
+          "protocol name": "Noninvasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "37158404; 2008008; 2008009; 2008007; 2788035",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:PaO2/FiO2 ratio",
+          "protocol name": "PaO2/FiO2 ratio",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:Platelet count",
+          "protocol name": "Platelet count",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "3024929",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Serum lactate",
+          "protocol name": "Serum lactate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "3047181",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Chronic obstructive pulmonary disease (COPD)",
+          "protocol name": "Chronic obstructive pulmonary disease (COPD)",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Chronic obstructive pulmonary disease",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Diabetes mellitus",
+          "protocol name": "Diabetes mellitus",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Diabetes mellitus",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Chronic kidney disease",
+          "protocol name": "Chronic kidney disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Chronic kidney disease",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Heart failure",
+          "protocol name": "Heart failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Heart failure",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Cancer",
+          "protocol name": "Cancer",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Malignant neoplastic disease",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Time from CAP onset to ICU admission",
+          "protocol name": "Time from CAP onset to ICU admission",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:Prior antibiotic use",
+          "protocol name": "Prior antibiotic use",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:Immunosuppression",
+          "protocol name": "Immunosuppression",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "(none)",
+          "note": "auto: no vocabulary proposal"
+        },
+        {
+          "key": "C:Respiratory failure",
+          "protocol name": "Respiratory failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Respiratory failure",
+          "note": "auto: vocabulary proposal accepted"
+        },
+        {
+          "key": "C:Septic shock",
+          "protocol name": "Septic shock",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "auto-approve (autonomous arm, SCORING.md item 34; no human review)",
+          "chosen": "Septic shock",
+          "note": "auto: vocabulary proposal accepted"
+        }
+      ],
+      "notes": {
+        "repair_md": "## Repair agent (repair-v4)\n\nFixed rules, no LLM; the contrast is 'hydrocortisone vs placebo'.\n\n| Rule | Element | Target | Repair |\n|---|---|---|---|\n| R-subgroup | eligibility | I12 | a sub-group heading: dropped |\n| R-subgroup | eligibility | I13 | defines the sub-group (covid19), not the trial: dropped |\n| R-value | eligibility | I8.1 | value '> 130' removed (value constraint '> 130' on a Observation concept (a count or a duration) is not supported yet) |\n| R-value | eligibility | I9.1 | value '6 7 8 9 10 or more' removed (qualitative value '6 7 8 9 10 or more' is not compilable) |\n| R-value | eligibility | I10 | value 'at least one dose' removed (qualitative value 'at least one dose' is not compilable) |\n| R-value | eligibility | I14.1 | value 'no longer than 24 hours post first severity criterion' removed (value constraint 'no longer than 24 hours post first severity criterion' on a Drug concept (a count or a duration) is not supported yet) |\n| R-value | eligibility | I14.2 | value 'prolonged to 48 hours' removed (value constraint 'prolonged to 48 hours' on a Drug concept (a count or a duration) is not supported yet) |\n| R-lookahead | eligibility | I6 | needs records after time zero (look-ahead): dropped |\n| R-lookahead | eligibility | I7 | needs records after time zero (look-ahead): dropped |\n| R-new-user | eligibility | NU1 | no exclusion of prior use: excludes any record of 'Hydrocortisone' before time zero |\n\n**Flagged (not changed):**\n\n- I6: needs records after time zero (look-ahead); redefine time zero (not repaired)\n- I7: needs records after time zero (look-ahead); redefine time zero (not repaired)\n- I8.2: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n- I8.3: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n- I8.4: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n",
+        "autonomy_md": "## Concepts chosen from the data (data-v2)\n\nFixed rules, no person.\n\n- `I3:admission to an Intensive Care Unit (ICU)`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `I3:admission to an intermediate care unit`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I4:purulent sputum`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I5:focal shadowing`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I5:infiltrate`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I5:chest X-ray`: data rule: <11 persons have a record, under 1% of the 65366 with the time-zero admission: the data barely record it; criteria that use it are not compiled\n- `I8:Pneumonia Severity Index (PSI) > 130 (Fine class V)`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:mechanical ventilation (invasive or not) for acute respiratory failure`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:positive end-expiratory pressure (PEEP) level of 5 cm of water or more`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:high-flow oxygen therapy`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:fraction of inspired oxygen (FiO2) of 50% or more`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:partial pressure of oxygen to fraction of inspired oxygen (P/F) ratio less than 300`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:oxygen therapy with a partial rebreathing-mask with a reservoir bag`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:partial pressure of oxygen (PaO2) less than (cf. table)`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I9:oxygen flow`: data rule: no vocabulary candidate matching 'oxygen flow' has records; in use and matching the name: 3005629 Inhaled oxygen flow rate (780440)\n- `I9:PaO2`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I10:antibiotics`: data rule: 558 persons have a record, under 1% of the 65366 with the time-zero admission: the data barely record it; criteria that use it are not compiled\n- `I14:study drug infusion`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I15:receiving the best available treatment as defined by up-to-date scientific knowledge`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E1:treatment with vasopressors`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E2:aspiration of gastric content`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E4:duration of antibiotics treatment`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E6:post-obstructive pneumonia`: data rule: no vocabulary candidate matching 'post-obstructive pneumonia' has records; in use and matching the name: 4310964 Hypostatic pneumonia (<11)\n- `E7:positive for flu`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E8:active tuberculosis`: data rule: no vocabulary candidate matching 'active tuberculosis' has records; in use and matching the name: 4003404 Inactive tuberculosis (267)\n- `E9:active viral hepatitis`: data rule: no vocabulary candidate matching 'active viral hepatitis' has records; in use and matching the name: 197494 Viral hepatitis C (10282); 198683 Viral hepatitis B without hepatic coma (3105); 439674 Chronic viral hepatitis B without delta-agent (2478); 763021 Chronic viral hepatitis C with hepatic coma (557); 439672 Hepatic coma due to viral hepatitis C (359) and 19 more\n- `E9:active infection with herpes viruses`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E10:myelosuppression`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E11:decision of withholding mechanical ventilation`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E12:hypersensitivity to corticosteroids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E13:anti-inflammatory corticosteroids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E13:substitutive hydrocortisone`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `T:Hydrocortisone:Hydrocortisone`: route 'Intravenous 200 mg/day (full dose), 100 mg/day (half dose), 50 mg/day (tapering dose)': only the injectable forms with records (2)\n- `T:Placebo:Placebo`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Pneumonia Severity Index (PSI) score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:SAPS II score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:APACHE II score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Noninvasive mechanical ventilation`: data rule: no vocabulary candidate matching 'Noninvasive mechanical ventilation' has records; in use and matching the name: 37158404 Invasive mechanical ventilation (35479); 2008008 Continuous invasive mechanical ventilation for less than 96 consecutive hours (7382); 2008009 Continuous invasive mechanical ventilation for 96 consecutive hours or more (4259); 2008007 Continuous invasive mechanical ventilation of unspecified duration (<11); 2788035 Respiratory Ventilation, Single, Nonmechanical (<11)\n- `C:PaO2/FiO2 ratio`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Platelet count`: data rule: no vocabulary candidate matching 'Platelet count' has records; in use and matching the name: 3024929 Platelets [#/volume] in Blood by Automated count (4044743)\n- `C:Serum lactate`: data rule: no vocabulary candidate matching 'Serum lactate' has records; in use and matching the name: 3047181 Lactate [Moles/volume] in Blood (652719)\n- `C:Time from CAP onset to ICU admission`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Prior antibiotic use`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Immunosuppression`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n## Time zero by rule (tz-v1)\n\nFixed rules, no person.\n\n- time zero starts at the first ICU admission (Visit 32037)\n- I5 (chest X-ray): no approved concept set, not used\n- I9 (PaO2): no approved concept set, not used\n- I15 (receiving the best available treatment as defined by up-to-date scientific knowledge): no approved concept set, not used\n- no time-stamped inclusion event: time zero is the admission itself\n- anchor 'admission to hospital': the last hospital admission up to time zero\n- anchor 'admission to the hospital': the last hospital admission up to time zero\n- anchor 'current hospital admission': the last hospital admission up to time zero\n- anchor 'first severity criterion': no rule; criteria that use it are not compiled\n",
+        "rulebook_md": "",
+        "audit_md": "## Protocol audit: NCT02517489-replay\n\n**Passed**\n\n| Check | Result |\n|---|---|\n| A-a immortal time | ok |\n| A-b look-ahead in eligibility | ok |\n| A-c time zero after treatment start | ok |\n| A-d treatment and comparator arms | ok |\n| A-e outcome horizon | ok |\n| A-f new users (prior treatment excluded) | ok |\n| A-g death not censored for a mortality outcome | ok |\n| A-h confounders measured before treatment | ok |\n| A-i grace period for a stated initiation window | ok |\n| A-j reviewed concept sets | ok |\n"
+      }
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT00318942",
+      "status": "signed_off",
+      "stop_reason": "",
+      "design": {
+        "treatment": "Colloids, including albumin, gelatines, starch any other synthetic colloids",
+        "comparator": "Crystalloids, any type of Crystalloids including isotonic or hypertonic saline, Ringer Lactates either modified or not",
+        "time_zero": "first ICU admission",
+        "time_zero_origin": "rule",
+        "grace_period": "0 days vs none",
+        "outcome": "28-day mortality",
+        "horizon": "28 days",
+        "contrast": "intention_to_treat",
+        "estimand": "hazard_ratio",
+        "immortal_time": "auto",
+        "confounders": "age, SOFA score, hemoglobin concentration, invasive mechanical ventilation, chronic kidney disease, chronic liver disease, severe sepsis, APACHE II score, vasopressor use, renal replacement therapy, comorbidity index, serum lactate, PaO2/FiO2 ratio, thrombocytopenia, infection source, prior antibiotic use, sex"
+      },
+      "criteria": [
+        {
+          "id": "I1",
+          "kind": "inclusion",
+          "text": "Males and females, above the legal age of consent",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "I2",
+          "kind": "inclusion",
+          "text": "Hospitalized in intensive care unit",
+          "status": "compiled",
+          "as compiled": "hospitalization in intensive care unit: Visit {32037}+descendants, any record up to time zero"
+        },
+        {
+          "id": "I3",
+          "kind": "inclusion",
+          "text": "Need fluid resuscitation (according to the physician in charge of the patient)",
+          "status": "not_compiled",
+          "as compiled": "'need fluid resuscitation': unmappable"
+        },
+        {
+          "id": "E1",
+          "kind": "exclusion",
+          "text": "Patients who have one or more of the following items:",
+          "status": "not_compiled",
+          "as compiled": "no atoms"
+        },
+        {
+          "id": "E2",
+          "kind": "exclusion",
+          "text": "Known allergy to gelatins, albumin or starch",
+          "status": "not_compiled",
+          "as compiled": "qualitative value 'Known' is not compilable"
+        },
+        {
+          "id": "E3",
+          "kind": "exclusion",
+          "text": "Coagulation disorders (haemophilia, Willebrand disease, etc.)",
+          "status": "compiled",
+          "as compiled": "haemophilia: Condition {4236898}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E4",
+          "kind": "exclusion",
+          "text": "Chronic renal failure on permanent dialysis",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'permanent dialysis': unmappable"
+        },
+        {
+          "id": "E5",
+          "kind": "exclusion",
+          "text": "Severe hepatic failure",
+          "status": "compiled",
+          "as compiled": "severe hepatic failure: Condition {4245975, 4331292, 4340386, 4340390, 46269818, 46269836}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E6",
+          "kind": "exclusion",
+          "text": "Burns > 20 % of body surface",
+          "status": "not_compiled",
+          "as compiled": "value constraint '> 20 % of body surface' on a Condition concept (a count or a duration) is not supported yet"
+        },
+        {
+          "id": "E7",
+          "kind": "exclusion",
+          "text": "Pregnancy",
+          "status": "compiled",
+          "as compiled": "pregnancy: Condition {4299535}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E8",
+          "kind": "exclusion",
+          "text": "Volume replacement: As a part of anaesthesia, for anaphylactic shock, or for dehydration",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'volume replacement as part of anaesthesia': unmappable; atom 2: 'volume replacement for anaphylactic shock': unmappable; atom 3: 'volume replacement for dehydration': unmappable"
+        },
+        {
+          "id": "E9",
+          "kind": "exclusion",
+          "text": "Brain death",
+          "status": "compiled",
+          "as compiled": "brain death: Condition {4028689}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E10",
+          "kind": "exclusion",
+          "text": "Advance directive of withholding or withdrawal of life-sustaining treatments",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "E11",
+          "kind": "exclusion",
+          "text": "Any other investigational drugs",
+          "status": "not_compiled",
+          "as compiled": "'investigational drug': unmappable"
+        },
+        {
+          "id": "NU1",
+          "kind": "exclusion",
+          "text": "prior use of Colloids before time zero (new user)",
+          "status": "not_compiled",
+          "as compiled": "'Colloids': unmappable"
+        }
+      ],
+      "concepts": [
+        {
+          "key": "I1:sex - male",
+          "protocol name": "sex - male",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I1:sex - female",
+          "protocol name": "sex - female",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I1:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I1:consent",
+          "protocol name": "consent",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I2:hospitalization in intensive care unit",
+          "protocol name": "hospitalization in intensive care unit",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "32037",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "I3:need fluid resuscitation",
+          "protocol name": "need fluid resuscitation",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E2:allergy to gelatin",
+          "protocol name": "allergy to gelatin",
+          "domain": "Observation",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Allergy to drug",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E2:allergy to albumin",
+          "protocol name": "allergy to albumin",
+          "domain": "Observation",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Allergic disposition",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E2:allergy to starch",
+          "protocol name": "allergy to starch",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E3:haemophilia",
+          "protocol name": "haemophilia",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Hemophilia",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E3:Willebrand disease",
+          "protocol name": "Willebrand disease",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E4:chronic renal failure",
+          "protocol name": "chronic renal failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Chronic renal failure",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E4:permanent dialysis",
+          "protocol name": "permanent dialysis",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E5:severe hepatic failure",
+          "protocol name": "severe hepatic failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "4245975; 4340386; 4340390; 46269818; 4331292; 46269836",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E6:burns",
+          "protocol name": "burns",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Burn",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E7:pregnancy",
+          "protocol name": "pregnancy",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Pregnancy",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E8:volume replacement as part of anaesthesia",
+          "protocol name": "volume replacement as part of anaesthesia",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E8:volume replacement for anaphylactic shock",
+          "protocol name": "volume replacement for anaphylactic shock",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E8:volume replacement for dehydration",
+          "protocol name": "volume replacement for dehydration",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E9:brain death",
+          "protocol name": "brain death",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Electrocerebral silence",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E10:advance directive of withholding or withdrawal of life-sustaining treatments",
+          "protocol name": "advance directive of withholding or withdrawal of life-sustaining treatments",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E11:investigational drug",
+          "protocol name": "investigational drug",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "NU1:Colloids",
+          "protocol name": "Colloids",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "T:2:Colloids",
+          "protocol name": "Colloids",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "1344143; 19077117; 19019122",
+          "note": "Trial's colloid arm is the class; albumin, starch, dextran per RB-C2"
+        },
+        {
+          "key": "C:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:SOFA score",
+          "protocol name": "SOFA score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:hemoglobin concentration",
+          "protocol name": "hemoglobin concentration",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:invasive mechanical ventilation",
+          "protocol name": "invasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Invasive mechanical ventilation",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:chronic kidney disease",
+          "protocol name": "chronic kidney disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Chronic kidney disease",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:chronic liver disease",
+          "protocol name": "chronic liver disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Chronic liver disease",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:severe sepsis",
+          "protocol name": "severe sepsis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Severe sepsis",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:APACHE II score",
+          "protocol name": "APACHE II score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:vasopressor use",
+          "protocol name": "vasopressor use",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:renal replacement therapy",
+          "protocol name": "renal replacement therapy",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Continuous renal replacement therapy",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:comorbidity index",
+          "protocol name": "comorbidity index",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:serum lactate",
+          "protocol name": "serum lactate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "3047181",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:systolic blood pressure",
+          "protocol name": "systolic blood pressure",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Systolic blood pressure",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:heart rate",
+          "protocol name": "heart rate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Heart rate",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:PaO2/FiO2 ratio",
+          "protocol name": "PaO2/FiO2 ratio",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:body temperature",
+          "protocol name": "body temperature",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Body temperature",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:thrombocytopenia",
+          "protocol name": "thrombocytopenia",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:infection source",
+          "protocol name": "infection source",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:prior antibiotic use",
+          "protocol name": "prior antibiotic use",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:sex",
+          "protocol name": "sex",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        }
+      ],
+      "notes": {
+        "repair_md": "## Repair agent (repair-v4)\n\nFixed rules, no LLM; the contrast is 'colloids vs crystalloids'.\n\n| Rule | Element | Target | Repair |\n|---|---|---|---|\n| R-arm-standard | treatment_strategies | 1 | standard fluids ['Crystalloids']: nearly every patient gets them, so the comparator is no initiation of the study fluid |\n| R-new-user | eligibility | NU1 | no exclusion of prior use: excludes any record of 'Colloids' before time zero |\n",
+        "autonomy_md": "## Concepts chosen from the data (data-v2)\n\nFixed rules, no person.\n\n- `I2:hospitalization in intensive care unit`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `I3:need fluid resuscitation`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E2:allergy to starch`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E3:Willebrand disease`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E4:permanent dialysis`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E5:severe hepatic failure`: data rule: no vocabulary candidate matching 'severe hepatic failure' has records; in use and matching the name: 4245975 Hepatic failure (4598); 4340386 Alcoholic hepatic failure (943); 4340390 Chronic hepatic failure (313); 46269818 Hepatic coma due to alcoholic liver failure (46); 4331292 Hepatic failure due to a procedure (21) and 1 more\n- `E8:volume replacement as part of anaesthesia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E8:volume replacement for anaphylactic shock`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E8:volume replacement for dehydration`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E11:investigational drug`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `NU1:Colloids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `T:2:Colloids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:SOFA score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:hemoglobin concentration`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:APACHE II score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:vasopressor use`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:comorbidity index`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:serum lactate`: data rule: no vocabulary candidate matching 'serum lactate' has records; in use and matching the name: 3047181 Lactate [Moles/volume] in Blood (652719)\n- `C:PaO2/FiO2 ratio`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:thrombocytopenia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:infection source`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:prior antibiotic use`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n## Time zero by rule (tz-v1)\n\nFixed rules, no person.\n\n- time zero starts at the first ICU admission (Visit 32037)\n- no time-stamped inclusion event: time zero is the admission itself\n",
+        "rulebook_md": "## Rule book (rulebook-v1): design review\n\n- RB-D1: arms as the Repair agent left them (1 treatment, 1 comparator)\n- RB-D2: time zero by tz-v1 and the Repair agent's grace period (checked at concept review)\n- RB-D3/D4: exclusion E2 does not compile (qualitative value 'Known' is not compilable); reported, not applied\n- RB-D3/D4: exclusion E6 does not compile (value constraint '> 20 % of body surface' on a Condition concept (a count or a duration) is not supported yet); reported, not applied\n- RB-D5: the primary outcome as drafted (a composite or an outcome with no concept fails the trial in this arm)\n- RB-D6: the Clinician v4 confounders as proposed\n\n## Rule book (rulebook-v1): concepts review\n\n- RB-C1: data-v2's choices (item 34), as in the autonomous arm\n- RB-D2: time zero by tz-v1\n\n**Flagged for the user** (answer each, with a reason, in rulebook.json):\n\n- `RB-C2:T:2:Colloids` (RB-C2, T:2:Colloids): data rule: no vocabulary candidate, and no concept in use in the data, matches the name: keep, remove or replace with standard concepts for the same exposure or event (`concepts counts`, `concepts decide`), or the trial fails\n\n## Rule book (rulebook-v1): design review\n\n- RB-D1: arms as the Repair agent left them (1 treatment, 1 comparator)\n- RB-D2: time zero by tz-v1 and the Repair agent's grace period (checked at concept review)\n- RB-D3/D4: exclusion E2 does not compile (qualitative value 'Known' is not compilable); reported, not applied\n- RB-D3/D4: exclusion E6 does not compile (value constraint '> 20 % of body surface' on a Condition concept (a count or a duration) is not supported yet); reported, not applied\n- RB-D5: the primary outcome as drafted (a composite or an outcome with no concept fails the trial in this arm)\n- RB-D6: the Clinician v4 confounders as proposed\n\n**Flagged for the user** (answer each, with a reason, in rulebook.json):\n\n- `RB-D7:A-j` (RB-D7, A-j): a failed Protocol Audit check no rule covers: fix the design or override it with a written reason\n\n## Rule book (rulebook-v1): design review\n\n- RB-D6: the Clinician's balance advice applied (labelled)\n\n## Rule book (rulebook-v1): design review\n\n- RB-D6: the Clinician's balance advice applied (labelled)\n\n",
+        "audit_md": "## Protocol audit: NCT00318942-replay\n\n**Failed:** A-j\n\n| Check | Result |\n|---|---|\n| A-a immortal time | ok |\n| A-b look-ahead in eligibility | ok |\n| A-c time zero after treatment start | ok |\n| A-d treatment and comparator arms | ok |\n| A-e outcome horizon | ok |\n| A-f new users (prior treatment excluded) | ok |\n| A-g death not censored for a mortality outcome | ok |\n| A-h confounders measured before treatment | ok |\n| A-i grace period for a stated initiation window | ok |\n| A-j reviewed concept sets | FAIL: treatment 'Colloids': concepts [1344143, 19077117, 19019122] have other names |\n"
+      }
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT01636089",
+      "status": "signed_off",
+      "stop_reason": "",
+      "design": {
+        "treatment": "sodium bicarbonates 1,4%",
+        "comparator": "sodium chloride 0,9%",
+        "time_zero": "first ICU admission",
+        "time_zero_origin": "rule",
+        "grace_period": "24 hours vs none",
+        "outcome": "contrast induced acute kidney injury",
+        "horizon": "72 hours",
+        "contrast": "intention_to_treat",
+        "estimand": "hazard_ratio",
+        "immortal_time": "auto",
+        "confounders": "age, chronic kidney disease, diabetes mellitus, hypertension, left ventricular ejection fraction, baseline serum creatinine, estimated glomerular filtration rate, hyperuricemia, pre-procedural glucose levels, volume of contrast agent, use of diuretics, use of nephrotoxic antibiotics, admission source, time from ICU admission to contrast injection, use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers, red blood cell distribution width, C-reactive protein, low-density lipoprotein cholesterol, glycated albumin, albuminuria, sex"
+      },
+      "criteria": [
+        {
+          "id": "I1",
+          "kind": "inclusion",
+          "text": "patient > 18 years old",
+          "status": "compiled",
+          "as compiled": "age at time zero > 18 years"
+        },
+        {
+          "id": "I2",
+          "kind": "inclusion",
+          "text": "in intensive care unit since 24h and for up to 48 hours",
+          "status": "compiled",
+          "as compiled": "intensive care unit: Visit {32037}+descendants, within 24 hour(s) before time zero"
+        },
+        {
+          "id": "I3",
+          "kind": "inclusion",
+          "text": "with contrast medium injection",
+          "status": "not_compiled",
+          "as compiled": "'contrast medium injection': unmappable"
+        },
+        {
+          "id": "E1",
+          "kind": "exclusion",
+          "text": "patient under renal replacement therapy",
+          "status": "compiled",
+          "as compiled": "renal replacement therapy: Procedure {37018292}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E2",
+          "kind": "exclusion",
+          "text": "rise in creatinine > 26µmol/L within 48hours",
+          "status": "not_compiled",
+          "as compiled": "the criterion describes a change from a baseline value, not a level; relative changes are not supported yet"
+        },
+        {
+          "id": "E3",
+          "kind": "exclusion",
+          "text": "anuria within 12 hours",
+          "status": "not_compiled",
+          "as compiled": "'anuria': unmappable"
+        },
+        {
+          "id": "E4",
+          "kind": "exclusion",
+          "text": "cardiogenic pulmonary oedema",
+          "status": "not_compiled",
+          "as compiled": "'cardiogenic pulmonary oedema': unmappable"
+        },
+        {
+          "id": "E5",
+          "kind": "exclusion",
+          "text": "pH > 7.50 or kaliemia < 3mmol/L",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'pH': unmappable; atom 2: 'kaliemia': unmappable"
+        },
+        {
+          "id": "E6",
+          "kind": "exclusion",
+          "text": "pregnancy",
+          "status": "compiled",
+          "as compiled": "pregnancy: Condition {4299535}+descendants, any record up to time zero"
+        },
+        {
+          "id": "NU1",
+          "kind": "exclusion",
+          "text": "prior use of sodium bicarbonate before time zero (new user)",
+          "status": "compiled",
+          "as compiled": "sodium bicarbonate: Drug {939506}+descendants, before time zero"
+        }
+      ],
+      "concepts": [
+        {
+          "key": "I1:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "I2:intensive care unit",
+          "protocol name": "intensive care unit",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "32037",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "I3:contrast medium injection",
+          "protocol name": "contrast medium injection",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E1:renal replacement therapy",
+          "protocol name": "renal replacement therapy",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Continuous renal replacement therapy",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E2:creatinine",
+          "protocol name": "creatinine",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Creatinine [Mass/volume] in Urine",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E3:anuria",
+          "protocol name": "anuria",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E4:cardiogenic pulmonary oedema",
+          "protocol name": "cardiogenic pulmonary oedema",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E5:pH",
+          "protocol name": "pH",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "Drop, phosphate is not pH"
+        },
+        {
+          "key": "E5:kaliemia",
+          "protocol name": "kaliemia",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E6:pregnancy",
+          "protocol name": "pregnancy",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Pregnancy",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "NU1:sodium bicarbonate",
+          "protocol name": "sodium bicarbonate",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "sodium bicarbonate",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "T:bicarbonates:sodium bicarbonate",
+          "protocol name": "sodium bicarbonate",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "sodium bicarbonate",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:chronic kidney disease",
+          "protocol name": "chronic kidney disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Chronic kidney disease",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:diabetes mellitus",
+          "protocol name": "diabetes mellitus",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Diabetes mellitus",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:hypertension",
+          "protocol name": "hypertension",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Hypertensive disorder",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:left ventricular ejection fraction",
+          "protocol name": "left ventricular ejection fraction",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:baseline serum creatinine",
+          "protocol name": "baseline serum creatinine",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:estimated glomerular filtration rate",
+          "protocol name": "estimated glomerular filtration rate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "46236952",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:hyperuricemia",
+          "protocol name": "hyperuricemia",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:pre-procedural glucose levels",
+          "protocol name": "pre-procedural glucose levels",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "3037292",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:volume of contrast agent",
+          "protocol name": "volume of contrast agent",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:use of diuretics",
+          "protocol name": "use of diuretics",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "timolol",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:use of nephrotoxic antibiotics",
+          "protocol name": "use of nephrotoxic antibiotics",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:admission source",
+          "protocol name": "admission source",
+          "domain": "Visit",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:time from ICU admission to contrast injection",
+          "protocol name": "time from ICU admission to contrast injection",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "32037",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers",
+          "protocol name": "use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:red blood cell distribution width",
+          "protocol name": "red blood cell distribution width",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:C-reactive protein",
+          "protocol name": "C-reactive protein",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "C reactive protein [Mass/volume] in Serum or Plasma",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:low-density lipoprotein cholesterol",
+          "protocol name": "low-density lipoprotein cholesterol",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:glycated albumin",
+          "protocol name": "glycated albumin",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:albuminuria",
+          "protocol name": "albuminuria",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:sex",
+          "protocol name": "sex",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        }
+      ],
+      "notes": {
+        "repair_md": "## Repair agent (repair-v4)\n\nFixed rules, no LLM; the contrast is 'saline vs bicarbonate (as reported: saline 33.3%, bicarbonate 35.1%)'.\n\n| Rule | Element | Target | Repair |\n|---|---|---|---|\n| R-arm-standard | treatment_strategies | saline | standard fluids ['sodium chloride']: nearly every patient gets them, so the comparator is no initiation of the study fluid |\n| R-grace | treatment_strategies | bicarbonates | no grace period: 24 hours (default) |\n| R-value | eligibility | I2 | cumulative duration read as a window: within 24 hour(s) before time zero |\n| R-new-user | eligibility | NU1 | no exclusion of prior use: excludes any record of 'sodium bicarbonate' before time zero |\n",
+        "autonomy_md": "## Concepts chosen from the data (data-v2)\n\nFixed rules, no person.\n\n- `I2:intensive care unit`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `I3:contrast medium injection`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E2:creatinine`: data rule: 36031566 Creatinine [Mass/volume] in DBS has no records; 3017250 Creatinine [Mass/volume] in Urine has 227042\n- `E3:anuria`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E4:cardiogenic pulmonary oedema`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E5:pH`: data rule: no vocabulary candidate matching 'pH' has records; in use and matching the name: 3011904 Phosphate [Mass/volume] in Serum or Plasma (2781621)\n- `E5:kaliemia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:left ventricular ejection fraction`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:baseline serum creatinine`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:estimated glomerular filtration rate`: data rule: no vocabulary candidate matching 'estimated glomerular filtration rate' has records; in use and matching the name: 46236952 Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (MDRD)/1.73 sq M (1522376)\n- `C:hyperuricemia`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:pre-procedural glucose levels`: data rule: no vocabulary candidate matching 'pre-procedural glucose levels' has records; in use and matching the name: 3037292 Glucose-6-Phosphate dehydrogenase [Presence] in Red Blood Cells (2542)\n- `C:volume of contrast agent`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:use of nephrotoxic antibiotics`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:admission source`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:time from ICU admission to contrast injection`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `C:use of angiotensin-converting enzyme inhibitors or angiotensin receptor blockers`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:red blood cell distribution width`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:C-reactive protein`: data rule: 3028766 C reactive protein [Titer] in Serum or Plasma has no records; 3020460 C reactive protein [Mass/volume] in Serum or Plasma has 163936\n- `C:low-density lipoprotein cholesterol`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:glycated albumin`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:albuminuria`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n## Time zero by rule (tz-v1)\n\nFixed rules, no person.\n\n- time zero starts at the first ICU admission (Visit 32037)\n- I3 (contrast medium injection): no approved concept set, not used\n- no time-stamped inclusion event: time zero is the admission itself\n",
+        "rulebook_md": "## Rule book (rulebook-v1): design review\n\n- RB-D1: arms as the Repair agent left them (1 treatment, 1 comparator)\n- RB-D2: time zero by tz-v1 and the Repair agent's grace period (checked at concept review)\n- RB-D3/D4: exclusion E2 does not compile (the criterion describes a change from a baseline value, not a level; relative changes are not supported yet); reported, not applied\n- RB-D5: the primary outcome as drafted (a composite or an outcome with no concept fails the trial in this arm)\n- RB-D6: the Clinician v4 confounders as proposed\n\n## Rule book (rulebook-v1): concepts review\n\n- RB-C1: data-v2's choices (item 34), as in the autonomous arm\n- RB-D2: time zero by tz-v1\n\n**Flagged for the user** (answer each, with a reason, in rulebook.json):\n\n- `RB-C4:E5:pH` (RB-C4, E5:pH): threshold in 'unitless', the data record 'mg/dl', no exact conversion: write it in the data's unit by an exact conversion, or drop the threshold\n\n",
+        "audit_md": "## Protocol audit: NCT01636089-replay\n\n**Passed**\n\n| Check | Result |\n|---|---|\n| A-a immortal time | WARN: no analysis frame: the start of treatment was not checked |\n| A-b look-ahead in eligibility | ok |\n| A-c time zero after treatment start | ok |\n| A-d treatment and comparator arms | ok |\n| A-e outcome horizon | ok |\n| A-f new users (prior treatment excluded) | ok |\n| A-g death not censored for a mortality outcome | ok |\n| A-h confounders measured before treatment | ok |\n| A-i grace period for a stated initiation window | ok |\n| A-j reviewed concept sets | ok |\n"
+      }
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT02517489",
+      "status": "signed_off",
+      "stop_reason": "",
+      "design": {
+        "treatment": "Patients in the treatment group will receive intra-venous hydrocortisone (in addition to the standard treatment of severe Community-Acquired Pneumonia (CAP)",
+        "comparator": "Patients of the control group will receive an intravenous placebo by intravenous route (in addition to the standard treatment of severe Community-Acquired Pneumonia (CAP)",
+        "time_zero": "first ICU admission",
+        "time_zero_origin": "rule",
+        "grace_period": "24 hours vs none",
+        "outcome": "Day 28 all causes mortality",
+        "horizon": "28 days",
+        "contrast": "intention_to_treat",
+        "estimand": "hazard_ratio",
+        "immortal_time": "auto",
+        "confounders": "Age, Sex, Pneumonia Severity Index (PSI) score, SAPS II score, APACHE II score, Invasive mechanical ventilation, Noninvasive mechanical ventilation, PaO2/FiO2 ratio, Platelet count, Serum lactate, Chronic obstructive pulmonary disease (COPD), Diabetes mellitus, Chronic kidney disease, Heart failure, Cancer, Time from CAP onset to ICU admission, Prior antibiotic use, Immunosuppression, Respiratory failure, Septic shock"
+      },
+      "criteria": [
+        {
+          "id": "I1",
+          "kind": "inclusion",
+          "text": "Age ≥ 18 years",
+          "status": "compiled",
+          "as compiled": "age at time zero >= 18 years"
+        },
+        {
+          "id": "I2",
+          "kind": "inclusion",
+          "text": "Patients affiliated to social security scheme",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "I3",
+          "kind": "inclusion",
+          "text": "Admission to an Intensive Care Unit (ICU) or intermediate care unit participating to the trial",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'admission to an intermediate care unit': unmappable"
+        },
+        {
+          "id": "I4",
+          "kind": "inclusion",
+          "text": "Diagnosis of Community- Acquired Pneumonia (CAP) suggested by at least two of the following: cough, purulent sputum, chest pain and dyspnea",
+          "status": "compiled",
+          "as compiled": "any of: cough: Condition {254761}+descendants, any record up to time zero; chest pain: Condition {77670}+descendants, any record up to time zero; dyspnea: Condition {312437}+descendants, any record up to time zero"
+        },
+        {
+          "id": "I5",
+          "kind": "inclusion",
+          "text": "Focal shadowing/infiltrate on chest X-ray or CT-scan",
+          "status": "not_compiled",
+          "as compiled": "atom 1: no concept left to compile; atom 2: 'chest X-ray': unmappable"
+        },
+        {
+          "id": "I8",
+          "kind": "inclusion",
+          "text": "Severity defined by at least one of the following: Pneumonia Severity Index (PSI) > 130 (Fine class V); Patient placed on mechanical ventilation (invasive or not) for acute respiratory failure, with a PEEP level of 5 cm of water or more; Patient treated by high-flow oxygen therapy with a FiO2 of 50% or more and a P/F ratio less than 300; Patient treated by oxygen therapy with a partial rebreathing-mask with a reservoir bag, provided that the PaO2 is less than (cf. table):",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'Pneumonia Severity Index (PSI) > 130 (Fine class V)': unmappable; atom 2: 'mechanical ventilation (invasive or not) for acute respiratory failure': unmappable; atom 3: 'high-flow oxygen therapy': unmappable; atom 4: 'oxygen therapy with a partial rebreathing-mask with a reservoir bag': unmappable"
+        },
+        {
+          "id": "I9",
+          "kind": "inclusion",
+          "text": "Oxygen flow (L/min) 6 7 8 9 10 or more PaO2 (mmHg) less than 180 210 240 270 300",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'PaO2': unmappable"
+        },
+        {
+          "id": "I10",
+          "kind": "inclusion",
+          "text": "Patient already treated by antibiotics (at least one dose since admission to hospital)",
+          "status": "not_compiled",
+          "as compiled": "'antibiotics': unmappable"
+        },
+        {
+          "id": "I11",
+          "kind": "inclusion",
+          "text": "Informed consent signed by the patient, its relatives or emergency procedure",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "I14",
+          "kind": "inclusion",
+          "text": "Study drug infusion initiated no longer than 24 hours post first severity criterion ; in case of transfer from another hospital, this period will be prolonged to 48 hours",
+          "status": "not_compiled",
+          "as compiled": "atom 1: anchor 'first severity criterion' is not defined in the compile spec; atom 2: anchor 'first severity criterion' is not defined in the compile spec"
+        },
+        {
+          "id": "I15",
+          "kind": "inclusion",
+          "text": "Patient receiving the best available treatment as define by up-to-date scientific knowledge",
+          "status": "not_compiled",
+          "as compiled": "'receiving the best available treatment as defined by up-to-date scientific knowledge': unmappable"
+        },
+        {
+          "id": "E1",
+          "kind": "exclusion",
+          "text": "Patient treated by vasopressors for septic shock at the time of inclusion",
+          "status": "not_compiled",
+          "as compiled": "'treatment with vasopressors': unmappable"
+        },
+        {
+          "id": "E2",
+          "kind": "exclusion",
+          "text": "Clinical history suggesting of aspiration of gastric content",
+          "status": "not_compiled",
+          "as compiled": "'aspiration of gastric content': unmappable"
+        },
+        {
+          "id": "E3",
+          "kind": "exclusion",
+          "text": "Patient treated by invasive mechanical ventilation within 14 days before current hospital admission",
+          "status": "compiled",
+          "as compiled": "invasive mechanical ventilation: Procedure {37158404}+descendants, within 14 day(s) before 'current hospital admission'"
+        },
+        {
+          "id": "E4",
+          "kind": "exclusion",
+          "text": "Patient treated by antibiotics for a respiratory infection for more than seven days at the admission to the hospital (except if a pathogen resistant to this antibiotics is isolated)",
+          "status": "not_compiled",
+          "as compiled": "atom 3: cumulative duration is not supported yet"
+        },
+        {
+          "id": "E5",
+          "kind": "exclusion",
+          "text": "History of cystic fibrosis",
+          "status": "compiled",
+          "as compiled": "cystic fibrosis: Condition {441267}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E6",
+          "kind": "exclusion",
+          "text": "Post-obstructive pneumonia",
+          "status": "compiled",
+          "as compiled": "post-obstructive pneumonia: Condition {4310964}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E7",
+          "kind": "exclusion",
+          "text": "Patients in which rapid PCR-test is positive for flu",
+          "status": "not_compiled",
+          "as compiled": "qualitative value 'positive for flu' is not compilable"
+        },
+        {
+          "id": "E8",
+          "kind": "exclusion",
+          "text": "Active tuberculosis or fungal infection",
+          "status": "compiled",
+          "as compiled": "active tuberculosis: Condition {4003404}+descendants, any record up to time zero; fungal infection: Condition {433701}+descendants, any record up to time zero"
+        },
+        {
+          "id": "E9",
+          "kind": "exclusion",
+          "text": "Active viral hepatitis or active infection with herpes viruses",
+          "status": "not_compiled",
+          "as compiled": "atom 2: 'active infection with herpes viruses': unmappable"
+        },
+        {
+          "id": "E10",
+          "kind": "exclusion",
+          "text": "Myelosuppression",
+          "status": "not_compiled",
+          "as compiled": "'myelosuppression': unmappable"
+        },
+        {
+          "id": "E11",
+          "kind": "exclusion",
+          "text": "Decision of withholding mechanical ventilation or endotracheal intubation",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'decision of withholding mechanical ventilation': unmappable"
+        },
+        {
+          "id": "E12",
+          "kind": "exclusion",
+          "text": "Hypersensitivity to corticosteroids",
+          "status": "not_compiled",
+          "as compiled": "'hypersensitivity to corticosteroids': unmappable"
+        },
+        {
+          "id": "E13",
+          "kind": "exclusion",
+          "text": "Patient needing anti-inflammatory corticosteroids or substitutive hydrocortisone for any reason",
+          "status": "not_compiled",
+          "as compiled": "atom 1: 'anti-inflammatory corticosteroids': unmappable; atom 2: 'substitutive hydrocortisone': unmappable"
+        },
+        {
+          "id": "E14",
+          "kind": "exclusion",
+          "text": "Patients under treatment by more than 15 mg/d of prednisone (or equivalent) for more than 30 days",
+          "status": "not_compiled",
+          "as compiled": "value constraint 'more than 15 mg/d' on a Drug concept (a count or a duration) is not supported yet"
+        },
+        {
+          "id": "E15",
+          "kind": "exclusion",
+          "text": "Patient already enrolled in another drug trial with mortality as an end-point. If the patient is already participating in another therapeutic trial with a different endpoint, the investigator must verify that inclusion in CAPE COD can not prejudice it.",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "E16",
+          "kind": "exclusion",
+          "text": "Pregnant or breastfeeding woman",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "E17",
+          "kind": "exclusion",
+          "text": "Patient on judicial protection",
+          "status": "not_emulable",
+          "as compiled": "administrative criterion: not emulable, excluded with reason"
+        },
+        {
+          "id": "NU1",
+          "kind": "exclusion",
+          "text": "prior use of Hydrocortisone before time zero (new user)",
+          "status": "compiled",
+          "as compiled": "Hydrocortisone: Drug {975125}+descendants, before time zero"
+        }
+      ],
+      "concepts": [
+        {
+          "key": "I1:age",
+          "protocol name": "age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "I2:affiliated to social security scheme",
+          "protocol name": "affiliated to social security scheme",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I3:admission to an Intensive Care Unit (ICU)",
+          "protocol name": "admission to an Intensive Care Unit (ICU)",
+          "domain": "Visit",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "32037",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "I3:admission to an intermediate care unit",
+          "protocol name": "admission to an intermediate care unit",
+          "domain": "Visit",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I4:cough",
+          "protocol name": "cough",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Cough",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "I4:purulent sputum",
+          "protocol name": "purulent sputum",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "Remove: no concept; one of four alternative signs, I4 still applies"
+        },
+        {
+          "key": "I4:chest pain",
+          "protocol name": "chest pain",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Chest pain",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "I4:dyspnea",
+          "protocol name": "dyspnea",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Dyspnea",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "I5:focal shadowing",
+          "protocol name": "focal shadowing",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I5:infiltrate",
+          "protocol name": "infiltrate",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I5:chest X-ray",
+          "protocol name": "chest X-ray",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:Pneumonia Severity Index (PSI) > 130 (Fine class V)",
+          "protocol name": "Pneumonia Severity Index (PSI) > 130 (Fine class V)",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:mechanical ventilation (invasive or not) for acute respiratory failure",
+          "protocol name": "mechanical ventilation (invasive or not) for acute respiratory failure",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:positive end-expiratory pressure (PEEP) level of 5 cm of water or more",
+          "protocol name": "positive end-expiratory pressure (PEEP) level of 5 cm of water or more",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:high-flow oxygen therapy",
+          "protocol name": "high-flow oxygen therapy",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:fraction of inspired oxygen (FiO2) of 50% or more",
+          "protocol name": "fraction of inspired oxygen (FiO2) of 50% or more",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:partial pressure of oxygen to fraction of inspired oxygen (P/F) ratio less than 300",
+          "protocol name": "partial pressure of oxygen to fraction of inspired oxygen (P/F) ratio less than 300",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:oxygen therapy with a partial rebreathing-mask with a reservoir bag",
+          "protocol name": "oxygen therapy with a partial rebreathing-mask with a reservoir bag",
+          "domain": "Procedure",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I8:partial pressure of oxygen (PaO2) less than (cf. table)",
+          "protocol name": "partial pressure of oxygen (PaO2) less than (cf. table)",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I9:oxygen flow",
+          "protocol name": "oxygen flow",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "3005629",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "I9:PaO2",
+          "protocol name": "PaO2",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I10:antibiotics",
+          "protocol name": "antibiotics",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I11:informed consent",
+          "protocol name": "informed consent",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "I14:study drug infusion",
+          "protocol name": "study drug infusion",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "I15:receiving the best available treatment as defined by up-to-date scientific knowledge",
+          "protocol name": "receiving the best available treatment as defined by up-to-date scientific knowledge",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E1:treatment with vasopressors",
+          "protocol name": "treatment with vasopressors",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E1:septic shock",
+          "protocol name": "septic shock",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Septic shock",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E2:aspiration of gastric content",
+          "protocol name": "aspiration of gastric content",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E3:invasive mechanical ventilation",
+          "protocol name": "invasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Invasive mechanical ventilation",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E4:antibiotics",
+          "protocol name": "antibiotics",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "fluocinonide",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E4:respiratory infection",
+          "protocol name": "respiratory infection",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Respiratory tract infection",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E4:duration of antibiotics treatment",
+          "protocol name": "duration of antibiotics treatment",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E5:cystic fibrosis",
+          "protocol name": "cystic fibrosis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Cystic fibrosis",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E6:post-obstructive pneumonia",
+          "protocol name": "post-obstructive pneumonia",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "4310964",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E7:positive for flu",
+          "protocol name": "positive for flu",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E8:active tuberculosis",
+          "protocol name": "active tuberculosis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "4003404",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E8:fungal infection",
+          "protocol name": "fungal infection",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Mycosis",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E9:active viral hepatitis",
+          "protocol name": "active viral hepatitis",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "197494; 198683; 439674; 763021; 439672; 4211974; 196625; 4093637; 45757141; 193693; 197795; 200031; 45757142; 4291005; 46273476; 45769824; 192240; 45768827; 4063037; 4012113; 196029; 194856; 4026125; 4340941",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E9:active infection with herpes viruses",
+          "protocol name": "active infection with herpes viruses",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E10:myelosuppression",
+          "protocol name": "myelosuppression",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E11:decision of withholding mechanical ventilation",
+          "protocol name": "decision of withholding mechanical ventilation",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E11:endotracheal intubation",
+          "protocol name": "endotracheal intubation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Insertion of endotracheal tube",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E12:hypersensitivity to corticosteroids",
+          "protocol name": "hypersensitivity to corticosteroids",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E13:anti-inflammatory corticosteroids",
+          "protocol name": "anti-inflammatory corticosteroids",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E13:substitutive hydrocortisone",
+          "protocol name": "substitutive hydrocortisone",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "E14:prednisone",
+          "protocol name": "prednisone",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "prednisone",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "E15:participation in another therapeutic trial",
+          "protocol name": "participation in another therapeutic trial",
+          "domain": "Visit",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E15:mortality as an end-point",
+          "protocol name": "mortality as an end-point",
+          "domain": "Condition",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E16:pregnancy",
+          "protocol name": "pregnancy",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E16:breastfeeding",
+          "protocol name": "breastfeeding",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "E17:judicial protection",
+          "protocol name": "judicial protection",
+          "domain": "Observation",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "administrative criterion: not emulated"
+        },
+        {
+          "key": "NU1:Hydrocortisone",
+          "protocol name": "Hydrocortisone",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "hydrocortisone",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "T:Hydrocortisone:Hydrocortisone",
+          "protocol name": "Hydrocortisone",
+          "domain": "Drug",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "19006967; 35604740",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "T:Placebo:Placebo",
+          "protocol name": "Placebo",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:Age",
+          "protocol name": "Age",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:Sex",
+          "protocol name": "Sex",
+          "domain": "Demographic",
+          "status": "not_needed",
+          "reviewer": "",
+          "chosen": "(none)",
+          "note": "demographic: read from the person table"
+        },
+        {
+          "key": "C:Pneumonia Severity Index (PSI) score",
+          "protocol name": "Pneumonia Severity Index (PSI) score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:SAPS II score",
+          "protocol name": "SAPS II score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:APACHE II score",
+          "protocol name": "APACHE II score",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:Invasive mechanical ventilation",
+          "protocol name": "Invasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Invasive mechanical ventilation",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Noninvasive mechanical ventilation",
+          "protocol name": "Noninvasive mechanical ventilation",
+          "domain": "Procedure",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "37158404; 2008008; 2008009; 2008007; 2788035",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:PaO2/FiO2 ratio",
+          "protocol name": "PaO2/FiO2 ratio",
+          "domain": "Measurement",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:Platelet count",
+          "protocol name": "Platelet count",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "3024929",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Serum lactate",
+          "protocol name": "Serum lactate",
+          "domain": "Measurement",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "3047181",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Chronic obstructive pulmonary disease (COPD)",
+          "protocol name": "Chronic obstructive pulmonary disease (COPD)",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Chronic obstructive pulmonary disease",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Diabetes mellitus",
+          "protocol name": "Diabetes mellitus",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Diabetes mellitus",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Chronic kidney disease",
+          "protocol name": "Chronic kidney disease",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Chronic kidney disease",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Heart failure",
+          "protocol name": "Heart failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Heart failure",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Cancer",
+          "protocol name": "Cancer",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Malignant neoplastic disease",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Time from CAP onset to ICU admission",
+          "protocol name": "Time from CAP onset to ICU admission",
+          "domain": "Observation",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:Prior antibiotic use",
+          "protocol name": "Prior antibiotic use",
+          "domain": "Drug",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:Immunosuppression",
+          "protocol name": "Immunosuppression",
+          "domain": "Condition",
+          "status": "unmappable",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "(none)",
+          "note": "RB-C1: no concept in the data"
+        },
+        {
+          "key": "C:Respiratory failure",
+          "protocol name": "Respiratory failure",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Respiratory failure",
+          "note": "RB-C1: data-v2's choice"
+        },
+        {
+          "key": "C:Septic shock",
+          "protocol name": "Septic shock",
+          "domain": "Condition",
+          "status": "approved",
+          "reviewer": "SKD (Samrat Kumar Dey)",
+          "chosen": "Septic shock",
+          "note": "RB-C1: data-v2's choice"
+        }
+      ],
+      "notes": {
+        "repair_md": "## Repair agent (repair-v4)\n\nFixed rules, no LLM; the contrast is 'hydrocortisone vs placebo'.\n\n| Rule | Element | Target | Repair |\n|---|---|---|---|\n| R-subgroup | eligibility | I12 | a sub-group heading: dropped |\n| R-subgroup | eligibility | I13 | defines the sub-group (covid19), not the trial: dropped |\n| R-value | eligibility | I8.1 | value '> 130' removed (value constraint '> 130' on a Observation concept (a count or a duration) is not supported yet) |\n| R-value | eligibility | I9.1 | value '6 7 8 9 10 or more' removed (qualitative value '6 7 8 9 10 or more' is not compilable) |\n| R-value | eligibility | I10 | value 'at least one dose' removed (qualitative value 'at least one dose' is not compilable) |\n| R-value | eligibility | I14.1 | value 'no longer than 24 hours post first severity criterion' removed (value constraint 'no longer than 24 hours post first severity criterion' on a Drug concept (a count or a duration) is not supported yet) |\n| R-value | eligibility | I14.2 | value 'prolonged to 48 hours' removed (value constraint 'prolonged to 48 hours' on a Drug concept (a count or a duration) is not supported yet) |\n| R-lookahead | eligibility | I6 | needs records after time zero (look-ahead): dropped |\n| R-lookahead | eligibility | I7 | needs records after time zero (look-ahead): dropped |\n| R-new-user | eligibility | NU1 | no exclusion of prior use: excludes any record of 'Hydrocortisone' before time zero |\n\n**Flagged (not changed):**\n\n- I6: needs records after time zero (look-ahead); redefine time zero (not repaired)\n- I7: needs records after time zero (look-ahead); redefine time zero (not repaired)\n- I8.2: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n- I8.3: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n- I8.4: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n",
+        "autonomy_md": "## Concepts chosen from the data (data-v2)\n\nFixed rules, no person.\n\n- `I3:admission to an Intensive Care Unit (ICU)`: data rule: an ICU admission, Visit 32037 (the time-zero admission)\n- `I3:admission to an intermediate care unit`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I4:purulent sputum`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I5:focal shadowing`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I5:infiltrate`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I5:chest X-ray`: data rule: <11 persons have a record, under 1% of the 65366 with the time-zero admission: the data barely record it; criteria that use it are not compiled\n- `I8:Pneumonia Severity Index (PSI) > 130 (Fine class V)`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:mechanical ventilation (invasive or not) for acute respiratory failure`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:positive end-expiratory pressure (PEEP) level of 5 cm of water or more`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:high-flow oxygen therapy`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:fraction of inspired oxygen (FiO2) of 50% or more`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:partial pressure of oxygen to fraction of inspired oxygen (P/F) ratio less than 300`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:oxygen therapy with a partial rebreathing-mask with a reservoir bag`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I8:partial pressure of oxygen (PaO2) less than (cf. table)`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I9:oxygen flow`: data rule: no vocabulary candidate matching 'oxygen flow' has records; in use and matching the name: 3005629 Inhaled oxygen flow rate (780440)\n- `I9:PaO2`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I10:antibiotics`: data rule: 558 persons have a record, under 1% of the 65366 with the time-zero admission: the data barely record it; criteria that use it are not compiled\n- `I14:study drug infusion`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `I15:receiving the best available treatment as defined by up-to-date scientific knowledge`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E1:treatment with vasopressors`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E2:aspiration of gastric content`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E4:duration of antibiotics treatment`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E6:post-obstructive pneumonia`: data rule: no vocabulary candidate matching 'post-obstructive pneumonia' has records; in use and matching the name: 4310964 Hypostatic pneumonia (<11)\n- `E7:positive for flu`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E8:active tuberculosis`: data rule: no vocabulary candidate matching 'active tuberculosis' has records; in use and matching the name: 4003404 Inactive tuberculosis (267)\n- `E9:active viral hepatitis`: data rule: no vocabulary candidate matching 'active viral hepatitis' has records; in use and matching the name: 197494 Viral hepatitis C (10282); 198683 Viral hepatitis B without hepatic coma (3105); 439674 Chronic viral hepatitis B without delta-agent (2478); 763021 Chronic viral hepatitis C with hepatic coma (557); 439672 Hepatic coma due to viral hepatitis C (359) and 19 more\n- `E9:active infection with herpes viruses`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E10:myelosuppression`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E11:decision of withholding mechanical ventilation`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E12:hypersensitivity to corticosteroids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E13:anti-inflammatory corticosteroids`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `E13:substitutive hydrocortisone`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `T:Hydrocortisone:Hydrocortisone`: route 'Intravenous 200 mg/day (full dose), 100 mg/day (half dose), 50 mg/day (tapering dose)': only the injectable forms with records (2)\n- `T:Placebo:Placebo`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Pneumonia Severity Index (PSI) score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:SAPS II score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:APACHE II score`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Noninvasive mechanical ventilation`: data rule: no vocabulary candidate matching 'Noninvasive mechanical ventilation' has records; in use and matching the name: 37158404 Invasive mechanical ventilation (35479); 2008008 Continuous invasive mechanical ventilation for less than 96 consecutive hours (7382); 2008009 Continuous invasive mechanical ventilation for 96 consecutive hours or more (4259); 2008007 Continuous invasive mechanical ventilation of unspecified duration (<11); 2788035 Respiratory Ventilation, Single, Nonmechanical (<11)\n- `C:PaO2/FiO2 ratio`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Platelet count`: data rule: no vocabulary candidate matching 'Platelet count' has records; in use and matching the name: 3024929 Platelets [#/volume] in Blood by Automated count (4044743)\n- `C:Serum lactate`: data rule: no vocabulary candidate matching 'Serum lactate' has records; in use and matching the name: 3047181 Lactate [Moles/volume] in Blood (652719)\n- `C:Time from CAP onset to ICU admission`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Prior antibiotic use`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n- `C:Immunosuppression`: data rule: no vocabulary candidate, and no concept in use in the data, matches the name; criteria that use it are not compiled\n## Time zero by rule (tz-v1)\n\nFixed rules, no person.\n\n- time zero starts at the first ICU admission (Visit 32037)\n- I5 (chest X-ray): no approved concept set, not used\n- I9 (PaO2): no approved concept set, not used\n- I15 (receiving the best available treatment as defined by up-to-date scientific knowledge): no approved concept set, not used\n- no time-stamped inclusion event: time zero is the admission itself\n- anchor 'admission to hospital': the last hospital admission up to time zero\n- anchor 'admission to the hospital': the last hospital admission up to time zero\n- anchor 'current hospital admission': the last hospital admission up to time zero\n- anchor 'first severity criterion': no rule; criteria that use it are not compiled\n",
+        "rulebook_md": "## Rule book (rulebook-v1): design review\n\n- RB-D1: arms as the Repair agent left them (1 treatment, 1 comparator)\n- Repair agent flag (shown, no rule needed): I6: needs records after time zero (look-ahead); redefine time zero (not repaired)\n- Repair agent flag (shown, no rule needed): I7: needs records after time zero (look-ahead); redefine time zero (not repaired)\n- Repair agent flag (shown, no rule needed): I8.2: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n- Repair agent flag (shown, no rule needed): I8.3: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n- Repair agent flag (shown, no rule needed): I8.4: value constraint on concepts of several domains (Measurement, Procedure): split the atom (not repaired)\n- RB-D2: time zero by tz-v1 and the Repair agent's grace period (checked at concept review)\n- RB-D3: I8: mechanical ventilation (invasive or not) for acute respiratory failure/positive end-expiratory pressure (PEEP) level of 5 cm of water or more: value removed; high-flow oxygen therapy/fraction of inspired oxygen (FiO2) of 50% or more/partial pressure of oxygen to fraction of inspired oxygen (P/F) ratio less than 300: value removed; oxygen therapy with a partial rebreathing-mask with a reservoir bag/partial pressure of oxygen (PaO2) less than (cf. table): value removed\n- RB-D3/D4: exclusion E4.3 does not compile (cumulative duration is not supported yet); reported, not applied\n- RB-D3/D4: exclusion E7 does not compile (qualitative value 'positive for flu' is not compilable); reported, not applied\n- RB-D3/D4: exclusion E14 does not compile (value constraint 'more than 15 mg/d' on a Drug concept (a count or a duration) is not supported yet); reported, not applied\n- RB-D5: the primary outcome as drafted (a composite or an outcome with no concept fails the trial in this arm)\n- RB-D6: the Clinician v4 confounders as proposed\n\n## Rule book (rulebook-v1): concepts review\n\n- RB-C1: data-v2's choices (item 34), as in the autonomous arm\n- RB-D2: time zero by tz-v1\n\n**Flagged for the user** (answer each, with a reason, in rulebook.json):\n\n- `RB-C3:I4:purulent sputum` (RB-C3, I4:purulent sputum): data rule: no vocabulary candidate, and no concept in use in the data, matches the name: this inclusion defines the population; answer as RB-C2\n\n",
+        "audit_md": "## Protocol audit: NCT02517489-replay\n\n**Passed**\n\n| Check | Result |\n|---|---|\n| A-a immortal time | ok |\n| A-b look-ahead in eligibility | ok |\n| A-c time zero after treatment start | ok |\n| A-d treatment and comparator arms | ok |\n| A-e outcome horizon | ok |\n| A-f new users (prior treatment excluded) | ok |\n| A-g death not censored for a mortality outcome | ok |\n| A-h confounders measured before treatment | ok |\n| A-i grace period for a stated initiation window | ok |\n| A-j reviewed concept sets | ok |\n"
+      }
+    }
+  ],
+  "flagged": [
+    {
+      "arm": "rule book",
+      "nct": "NCT00318942",
+      "stage": "concepts",
+      "decision": "{'not_needed': 7, 'approved': 19, 'unmappable': 18} (rule-book flags: RB-C2:T:2:Colloids)",
+      "note": "RB-C2:T:2:Colloids: Trial's colloid arm is the class; albumin, starch, dextran per RB-C2"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT00318942",
+      "stage": "design",
+      "decision": "audit overridden: A-j (rule-book flags: RB-D7:A-j)",
+      "note": "RB-D7:A-j: Colloids is a class; albumin, hetastarch, dextran 40 are its members, chosen under RB-C2; Colloids is a class; albumin, hetastarch, dextran 40 are its members, chosen under RB-C2"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT00935168",
+      "stage": "concepts",
+      "decision": "{'not_needed': 8, 'unmappable': 28, 'approved': 27} (rule-book flags: RB-C2:T:Hydroxy-ethyl starch:Hydroxy-ethyl starch, RB-C4:E5:serum sodium, RB-C4:E5:serum chloride)",
+      "note": "RB-C2:T:Hydroxy-ethyl starch:Hydroxy-ethyl starch: No, trial's own drug only, tetrastarch absent; RB-C4:E5:serum sodium: Keep, charge is 1; RB-C4:E5:serum chloride: Keep, charge is 1"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT01448109",
+      "stage": "concepts",
+      "decision": "{'not_needed': 6, 'approved': 23, 'unmappable': 20} (rule-book flags: RB-C4:I2:heart rate, RB-C4:I2:respiratory rate, RB-C4:I2:white cell count)",
+      "note": "RB-C4:I2:heart rate: Keep heart and respiratory rate; RB-C4:I2:respiratory rate: Keep heart and respiratory rate; RB-C4:I2:white cell count: Drop white cell, MCHC is not WBC"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT01636089",
+      "stage": "concepts",
+      "decision": "{'not_needed': 3, 'approved': 14, 'unmappable': 16} (rule-book flags: RB-C4:E5:pH)",
+      "note": "RB-C4:E5:pH: Drop, phosphate is not pH"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT02476253",
+      "stage": "concepts",
+      "decision": "{'not_needed': 3, 'unmappable': 28, 'approved': 17} (rule-book flags: RB-C4:I3:pH)",
+      "note": "RB-C4:I3:pH: Drop, phosphate is not pH"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT02517489",
+      "stage": "concepts",
+      "decision": "{'not_needed': 10, 'approved': 29, 'unmappable': 35} (rule-book flags: RB-C3:I4:purulent sputum)",
+      "note": "RB-C3:I4:purulent sputum: Remove: no concept for purulent sputum; it is one of four alternative signs, so I4 still applies with cough, chest pain, dyspnea"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT02568722",
+      "stage": "concepts",
+      "decision": "{'not_needed': 5, 'approved': 16, 'unmappable': 25} (rule-book flags: RB-C4:E1:serum potassium, RB-C4:E2:serum bicarbonate)",
+      "note": "RB-C4:E1:serum potassium: Keep, units are equal since charge is 1; RB-C4:E2:serum bicarbonate: Keep, units are equal since charge is 1"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT03637205",
+      "stage": "concepts",
+      "decision": "{'approved': 24, 'unmappable': 19, 'not_needed': 5} (rule-book flags: RB-C2:T:ECLS:extracorporeal life support)",
+      "note": "RB-C2:T:ECLS:extracorporeal life support: Keep 4052536, 1531631, 1531632; VA and central ECMO only"
+    },
+    {
+      "arm": "rule book",
+      "nct": "NCT03680274",
+      "stage": "concepts",
+      "decision": "{'not_needed': 5, 'approved': 25, 'unmappable': 13} (rule-book flags: RB-C3:I1:proven infection, RB-C3:I1:suspected infection)",
+      "note": "RB-C3:I1:proven infection: Replace with 432250 Infectious disease and descendants: a coded infection diagnosis is the same event as proven infection; RB-C3:I1:suspected infection: Remove: suspicion has no diagnosis code in the data; it is the alternative to proven infection in an any list, so I1 still applies"
+    }
+  ]
+}

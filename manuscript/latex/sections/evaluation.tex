@@ -39,7 +39,7 @@ Safety and alignment & No patient rows to an LLM; suppression; blinding; schema-
 \end{itemize}
 Section~\ref{sec:eval-trials} gives the selection rule, the reasons for these numbers and the trials.
 
-\textbf{Clinician labels.} Before the held-out run, a clinician labelled each held-out trial's treatment, comparator, primary outcome, and population with its time zero as emulable in MIMIC-IV or not. A trial counted as emulable only if all four were.
+\textbf{Clinician labels.} Before the held-out run, a clinician labelled each held-out trial's treatment, comparator, primary outcome, and population with its time zero as emulable in MIMIC-IV or not. A trial counted as emulable only if all four were. A second clinician later labelled the same 22 trials independently, without the first clinician's labels \pending{second clinician's name or initials, role, and whether they had seen any pipeline result}. They agreed on 75 of 88 component labels (Cohen's $\kappa$ 0.53) and on 13 of 22 trial verdicts ($\kappa$ 0.27). They agreed on treatments (22/22) and primary outcomes (21/22, $\kappa$ 0.78) but not on the population with its time zero (13/22, $\kappa$ 0.29). All 9 trial disagreements went one way: the first clinician called the trial not emulable, the second emulable. The decisions below are scored against the first clinician's labels, fixed before the held-out run; under the second clinician's, more trials would count as emulable.
 
 \textbf{Synthetic data.} Synthetic OMOP cohorts with planted effects and known potential outcomes. The truth for each estimator is the marginal effect in the population it estimates.
 
