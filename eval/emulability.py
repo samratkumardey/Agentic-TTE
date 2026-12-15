@@ -6,7 +6,8 @@ trial's registry identity and empty labels (it refuses to overwrite a file that 
 trial's derived label once the file is complete.
 ``python eval/emulability.py xlsx`` writes the clinician's workbook
 (``eval/reference/emulability_rating.xlsx``); ``python eval/emulability.py from-xlsx <file>``
-turns a filled workbook into ``emulability.json`` and checks it.
+turns a filled workbook into ``emulability.json`` and checks it (refused once it is frozen);
+``--out <json>`` writes a second rater's labels elsewhere.
 The file never holds anything the pipeline
 produced (drafts, concepts, gate results, counts by arm, estimates), and no part of the
 pipeline reads it.
@@ -91,6 +92,18 @@ def main() -> None:
             print(f"wrote {ex.build(XLSX)}")
             return
         d = ex.read(Path(sys.argv[2]))
+        if "--out" in sys.argv:  # a second rater's labels, kept apart from the frozen ones
+            out = Path(sys.argv[sys.argv.index("--out") + 1])
+            if out.resolve() == LABELS.resolve():
+                sys.exit("--out must not be the frozen labels file")
+            out.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", "utf-8")
+            p = problems(d)
+            print(f"wrote {out}; {len(p)} item(s) to complete")
+            print("\n".join(f"- {x}" for x in p))
+            return
+        if LABELS.exists() and any(c["label"] for t in json.loads(LABELS.read_text("utf-8"))
+                                   ["trials"] for c in t["components"].values()):  # fmt: skip
+            sys.exit(f"{LABELS} is frozen (SCORING item 40): use --out for another rater")
         LABELS.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", "utf-8")
         print(f"wrote {LABELS}")
         cmd = "check"

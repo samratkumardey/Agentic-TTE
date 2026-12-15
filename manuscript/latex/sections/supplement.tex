@@ -1,0 +1,124 @@
+\clearpage
+\appendix
+\section{Supplementary Tables: Full Trial Ledgers}\label{sec:ledgers}
+
+Each table gives one run, one row per trial, as written by \texttt{eval/trial\_ledger.py} from the run's own \texttt{result.json} and \texttt{report.md} (aggregates and texts only, no patient data). \emph{Label}: the clinician's emulability label. \emph{Outcome (reached)}: the run's status and the last stage it reached. \emph{Criteria}: compiled / not compiled / not emulable. \emph{Gate}: the last gate colour and its amber or red checks. \emph{Reviews}: who answered each review (auto = automatic, rule = rule book, person). \emph{Steps / LLM}: Supervisor steps and language-model requests. \emph{Reason}: the failure text with its category (SCORING item 40, E-C); for an analysed trial, its estimate and which agreement measures it met (std = standardized difference, est = estimate, reg = regulatory, dir = direction). Reviews in these runs were automatic or rule-guided, never clinical.
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\caption{\textbf{Ledger: Core set, autonomous arm (primary arm)} (\texttt{runs/mimic-autonomous-2}).}\label{tab:ledger-mimic-autonomous-2}\\
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{tables/ledger_mimic-autonomous-2.tex}
+\end{longtable}
+}
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\caption{\textbf{Ledger: Core set, rule-book arm} (\texttt{runs/mimic-secondary}).}\label{tab:ledger-mimic-secondary}\\
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{tables/ledger_mimic-secondary.tex}
+\end{longtable}
+}
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\caption{\textbf{Ledger: Core set, first autonomous batch (blocked at the gate, in no count)} (\texttt{runs/mimic-autonomous}).}\label{tab:ledger-mimic-autonomous}\\
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{tables/ledger_mimic-autonomous.tex}
+\end{longtable}
+}
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\caption{\textbf{Ledger: Held-out set, Baseline (B)} (\texttt{runs/mimic-breadth-v1}).}\label{tab:ledger-mimic-breadth-v1}\\
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{tables/ledger_mimic-breadth-v1.tex}
+\end{longtable}
+}
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\caption{\textbf{Ledger: Held-out set, Confounding-adjusted (CA)} (\texttt{runs/mimic-breadth-v2}).}\label{tab:ledger-mimic-breadth-v2}\\
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{tables/ledger_mimic-breadth-v2.tex}
+\end{longtable}
+}
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\caption{\textbf{Ledger: Held-out set, B-fix} (\texttt{runs/mimic-breadth-v1.1}).}\label{tab:ledger-mimic-breadth-v1-1}\\
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{tables/ledger_mimic-breadth-v1.1.tex}
+\end{longtable}
+}
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\caption{\textbf{Ledger: Held-out set, CA-fix} (\texttt{runs/mimic-breadth-v2.1}).}\label{tab:ledger-mimic-breadth-v2-1}\\
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / LLM & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{tables/ledger_mimic-breadth-v2.1.tex}
+\end{longtable}
+}
