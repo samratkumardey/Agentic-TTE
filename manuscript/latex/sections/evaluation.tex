@@ -413,7 +413,20 @@ It also shows the gate failing safe: a rule that was too strict produced 12 refu
   \item The confounding-adjusted primary analysis (about 4{,}000 weighted refits) scales with cohort size: more than 3 hours on about 19 CPU cores for the largest held-out cohort.
   \item Human effort in the rule-book arm was 18 flagged answers over 10 trials.
 \end{itemize}
-\pending{per-trial wall time, LLM requests and tokens, from the run manifests}
+Table~\ref{tab:cost} gives the drafting cost per trial.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Drafting cost per trial} (final benchmark run, replicate 1, one H100 NVL). Wall time runs from the model unload that starts each trial to the next; it includes loading the model. Calls include cache hits (2 per run, repeated items within a trial). Per-trial rows are for qwen3:32b, the pipeline's model; the last rows total each model over the 10 trials. gpt-oss:20b at its default reasoning level wrote about nine times as many completion tokens.}\label{tab:cost}
+\begin{tabular}{lrrrr}
+\toprule
+Trial & Wall time (min) & LLM calls & Prompt tokens & Completion tokens \\
+\midrule
+\inputrows{tables/run_cost.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+% eval/run_cost.py, eval/results/run_cost_exit-H100-final.md
 
 \textbf{Safety.}
 \begin{itemize}[nosep]

@@ -25,6 +25,22 @@ The evaluation points to where the framework is weakest, and to open problems th
   \item is time zero observable.
 \end{itemize}
 
+\subsection{Extraction Errors}\label{sec:opp-extraction}
+
+\textbf{The problem.} The Trialist finds most concepts but often gets their details wrong: relaxed F1 55\%, strict F1 27\% for qwen3:32b. Every LLM-based protocol tool faces this. We measured it against a gold annotation and followed each kind of error downstream (Table~\ref{tab:absorb}).
+
+\textbf{Why the damage is bounded.}
+\begin{itemize}[nosep]
+  \item Wording and added times are absorbed: concept search normalises names, and the compiler reads ``at time zero'' as it reads no time at all. We checked both by running the pipeline's own code.
+  \item Once concepts are right, the compiler agrees with validated MIMIC-IV definitions ($\kappa$ 0.72--1.00), and the Protocol Auditor caught all 10 planted design faults.
+  \item Wrong values and missed concepts reach the compiled criteria. They are shown at review, where the rule-book arm puts flagged items in front of a person.
+  \item The autonomous arm skips review on purpose, to measure what happens when nobody checks. Its failures count, and every trial's outcome and reason is reported.
+\end{itemize}
+
+\textbf{The claim we make.} \sys{} does not claim correct extraction. It claims that each error is either absorbed, shown to a reviewer, or reported in the trial's outcome.
+
+\textbf{The way forward.} A deterministic check could flag a criterion whose text has a number or a qualifier (``more than 12 hours'', ``poorly controlled'') but whose drafted concept has no value. It needs no model, and would catch most missing values before compilation. It would be a new auditor version, never applied to the frozen results.
+
 \subsection{Co-Adaptation}\label{sec:opp-coadapt}
 
 \textbf{The open question.} \sys{} adapts no model. Could learned components be added without losing verifiability? Two candidates:
