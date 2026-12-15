@@ -361,6 +361,10 @@ The first draft is an Overleaf-ready LaTeX project in `manuscript/latex/` (`main
 10. Conclusion.
 11. Availability.
 
+**Version names (the user, 2026-12-15).** In the paper, call the pipeline versions by what they do: Baseline (B, code v1), Confounding-adjusted (CA, v2), Baseline crash-fixed (B-fix, v1.1), Confounding-adjusted crash-fixed (CA-fix, v2.1). Map them to code names and tags once, in a footnote. Code, tags and folders keep v1/v2/v1.1/v2.1.
+
+**Trials.** The Evaluation section has a Trial Selection subsection (`sections/trials.tex`) and a Why-each-trial subsection. Trial selection covers: why 10 then 12+10, the flow table from `replay_selection.json`, the time window, and the 22-trial table with citations.
+
 **Style.**
 - Title Case subsection titles.
 - Bold caption titles.

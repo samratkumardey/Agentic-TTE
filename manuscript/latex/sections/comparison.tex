@@ -70,7 +70,7 @@ Standardized-difference agreement & 1/11 & 1/10 \\
 
 \subsection{Pipeline Versions}\label{sec:cmp-versions}
 
-Version~2 was developed on the core trials to address the bias toward harm seen in version~1, and tested against version~1 on the 10 held-out trials (Table~\ref{tab:cmp-versions}). It added:
+We name the pipeline versions by what they do (Table~\ref{tab:versions}).\footnote{Code names and git tags: baseline = v1 and confounding-adjusted = v2 (tag \texttt{pipeline-v2-frozen}); baseline, crash-fixed = v1.1 and confounding-adjusted, crash-fixed = v2.1 (tag \texttt{pipeline-v2.1-frozen}).} The confounding-adjusted pipeline was developed on the core trials to address the bias toward harm seen with the baseline pipeline, and tested against it on the 10 held-out trials (Table~\ref{tab:cmp-versions}). It added:
 \begin{itemize}[nosep]
   \item standard severity covariates;
   \item multiple imputation;
@@ -78,14 +78,29 @@ Version~2 was developed on the core trials to address the bias toward harm seen 
   \item sequential censoring weights;
   \item compiler and rule-book changes.
 \end{itemize}
-Versions 1.1 and 2.1 add only three crash fixes.
+The two crash-fixed versions add only three software fixes to each, and change no rule.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Pipeline versions.} Short names are used in tables.}\label{tab:versions}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\centering\arraybackslash}p{0.08\textwidth}L}
+\toprule
+Version & Short & What it is \\
+\midrule
+Baseline & B & First frozen pipeline, developed on the 12 core trials \\
+Confounding-adjusted & CA & Baseline plus standard severity covariates, multiple imputation, overlap trimming and daily censoring weights, aimed at confounding by indication \\
+Baseline, crash-fixed & B-fix & Baseline with three software crash fixes only \\
+Confounding-adjusted, crash-fixed & CA-fix & Confounding-adjusted with the same three fixes only \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{table}[t]
 \centering\small
 \caption{\textbf{Pipeline versions on the 8 held-out trials that met S8.}}\label{tab:cmp-versions}
 \begin{tabular}{lcc}
 \toprule
- & v1 & v2 \\
+ & Baseline (B) & Confounding-adjusted (CA) \\
 \midrule
 Specificity (refused when not emulable) & 6/6 & 5/6 \\
 Sensitivity (emulated when emulable) & 1/2 & 1/2 \\
@@ -99,6 +114,6 @@ Standardized-difference agreement & 0/8 & 2/8 \\
 
 \textbf{Interpretation.}
 \begin{itemize}[nosep]
-  \item \textbf{More agreement, one fewer correct refusal.} Version~2 raised agreement from 0/8 to 2/8 (exact McNemar $p = 0.5$) but lost one correct refusal. One of its two agreements is that wrong pass (\S\ref{sec:examples}).
-  \item \textbf{Why agreement alone misleads.} Judged by agreement, v2 is better; judged by decisions, it is slightly worse. This is the reason \sys{} reports both, and the per-trial path behind each.
+  \item \textbf{More agreement, one fewer correct refusal.} The confounding-adjusted pipeline raised agreement from 0/8 to 2/8 (exact McNemar $p = 0.5$) but lost one correct refusal. One of its two agreements is that wrong pass (\S\ref{sec:examples}).
+  \item \textbf{Why agreement alone misleads.} Judged by agreement, the confounding-adjusted pipeline is better; judged by decisions, it is slightly worse. This is the reason \sys{} reports both, and the per-trial path behind each.
 \end{itemize}

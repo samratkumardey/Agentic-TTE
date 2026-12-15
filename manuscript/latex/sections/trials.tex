@@ -1,0 +1,108 @@
+\subsection{Trial Selection}\label{sec:eval-trials}
+
+\textbf{Why 10 trials first.} Protocol drafting was first tested on the 10 MIMIC-IV acute-care trials used by EmulatRx~\citep{emulatrx2026}, so the Trialist could be compared with prior work on the same inputs (four model configurations, two replicates).
+\begin{itemize}[nosep]
+  \item \textbf{Not an outcome benchmark:} only 2 of these 10 trials have a published effect estimate. One of them is ASCEND-HF, whose outcome includes rehospitalization, which MIMIC-IV cannot follow.
+  \item \textbf{So a new set was chosen} for emulation with RCT agreement, by a pre-registered rule.
+\end{itemize}
+
+\textbf{The selection rule.} The rule (SCORING R3) was fixed before any trial was emulated:
+\begin{itemize}[nosep]
+  \item \textbf{Search.} ClinicalTrials.gov (API v2) was searched once, with a second, wider wave, on 2026-10-27. Filters: interventional, randomized, completed, adults, enrolment of at least 100, and a critical-care condition or keyword.
+  \item \textbf{Other candidates.} The 10 drafting trials and named candidates were added.
+  \item \textbf{Screening.} Every candidate was screened against eight criteria (S1--S8):
+  \begin{itemize}[nosep]
+    \item S1, S3: a randomized parallel design in adult inpatients.
+    \item S2: a published primary estimate with a 95\% CI.
+    \item S4: intervention and comparator observable as a drug or procedure, or its absence.
+    \item S5: no strategies defined by a physiological target.
+    \item S6, S7: a primary outcome fully ascertainable in MIMIC-IV.
+    \item S8: at least 50 patients per arm and 20 pooled events, checked later at the gate.
+  \end{itemize}
+  \item \textbf{Selection.} If more than 30 trials passed, the 30 largest by enrolment would be kept. Each pipeline feature had to have at least 3 trials (F1--F7, e.g.\ a placebo comparator, an active comparator, a procedure, a timing strategy, a composite or laboratory outcome, a non-28-day horizon).
+\end{itemize}
+Enrolment and features are known before any result, so the choice could not depend on agreement.
+
+\textbf{From 2{,}309 candidates to 22 trials} (Table~\ref{tab:flow}). 29 trials passed every criterion. The investigator then checked each published estimate against the full paper, and 22 were verified.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Trial selection flow} (pre-registered rule, before any MIMIC-IV estimate).}\label{tab:flow}
+\begin{tabular}{lr}
+\toprule
+Step & Trials \\
+\midrule
+Candidates (two registry waves, the 10 drafting trials, named candidates) & 2{,}309 \\
+\quad Not randomized parallel (S1) & $-95$ \\
+\quad No published primary estimate with a 95\% CI (S2) & $-531$ \\
+\quad Not adult inpatients (S3) & $-286$ \\
+\quad Treatment not observable in structured data (S4) & $-842$ \\
+\quad Outcome not ascertainable (S6, S7) & $-464$ \\
+\quad Exploratory (dynamic strategies), uncertain, conditional or secondary & $-62$ \\
+Primary set, all selected (cap 30) & 29 \\
+\quad Published estimate not verified against the full paper & $-7$ \\
+Trials with a verified estimate & 22 \\
+\quad Core (development) set & 12 \\
+\quad Held-out set & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% eval/reference/replay_selection.json (flow), SCORING Phase 3 changelog items 1-13
+
+\textbf{Why 12 core and 10 held out.} The 22 trials were split by a second pre-registered, outcome-blind rule (SCORING items 11 and 13).
+\begin{itemize}[nosep]
+  \item \textbf{The cap of 12.} Twelve trials were the most for which the investigator could write reference protocols and verify estimates by hand.
+  \item \textbf{Significant trials first.} Trials whose published 95\% CI excludes the null entered the core first, up to 6, because two null results agree too easily for a benchmark made mostly of null trials to reveal errors. Five such trials existed.
+  \item \textbf{Then coverage.} The feature-coverage rule filled the core to 12.
+  \item \textbf{Held out.} The other 10 trials with a verified estimate became the held-out set. No pipeline version ran on them until the confounding-adjusted pipeline was frozen.
+\end{itemize}
+The published results were public before selection, so a rule based on them cannot depend on our emulations.
+
+\textbf{Time window.} The search had no date limit: it took every trial completed and registered by the search date. The 22 selected trials span:
+\begin{itemize}[nosep]
+  \item \textbf{registry completion:} December 2005 (CATS) to September 2025 (RSI);
+  \item \textbf{primary publication:} 2007 to 2026.
+\end{itemize}
+MIMIC-IV 3.1 records admissions from 2008 to 2022, so most trials ran during the years the database covers. Some trials' practice may differ from the database's. \pending{confirm the MIMIC-IV 3.1 admission years against its release notes}
+
+\textbf{The trials.} Table~\ref{tab:trials} lists the 22 trials, each with the question it tested, its primary outcome and its published result.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}}
+\caption{\textbf{The 22 emulated trials.} Set: C$^\ast$ core, significant published result; C core; H held out. Results as published, in the trial's orientation (first-named strategy vs second).}\label{tab:trials}\\
+\toprule
+Trial (registry) & Question tested & Primary outcome & Published result (95\% CI) & Set \\
+\midrule
+\endfirsthead
+\toprule
+Trial (registry) & Question tested & Primary outcome & Published result (95\% CI) & Set \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ACURASYS~\citep{trial_acurasys} NCT00299650 & Early severe ARDS: cisatracurium for 48 h vs placebo & Death, 90 d & HR 0.68 (0.48--0.98) & C$^\ast$ \\
+CRISTAL~\citep{trial_cristal} NCT00318942 & Hypovolaemic shock: colloids vs crystalloids for resuscitation & Death, 28 d & RR 0.96 (0.88--1.04) & C \\
+APROCCHSS~\citep{trial_aprocchss} NCT00625209 & Septic shock: hydrocortisone plus fludrocortisone vs placebo & Death, 90 d & RR 0.88 (0.78--0.99) & C$^\ast$ \\
+CHEST~\citep{trial_chest} NCT00935168 & ICU fluid resuscitation: 6\% hydroxyethyl starch vs saline & Death, 90 d & RR 1.06 (0.96--1.18) & C \\
+ADRENAL~\citep{trial_adrenal} NCT01448109 & Ventilated septic shock: hydrocortisone infusion vs placebo & Death, 90 d & OR 0.95 (0.82--1.10) & C \\
+HYDRAREA~\citep{trial_hydrarea} NCT01636089 & ICU patients receiving contrast: saline vs bicarbonate to prevent kidney injury & Contrast-associated AKI, 72 h & RD $-1.8$ pts ($-12.3$ to 8.9) & C \\
+BICAR-ICU~\citep{trial_bicaricu} NCT02476253 & Severe metabolic acidaemia: sodium bicarbonate vs no bicarbonate & Death by day 28 or organ failure at day 7 & RD $-5.5$ pts ($-15.2$ to 4.2) & C \\
+CAPE COD~\citep{trial_capecod} NCT02517489 & Severe community-acquired pneumonia: hydrocortisone vs placebo & Death, 28 d & RD $-5.6$ pts ($-9.6$ to $-1.7$) & C$^\ast$ \\
+STARRT-AKI~\citep{trial_starrtaki} NCT02568722 & Severe AKI: accelerated vs standard start of renal replacement therapy & Death, 90 d & RR 1.00 (0.93--1.09) & C \\
+EvK~\citep{trial_evk} NCT02643381 & Emergency intubation: etomidate vs ketamine & Survival, 7 d & RD $-7.8$ pts ($-13.0$ to $-2.4$) & C$^\ast$ \\
+ECLS-SHOCK~\citep{trial_eclsshock} NCT03637205 & Infarct-related cardiogenic shock: extracorporeal life support vs usual care & Death, 30 d & RR 0.98 (0.80--1.19) & C \\
+LOVIT~\citep{trial_lovit} NCT03680274 & Sepsis on vasopressors: intravenous vitamin C vs placebo & Death or persistent organ dysfunction, 28 d & RR 1.21 (1.04--1.40) & C$^\ast$ \\
+\midrule
+SUP-ICU~\citep{trial_supicu} NCT02467621 & ICU patients at risk of GI bleeding: pantoprazole vs placebo & Death, 90 d & RR 1.02 (0.91--1.13) & H \\
+RSI~\citep{trial_rsi} NCT05277896 & Emergency intubation of critically ill adults: ketamine vs etomidate & In-hospital death, 28 d & RD $-0.8$ pts ($-4.5$ to 2.9) & H \\
+SOAP II~\citep{trial_soap2} NCT00314704 & Shock: dopamine vs norepinephrine as first vasopressor & Death, 28 d & OR 1.17 (0.97--1.42) & H \\
+VIOLET~\citep{trial_violet} NCT03096314 & Vitamin D-deficient critically ill: early high-dose vitamin D$_3$ vs placebo & Death, 90 d & RD 2.9 pts ($-2.1$ to 7.9) & H \\
+ROSE~\citep{trial_rose} NCT02509078 & Moderate--severe ARDS: early cisatracurium with deep sedation vs usual care & In-hospital death, 90 d & RD $-0.3$ pts ($-6.4$ to 5.9) & H \\
+BICARICU-2~\citep{trial_bicaricu2} NCT04010630 & Severe metabolic acidaemia with kidney injury: bicarbonate vs no bicarbonate & Death, 90 d & RD 0.4 pts ($-7.2$ to 8.0) & H \\
+Lyu et al.~\citep{trial_hat} NCT03872011 & Septic shock: hydrocortisone, vitamin C and thiamine vs placebo & Death, 90 d & HR 1.08 (0.80--1.46) & H \\
+CATS~\citep{trial_cats} NCT00148278 & Septic shock: norepinephrine plus dobutamine vs epinephrine & Death, 28 d & RR 0.86 (0.65--1.14) & H \\
+DESIRE~\citep{trial_desire} NCT01760967 & Ventilated sepsis: dexmedetomidine vs no dexmedetomidine & Death, 28 d & HR 0.69 (0.38--1.22) & H \\
+Tongyoo et al.~\citep{trial_tongyoo} NCT01284452 & Sepsis-associated ARDS: hydrocortisone vs placebo & Death, 28 d & HR 0.80 (0.46--1.41) & H \\
+\end{longtable}
+}
+% eval/reference/replay_reference_values.json (values verified by the investigator, 2026-10-27)

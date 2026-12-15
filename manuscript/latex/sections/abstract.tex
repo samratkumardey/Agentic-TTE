@@ -12,11 +12,11 @@ Its parts:
 We organize the framework and its evaluation after the taxonomy of agentic adaptation: the models are frozen, and adaptation happens in tools and skills. The evaluation covers:
 \begin{itemize}[nosep,leftmargin=*]
   \item \textbf{Verifiable execution:} planted effects were recovered, 10 of 10 injected design faults were caught, and compiled criteria agreed with validated MIMIC-IV definitions ($\kappa$ 0.72--1.00).
-  \item \textbf{Holistic utility:} on held-out trials the pipeline refused 6 of 6 (v1) and 5 of 6 (v2) trials a clinician judged not emulable, each with a recorded reason.
-  \item \textbf{Behaviour across versions:} versions 1, 2 and 2.1 were compared on the same held-out trials, and a no-change check confirmed the software fixes.
+  \item \textbf{Holistic utility:} on held-out trials the pipeline refused 6 of 6 (baseline pipeline) and 5 of 6 (confounding-adjusted pipeline) trials a clinician judged not emulable, each with a recorded reason.
+  \item \textbf{Behaviour across versions:} the baseline and confounding-adjusted pipelines, and their crash-fixed versions, were compared on the same held-out trials, and a no-change check confirmed the software fixes.
   \item \textbf{Cost, safety and alignment.}
 \end{itemize}
-In all, 22 critical-care trials were emulated on MIMIC-IV, 12 for development and 10 held out until the pipeline was frozen. Agreement with published trials, kept as a secondary benchmark, was low: core 1/11, and held-out 0/8 for v1 and 2/8 for v2. It mainly reflected which trials the data could support.
+In all, 22 critical-care trials were emulated on MIMIC-IV, 12 for development and 10 held out until the pipeline was frozen. Agreement with published trials, kept as a secondary benchmark, was low: core 1/11, and held-out 0/8 for the baseline and 2/8 for the confounding-adjusted pipeline. It mainly reflected which trials the data could support.
 
 These results suggest that a data-gated, rule-routed agent framework can emulate trials transparently and refuse, with stated reasons, those its data cannot support. Those are the properties that carry to new trials and databases.
 

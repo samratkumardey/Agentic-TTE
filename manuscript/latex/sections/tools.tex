@@ -17,7 +17,7 @@ It then describes the framework's memory (\S\ref{sec:memory}) and its skills, th
   \item Each candidate records how it was found.
   \item Concept identifiers never come from a model.
 \end{itemize}
-In the autonomous arm, concepts are chosen by fixed rules from whole-database record counts and name matches, never by arm or outcome. Version~2 adds a standard set of severity covariates.
+In the autonomous arm, concepts are chosen by fixed rules from whole-database record counts and name matches, never by arm or outcome. The confounding-adjusted pipeline adds a standard set of severity covariates.
 
 \textbf{Compiler.} The compiler (Algorithm~\ref{alg:compile}) renders each criterion as a common table expression of boolean columns. The attrition table can therefore show each criterion's effect. Eligibility respects the time-zero guard (Eq.~\ref{eq:guard}).
 
@@ -133,7 +133,7 @@ followed by a weighted Cox model with robust standard errors.
   \item the E-value~\citep{vanderweele2017}.
 \end{itemize}
 
-\textbf{Version~2.} The primary analysis pools $M=20$ imputations of missing covariates by Rubin's rules~\citep{rubin1987}:
+\textbf{Confounding-adjusted pipeline.} The primary analysis pools $M=20$ imputations of missing covariates by Rubin's rules~\citep{rubin1987}:
 \begin{equation}
   \bar\theta = \frac{1}{M}\sum_m \hat\theta_m, \qquad T = \bar U + \left(1+\tfrac{1}{M}\right) B,
 \end{equation}
