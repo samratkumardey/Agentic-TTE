@@ -54,8 +54,9 @@ def _dur(d: dict | None) -> str:
     return f"{amount} {d.get('unit')}{'s' if amount != 1 else ''}"
 
 
-def summarise(p: dict, status: str | None = None) -> dict:
-    """One trial's design, element by element, from a protocol dict."""
+def summarise(p: dict, status: str | None = None, spec: dict | None = None) -> dict:
+    """One trial's design, element by element, from a protocol dict and, when the run reached
+    concept review, the compile spec it used (time zero as compiled)."""
     arms = p.get("treatment_strategies") or []
 
     def arm(a: dict) -> str:
@@ -68,7 +69,16 @@ def summarise(p: dict, status: str | None = None) -> dict:
     out = next((o for o in p.get("outcomes") or [] if o.get("primary")), None) or {}
     plan = p.get("analysis_plan") or {}
     conf = (p.get("assignment") or {}).get("confounders") or []
-    graces = sorted({_dur(a.get("grace_period")) for a in arms})
+    def graces(comparator: bool) -> str:
+        return ", ".join(sorted({_dur(a.get("grace_period")) for a in arms
+                                 if bool(a.get("is_comparator")) == comparator})) or "–"
+
+    tz_text, tz_origin = tz.get("anchor_event"), tz.get("origin")
+    if spec and spec.get("time_zero"):  # the time zero the compiler used (tz-v1 or reviewed)
+        note = (spec["time_zero"].get("note") or "").split(": ", 1)
+        tz_origin = "rule" if note[0].startswith("tz-") else "reviewer"
+        after = [e.get("note") or "" for e in spec.get("time_zero_after") or []]
+        tz_text = f"first {note[-1]}" + (f", then {'; '.join(after)}" if after else "")
     return {
         "nct_id": (p.get("source") or {}).get("nct_id"),
         "status": status,
@@ -76,10 +86,12 @@ def summarise(p: dict, status: str | None = None) -> dict:
         "comparator": [arm(a) for a in arms if a.get("is_comparator")],
         "inclusion": sum(e.get("kind") == "inclusion" for e in elig),
         "exclusion": sum(e.get("kind") == "exclusion" for e in elig),
-        "time_zero": tz.get("anchor_event"),
-        "time_zero_origin": tz.get("origin"),
-        "grace_period": graces,
-        "horizon": _dur(fu.get("horizon") or out.get("horizon")),
+        "time_zero": tz_text,
+        "time_zero_origin": tz_origin,
+        "time_zero_protocol": tz.get("anchor_event"),
+        "grace_period": f"{graces(False)} vs {graces(True)}",
+        # the compiler's order: the primary outcome's horizon, then follow_up's
+        "horizon": _dur(out.get("horizon") or fu.get("horizon")),
         "outcome": out.get("name"),
         "contrast": p.get("causal_contrast"),
         "estimand": plan.get("estimand"),
@@ -109,7 +121,7 @@ def to_tex(rows: list[dict], names: dict[str, str]) -> str:
             f"{_tex('; '.join(r['treatment']), 60)} vs {_tex('; '.join(r['comparator']), 60)}",
             f"{r['inclusion']} incl., {r['exclusion']} excl.",
             f"{_tex(r['time_zero'], 110)} ({_tex(r['time_zero_origin'])})",
-            _tex(", ".join(r["grace_period"])),
+            _tex(r["grace_period"]),
             f"{_tex(r['outcome'], 50)}, {_tex(r['horizon'])}",
             f"{_tex(r['contrast'])}; {_tex(r['estimand'])}; {r['confounders']} confounders",
         ]) + " \\\\")
@@ -131,15 +143,15 @@ def main(argv: list[str]) -> int:
     from emulability import LABELS  # the trial list with acronyms (as the ledger uses)
 
     lab = json.loads(LABELS.read_text(encoding="utf-8")) if LABELS.exists() else {}
-    names = {**PAPER_NAMES, **{t["nct_id"]: t["acronym"] for t in lab.get("trials", [])
-                               if t.get("acronym")}}
+    names = {**{t["nct_id"]: t["acronym"] for t in lab.get("trials", []) if t.get("acronym")},
+             **PAPER_NAMES}  # the manuscript's names win
     rows = []
     for d in sorted(x for x in run.iterdir() if x.is_dir()):
         st = final_state(d)
         if not st or not st.get("protocol"):
             rows.append({"nct_id": d.name, "status": "no protocol in the checkpoint"})
             continue
-        rows.append(summarise(st["protocol"], st.get("status")))
+        rows.append(summarise(st["protocol"], st.get("status"), st.get("spec")))
     good = [r for r in rows if "treatment" in r]
     out.mkdir(parents=True, exist_ok=True)
     (out / f"designs_{run.name}.json").write_text(json.dumps(rows, indent=2), "utf-8")
