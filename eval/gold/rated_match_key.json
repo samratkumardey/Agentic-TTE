@@ -1,0 +1,3311 @@
+{
+  "seed": 20261215,
+  "run": "exit-H100-final",
+  "rows": {
+    "1": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "worsening chronic heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated CHF [Condition]",
+        "inotropic agent [Drug]",
+        "vasodilator [Drug]",
+        "signs of cardiac shock [Observation]"
+      ]
+    },
+    "2": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "I2",
+      "gold": "septic shock [Condition]; time x_within_t_before_y 12 hour (time_zero)",
+      "model": [
+        "septic shock [Condition]; value Onset; time x_within_t_after_y 12 hour (time_zero)"
+      ]
+    },
+    "3": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "band neutrophil percentage [Measurement]; value > 10.0 %",
+      "model": [
+        "body temperature [Measurement]; value between 36.0 to 38.0 degreesC",
+        "pulse rate [Measurement]; value > 90.0 per minute",
+        "breath rate [Measurement]; value > 20.0 per minute",
+        "white blood cell count [Measurement]; value > 12000.0 per microliter",
+        "white blood cell count [Measurement]; value < 4000.0 per microliter",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "4": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E2",
+      "gold": "corticosteroid [Drug]; value >= 1.0 mg/kg; time cumulative_duration 1 month (time_zero)",
+      "model": [
+        "corticosteroids [Drug]; value >= 1.0 mg/kg",
+        "corticosteroid dose [Measurement]; value >= 1.0 mg/kg",
+        "corticosteroid intake duration [Measurement]; value > 1.0 month"
+      ]
+    },
+    "5": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "E1",
+      "gold": "dialysis [Procedure]",
+      "model": [
+        "renal failure [Condition]; time x_at_time_of_y (in dialysis)"
+      ]
+    },
+    "6": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT02856698",
+      "cid": "E1",
+      "gold": "liver disease [Condition]; value severe",
+      "model": [
+        "severe liver disease [Condition]"
+      ]
+    },
+    "7": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "intravenous therapy [Procedure]",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "acute decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Drug]",
+        "orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "8": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "cardiac valvular stenosis [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "history of cardiac valvular stenosis [Condition]",
+        "history of restrictive cardiomyopathy [Condition]",
+        "history of hypertrophic cardiomyopathy [Condition]",
+        "history of pericardial tamponade [Condition]"
+      ]
+    },
+    "9": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E2",
+      "gold": "signs of infection [Condition]",
+      "model": [
+        "sign of infection [Observation]"
+      ]
+    },
+    "10": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "septic shock [Condition]",
+      "model": [
+        "sepsis [Condition]; value > 2.0 mmol/L",
+        "vasopressor [Drug]; value > 2.0 mmol/L",
+        "mean arterial pressure [Measurement]; value > 2.0 mmol/L"
+      ]
+    },
+    "11": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E5",
+      "gold": "diabetes mellitus [Condition]; value Poor controlled",
+      "model": [
+        "poor controlled diabetes mellitus [Condition]; value Poor controlled diabetes mellitus"
+      ]
+    },
+    "12": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "chest radiography [Procedure]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "13": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]",
+      "model": [
+        "hospitalized [Visit]; time x_at_time_of_y (hospitalized for the management of acute decompensated heart failure (ADHF))",
+        "acute decompensated heart failure [Condition]; time x_at_time_of_y (hospitalized for the management of acute decompensated heart failure (ADHF))",
+        "diagnosed with acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalized for another reason)"
+      ]
+    },
+    "14": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E2",
+      "gold": "corticosteroid [Drug]; value High-dose",
+      "model": [
+        "steroid therapy [Drug]; value high-dose"
+      ]
+    },
+    "15": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E5",
+      "gold": "hypertension [Condition]; value Persistent, uncontrolled",
+      "model": [
+        "hypertension [Condition]"
+      ]
+    },
+    "16": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E6",
+      "gold": "interhospital transfer [Visit]",
+      "model": [
+        "transferred from another hospital [Observation]"
+      ]
+    },
+    "17": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "acute decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Drug]",
+        "orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "18": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "hypertrophic cardiomyopathy [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "cardiac valvular stenosis [Condition]",
+        "restrictive cardiomyopathy [Condition]",
+        "hypertrophic cardiomyopathy [Condition]",
+        "pericardial tamponade [Condition]"
+      ]
+    },
+    "19": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea with minimal activity [Condition]",
+      "model": [
+        "dyspnea [Condition]",
+        "dyspnea [Condition]; time x_at_time_of_y (rest)",
+        "dyspnea [Condition]; time x_at_time_of_y (minimal activity)"
+      ]
+    },
+    "20": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "worsening chronic heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated CHF [Condition]",
+        "receiving intravenous therapy [Procedure]",
+        "Inotropic [Drug]",
+        "vasodilator [Drug]",
+        "signs of cardiac shock [Condition]"
+      ]
+    },
+    "21": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E3",
+      "gold": "contraindication to glucocorticoids [Observation]",
+      "model": [
+        "contraindication to glucocorticoid use [Condition]"
+      ]
+    },
+    "22": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "abdominal discomfort due to mesenteric congestion [Condition]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "23": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "sex [Demographic]; value females",
+      "model": [
+        "pregnancy [Condition]; value negative"
+      ]
+    },
+    "24": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "sex [Demographic]; value females",
+      "model": [
+        "sex [Demographic]"
+      ]
+    },
+    "25": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E4",
+      "gold": "hypertension [Condition]; value Poor controlled",
+      "model": [
+        "poor controlled hypertension [Observation]"
+      ]
+    },
+    "26": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E3",
+      "gold": "immunosuppression [Condition]",
+      "model": [
+        "Immunosuppression [Observation]"
+      ]
+    },
+    "27": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E3",
+      "gold": "unlikely survival to hospital discharge [Observation]",
+      "model": [
+        "end-stage underlying disease [Condition]",
+        "unlikely to survive to hospital discharge [Observation]; value unlikely to survive to hospital discharge"
+      ]
+    },
+    "28": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine relative to preoperative baseline [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "acute kidney injury [Condition]",
+        "serum creatinine [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (post-operative)",
+        "serum creatinine [Measurement]; value > 1.5 preoperative serum creatinine value; time x_within_t_after_y 12 hour (post-operative)"
+      ]
+    },
+    "29": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "I1",
+      "gold": "indication for continuous renal replacement therapy [Observation]",
+      "model": [
+        "CRRT indications [Observation]",
+        "RIFLE criteria [Observation]"
+      ]
+    },
+    "30": {
+      "arms": [
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E1",
+      "gold": "systemic corticosteroid [Drug]; time x_within_t_before_y 3 month (septic shock)",
+      "model": [
+        "systemic corticosteroid therapy [Drug]; time x_within_t_before_y 3 month (septic shock)"
+      ]
+    },
+    "31": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E3",
+      "gold": "end-stage disease [Condition]",
+      "model": [
+        "end-stage underlying disease [Condition]",
+        "unlikely to survive to hospital discharge [Observation]"
+      ]
+    },
+    "32": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E4",
+      "gold": "macrolide [Drug]; value empiric antimicrobial therapy",
+      "model": [
+        "macrolide [Drug]"
+      ]
+    },
+    "33": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "abdominal discomfort due to mesenteric congestion [Condition]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "34": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "carbon dioxide partial pressure [Measurement]; value < 32.0 mmHg",
+      "model": [
+        "partial pressure of carbon dioxide [Measurement]; value < 32.0 mmHg",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "35": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E2",
+      "gold": "corticosteroid [Drug]; value >= 1.0 mg/kg; time cumulative_duration 1 month (time_zero)",
+      "model": [
+        "corticosteroids [Drug]; value >= 1.0 mg/kg",
+        "prednisone [Drug]; value = 1.0 mg/kg",
+        "intake [Observation]"
+      ]
+    },
+    "36": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "orthopnea [Condition]; value > 2.0 pillows; time x_before_y (time_zero)",
+      "model": [
+        "dyspnea at rest [Observation]",
+        "intravenous therapy [Drug]",
+        ">2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "37": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E3",
+      "gold": "neutrophil count [Measurement]; value < 500.0 /μl",
+      "model": [
+        "neutropenia [Condition]; value < 500.0 neutrophils/μl"
+      ]
+    },
+    "38": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E8",
+      "gold": "anticipated death from preexisting disease [Observation]; time x_within_t_after_y 90 day (time_zero)",
+      "model": [
+        "death from a preexisting disease [Condition]; value Anticipated; time x_within_t_after_y 90 day (time_zero)"
+      ]
+    },
+    "39": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E3",
+      "gold": "end-stage disease [Condition]",
+      "model": [
+        "end-stage underlying disease [Condition]",
+        "unlikely to survive to hospital discharge [Observation]; value unlikely to survive to hospital discharge"
+      ]
+    },
+    "40": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "vasopressor [Drug]",
+      "model": [
+        "septic shock [Condition]; time x_within_t_before_y 24 hour (time_zero)",
+        "vasopressor [Drug]; value >= 65.0 mmHg"
+      ]
+    },
+    "41": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E5",
+      "gold": "glucose-6-phosphate dehydrogenase deficiency [Condition]",
+      "model": [
+        "glucose-6 phosphate dehydrogenase deficiency [Observation]"
+      ]
+    },
+    "42": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E1",
+      "gold": "human immunodeficiency virus infection [Condition]",
+      "model": [
+        "HIV infection [Condition]; value Presence of HIV infection"
+      ]
+    },
+    "43": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E3",
+      "gold": "unlikely survival to hospital discharge [Observation]",
+      "model": [
+        "end-stage underlying disease [Condition]",
+        "unlikely to survive to hospital discharge [Observation]"
+      ]
+    },
+    "44": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E5",
+      "gold": "acute stroke [Condition]",
+      "model": [
+        "acute stroke [Condition]; time x_at_time_of_y (primary admission)",
+        "acute coronary syndrome [Condition]; time x_at_time_of_y (primary admission)",
+        "active gastrointestinal bleed [Condition]; time x_at_time_of_y (primary admission)",
+        "burn [Condition]; time x_at_time_of_y (primary admission)",
+        "trauma [Condition]; time x_at_time_of_y (primary admission)"
+      ]
+    },
+    "45": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "pulse rate [Measurement]; value > 90.0 /min",
+      "model": [
+        "body temperature [Measurement]; value between 36.0 to 38.0 degreesC",
+        "pulse rate [Measurement]; value > 90.0 per minute",
+        "breath rate [Measurement]; value > 20.0 per minute",
+        "white blood cell count [Measurement]; value > 12000.0 per microliter",
+        "white blood cell count [Measurement]; value < 4000.0 per microliter",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "46": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I1",
+      "gold": "gram-negative bacteremia [Condition]",
+      "model": [
+        "bacteremia [Condition]",
+        "Gram-negative bacteria [Observation]",
+        "primary [Observation]",
+        "secondary [Observation]"
+      ]
+    },
+    "47": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E8",
+      "gold": "anticipated death from preexisting disease [Observation]; time x_within_t_after_y 90 day (time_zero)",
+      "model": [
+        "anticipated death [Observation]; time x_within_t_after_y 90 day (time_zero)",
+        "preexisting disease [Condition]; time x_within_t_after_y 90 day (time_zero)"
+      ]
+    },
+    "48": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "band neutrophil percentage [Measurement]; value > 10.0 %",
+      "model": [
+        "partial pressure of carbon dioxide [Measurement]; value < 32.0 mmHg",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "49": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E1",
+      "gold": "hypotension risk [Observation]; value high risk",
+      "model": [
+        "hypotension [Condition]; value high risk for",
+        "low blood pressure [Condition]; value high risk for"
+      ]
+    },
+    "50": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E7",
+      "gold": "sepsis [Condition]; value > 1.0 episode; time x_at_time_of_y (hospital admission)",
+      "model": [
+        "sepsis [Condition]; value > 1.0 episode; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "51": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E8",
+      "gold": "anticipated death from preexisting disease [Observation]; time x_within_t_after_y 90 day (time_zero)",
+      "model": [
+        "death [Condition]; time x_within_t_after_y 90 day (time_zero)",
+        "preexisting disease [Condition]"
+      ]
+    },
+    "52": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E2",
+      "gold": "corticosteroid [Drug]; value High-dose",
+      "model": [
+        "steroid therapy [Drug]; value High-dose"
+      ]
+    },
+    "53": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "mean arterial pressure [Measurement]; value >= 65.0",
+      "model": [
+        "sepsis [Condition]; value > 2.0 mmol/L",
+        "vasopressor [Drug]; value > 2.0 mmol/L",
+        "mean arterial pressure [Measurement]; value > 2.0 mmol/L"
+      ]
+    },
+    "54": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E3",
+      "gold": "dialysis [Procedure]; time x_before_y (time_zero)",
+      "model": [
+        "dialysis history [Observation]"
+      ]
+    },
+    "55": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "white blood cell count [Measurement]; value < 4000.0 /μl",
+      "model": [
+        "body temperature [Measurement]; value between 36.0 to 38.0 degreesC",
+        "pulse rate [Measurement]; value > 90.0 per minute",
+        "breath rate [Measurement]; value > 20.0 per minute",
+        "white blood cell count [Measurement]; value > 12000.0 per microliter",
+        "white blood cell count [Measurement]; value < 4000.0 per microliter",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "56": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E2",
+      "gold": "acute coronary syndrome [Condition]; value primary diagnosis",
+      "model": [
+        "acute coronary syndrome [Condition]; time x_at_time_of_y (primary diagnosis)"
+      ]
+    },
+    "57": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "septic shock [Condition]",
+      "model": [
+        "sepsis [Condition]",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "58": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "hospitalization [Visit]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "59": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I1",
+      "gold": "hospitalization [Visit]",
+      "model": [
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalization for another reason)"
+      ]
+    },
+    "60": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03258684",
+      "cid": "I1",
+      "gold": "septic shock [Condition]",
+      "model": [
+        "primary diagnosis of sepsis [Condition]; value based on the 2016 the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)",
+        "primary diagnosis of septic shock [Condition]; value based on the 2016 the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)",
+        "procalcitonin (PCT) level [Measurement]; value >= 2.0 ng/mL"
+      ]
+    },
+    "61": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "E1",
+      "gold": "history of dialysis [Observation]",
+      "model": [
+        "dialysis [Procedure]; time x_before_y (time_zero)"
+      ]
+    },
+    "62": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E4",
+      "gold": "CD4 lymphocyte count [Measurement]; value < 50.0 /µL",
+      "model": [
+        "CD4 count [Measurement]; value < 50.0 per microliter"
+      ]
+    },
+    "63": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "dyspnea (difficulty breathing) at rest [Observation]",
+        "dyspnea with minimal activity [Observation]"
+      ]
+    },
+    "64": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "I1",
+      "gold": "indication for continuous renal replacement therapy [Observation]",
+      "model": [
+        "CRRT indications for acute kidney injury (RIFLE criteria) [Condition]"
+      ]
+    },
+    "65": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E5",
+      "gold": "diabetes mellitus [Condition]; value Poor controlled",
+      "model": [
+        "diabetes mellitus [Condition]",
+        "poorly controlled [Observation]"
+      ]
+    },
+    "66": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E4",
+      "gold": "macrolide [Drug]; value empiric antimicrobial therapy",
+      "model": [
+        "macrolide [Drug]",
+        "infection making the patient eligible for the study [Condition]"
+      ]
+    },
+    "67": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine increase [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "condition [Condition]",
+        "Acute Kidney Injury [Condition]",
+        "serum creatinine [Measurement]; value > 0.3 mg/dL",
+        "serum creatinine [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (surgery)"
+      ]
+    },
+    "68": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I1",
+      "gold": "cardiac surgery [Procedure]",
+      "model": [
+        "cardiac surgery [Procedure]; time x_before_y (time_zero)"
+      ]
+    },
+    "69": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "sex [Demographic]; value females",
+      "model": [
+        "sex [Demographic]; value negative serum HCG",
+        "serum hcg [Measurement]; value negative serum HCG"
+      ]
+    },
+    "70": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "I2",
+      "gold": "septic shock [Condition]; time x_within_t_before_y 12 hour (time_zero)",
+      "model": [
+        "onset of septic shock [Condition]; time x_within_t_before_y 12 hour (time_zero)"
+      ]
+    },
+    "71": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E3",
+      "gold": "neutrophil count [Measurement]; value < 500.0 /μl",
+      "model": [
+        "neutrophils [Measurement]; value < 500.0 /μl"
+      ]
+    },
+    "72": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E8",
+      "gold": "anticipated death from preexisting disease [Observation]; time x_within_t_after_y 90 day (time_zero)",
+      "model": [
+        "anticipated death from a preexisting disease [Observation]; value as determined by the enrolling physician; time x_within_t_after_y 90 day (time_zero)"
+      ]
+    },
+    "73": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "pericardial tamponade [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "cardiac valvular stenosis [Condition]",
+        "restrictive cardiomyopathy [Condition]",
+        "hypertrophic cardiomyopathy [Condition]",
+        "pericardial tamponade [Condition]"
+      ]
+    },
+    "74": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E5",
+      "gold": "diabetes mellitus [Condition]; value Poor controlled",
+      "model": [
+        "poor controlled diabetes mellitus [Condition]"
+      ]
+    },
+    "75": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "intensive care unit admission [Visit]; time x_within_t_before_y 24 hour (time_zero)",
+      "model": [
+        "septic shock [Condition]; time x_within_t_after_y 24 hour (admission to the ICU)",
+        "vasopressor [Drug]; value required",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "76": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E4",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnancy [Observation]"
+      ]
+    },
+    "77": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "fluid resuscitation [Procedure]; value adequate fluid resuscitation",
+      "model": [
+        "sepsis [Condition]",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "78": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E8",
+      "gold": "corticosteroid [Drug]; value off-label treatment with corticosteroids for an indication other than sepsis",
+      "model": [
+        "corticosteroids [Drug]",
+        "off-label treatment [Observation]",
+        "indication other than sepsis [Observation]"
+      ]
+    },
+    "79": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E6",
+      "gold": "interhospital transfer [Visit]",
+      "model": [
+        "transfer [Procedure]"
+      ]
+    },
+    "80": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E8",
+      "gold": "vasopressor [Drug]; value > 24.0 hour; time cumulative_duration 24 hour (time_zero)",
+      "model": [
+        "vasopressor [Drug]; time x_before_y (time_zero)",
+        "vasopressor [Drug]; value > 24.0 hour"
+      ]
+    },
+    "81": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine relative to preoperative baseline [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "Acute Kidney Injury [Condition]",
+        "serum creatinine >0.3 mg/dL [Measurement]; time x_within_t_after_y 12 hour (post-operative)",
+        "serum creatinine >150% preoperative [Measurement]; time x_within_t_after_y 12 hour (post-operative)"
+      ]
+    },
+    "82": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I1",
+      "gold": "gram-negative bacteremia [Condition]",
+      "model": [
+        "primary bacteremia by Gram-negative bacteria [Condition]"
+      ]
+    },
+    "83": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E1",
+      "gold": "hypotension risk [Observation]; value high risk",
+      "model": [
+        "high risk for hypotension [Observation]"
+      ]
+    },
+    "84": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "85": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E7",
+      "gold": "sepsis [Condition]; value > 1.0 episode; time x_at_time_of_y (hospital admission)",
+      "model": [
+        "sepsis [Condition]; value > 1.0; time x_at_time_of_y (hospital admission)"
+      ]
+    },
+    "86": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "band neutrophil percentage [Measurement]; value > 10.0 %",
+      "model": [
+        "partial pressure of carbon dioxide [Measurement]; value < 32.0 mmHg",
+        "white blood cell count [Measurement]; value > 12000.0 cells/µL",
+        "white blood cell count [Measurement]; value < 4000.0 cells/µL",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "87": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "dyspnea at rest [Observation]",
+        "intravenous therapy [Drug]",
+        ">2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "88": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "E1",
+      "gold": "renal failure [Condition]",
+      "model": [
+        "renal failure [Condition]; time x_at_time_of_y (in dialysis)"
+      ]
+    },
+    "89": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "cardiac valvular stenosis [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "cardiac valvular stenosis [Condition]",
+        "restrictive cardiomyopathy [Condition]",
+        "hypertrophic cardiomyopathy [Condition]",
+        "pericardial tamponade [Condition]"
+      ]
+    },
+    "90": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E3",
+      "gold": "dialysis [Procedure]; time x_before_y (time_zero)",
+      "model": [
+        "dialysis [Procedure]",
+        "acute kidney injury [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "91": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine relative to preoperative baseline [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "Acute Kidney Injury [Condition]",
+        "serum creatinine [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (Procedure)",
+        "serum creatinine [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (Procedure)"
+      ]
+    },
+    "92": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E5",
+      "gold": "active gastrointestinal bleeding [Condition]",
+      "model": [
+        "acute stroke [Condition]; time x_at_time_of_y (primary admission)",
+        "acute coronary syndrome [Condition]; time x_at_time_of_y (primary admission)",
+        "active gastrointestinal bleed [Condition]; time x_at_time_of_y (primary admission)",
+        "burn [Condition]; time x_at_time_of_y (primary admission)",
+        "trauma [Condition]; time x_at_time_of_y (primary admission)"
+      ]
+    },
+    "93": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "I1",
+      "gold": "septic shock [Condition]; time x_within_t_after_y 12 hour (intensive care unit admission)",
+      "model": [
+        "diagnosis of septic shock [Condition]; time x_within_t_before_y 12 hour (admission to the ICU)"
+      ]
+    },
+    "94": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E8",
+      "gold": "vasopressor [Drug]; value > 24.0 hour; time cumulative_duration 24 hour (time_zero)",
+      "model": [
+        "vasopressor use [Drug]; value > 24.0 hour; time cumulative_duration 24 hour (time_zero)"
+      ]
+    },
+    "95": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "septic shock [Condition]",
+      "model": [
+        "septic shock [Condition]; time x_within_t_before_y 24 hour (time_zero)",
+        "vasopressor [Drug]; value >= 65.0 mmHg"
+      ]
+    },
+    "96": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "I1",
+      "gold": "septic shock [Condition]; time x_within_t_after_y 12 hour (intensive care unit admission)",
+      "model": [
+        "septic shock [Condition]; time x_within_t_after_y 12 hour (ICU admission)"
+      ]
+    },
+    "97": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E4",
+      "gold": "kidney damage [Condition]; value >= 3.0 month; time cumulative_duration 3 month (time_zero)",
+      "model": [
+        "kidney damage [Condition]; time x_within_t_before_y 3 month (time_zero)",
+        "pathology [Measurement]; time x_within_t_before_y 3 month (time_zero)",
+        "hematuria [Observation]; time x_within_t_before_y 3 month (time_zero)",
+        "radiographic abnormalities [Observation]; time x_within_t_before_y 3 month (time_zero)",
+        "glomerular filtration rate [Measurement]; value < 60.0 ml/min; time x_within_t_before_y 3 month (time_zero)"
+      ]
+    },
+    "98": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E1",
+      "gold": "age [Demographic]; value < 18.0 year",
+      "model": [
+        "age [Demographic]; value < 18.0"
+      ]
+    },
+    "99": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "100": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E7",
+      "gold": "terminal illness [Condition]",
+      "model": [
+        "other terminal illness [Condition]"
+      ]
+    },
+    "101": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "dyspnea [Condition]",
+        "dyspnea [Condition]; time x_at_time_of_y (rest)",
+        "dyspnea [Condition]; time x_at_time_of_y (minimal activity)"
+      ]
+    },
+    "102": {
+      "arms": [
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E3",
+      "gold": "immunosuppression [Condition]",
+      "model": [
+        "immunosuppression [Observation]"
+      ]
+    },
+    "103": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "E1",
+      "gold": "dialysis [Procedure]",
+      "model": [
+        "dialysis [Procedure]; time x_before_y (time_zero)",
+        "renal failure in dialysis [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "104": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "hospitalization [Visit]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "105": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E6",
+      "gold": "interhospital transfer [Visit]",
+      "model": [
+        "septic shock [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "106": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "mean arterial pressure [Measurement]; value >= 65.0",
+      "model": [
+        "sepsis [Condition]",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "107": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "chest radiography [Procedure]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "108": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03258684",
+      "cid": "E1",
+      "gold": "limitation of care [Observation]",
+      "model": [
+        "age [Demographic]; value < 18.0",
+        "pregnancy [Observation]",
+        "limitations of care [Observation]"
+      ]
+    },
+    "109": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I1",
+      "gold": "gram-negative bacteremia [Condition]",
+      "model": [
+        "bacteremia by Gram-negative bacteria [Condition]",
+        "infection episode count [Observation]"
+      ]
+    },
+    "110": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "jugular venous distention [Condition]",
+      "model": [
+        "dyspnea at rest [Observation]",
+        "intravenous therapy [Drug]",
+        ">2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "111": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E4",
+      "gold": "kidney damage [Condition]; value >= 3.0 month; time cumulative_duration 3 month (time_zero)",
+      "model": [
+        "kidney damage [Condition]; time x_within_t_before_y 3 month (time_zero)",
+        "glomerular filtration rate [Measurement]; value < 60.0 ml/min; time x_within_t_before_y 3 month (time_zero)"
+      ]
+    },
+    "112": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "new-onset acute decompensated heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated CHF [Condition]",
+        "receiving intravenous therapy [Procedure]",
+        "Inotropic [Drug]",
+        "vasodilator [Drug]",
+        "signs of cardiac shock [Condition]"
+      ]
+    },
+    "113": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E4",
+      "gold": "glomerular filtration rate [Measurement]; value < 60.0 ml/min; time cumulative_duration 3 month (time_zero)",
+      "model": [
+        "kidney damage [Condition]; time x_within_t_before_y 3 month (time_zero)",
+        "pathology [Measurement]; time x_within_t_before_y 3 month (time_zero)",
+        "hematuria [Observation]; time x_within_t_before_y 3 month (time_zero)",
+        "radiographic abnormalities [Observation]; time x_within_t_before_y 3 month (time_zero)",
+        "glomerular filtration rate [Measurement]; value < 60.0 ml/min; time x_within_t_before_y 3 month (time_zero)"
+      ]
+    },
+    "114": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E7",
+      "gold": "septic shock [Condition]; value > 12.0 hour; time cumulative_duration 12 hour (time_zero)",
+      "model": [
+        "septic shock [Condition]; time cumulative_duration 12 hour (time_zero)"
+      ]
+    },
+    "115": {
+      "arms": [
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E2",
+      "gold": "signs of infection [Condition]",
+      "model": [
+        "signs of infection [Observation]"
+      ]
+    },
+    "116": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E2",
+      "gold": "acute coronary syndrome [Condition]; value primary diagnosis",
+      "model": [
+        "acute coronary syndrome [Condition]"
+      ]
+    },
+    "117": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03258684",
+      "cid": "E1",
+      "gold": "limitation of care [Observation]",
+      "model": [
+        "limitations of care [Observation]"
+      ]
+    },
+    "118": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "new-onset acute decompensated heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated CHF [Condition]",
+        "inotropic agent [Drug]",
+        "vasodilator [Drug]",
+        "signs of cardiac shock [Observation]"
+      ]
+    },
+    "119": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "respiratory rate [Measurement]; value > 20.0 /min",
+      "model": [
+        "body temperature [Measurement]; value between 36.0 to 38.0 degreesC",
+        "pulse rate [Measurement]; value > 90.0 per minute",
+        "breath rate [Measurement]; value > 20.0 per minute",
+        "white blood cell count [Measurement]; value > 12000.0 per microliter",
+        "white blood cell count [Measurement]; value < 4000.0 per microliter",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "120": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalization)",
+      "model": [
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalization for another reason)"
+      ]
+    },
+    "121": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I1",
+      "gold": "cardiac surgery [Procedure]",
+      "model": [
+        "cardiac surgery [Procedure]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "122": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E5",
+      "gold": "acute coronary syndrome [Condition]",
+      "model": [
+        "acute stroke [Condition]; time x_at_time_of_y (primary admission)",
+        "acute coronary syndrome [Condition]; time x_at_time_of_y (primary admission)",
+        "active gastrointestinal bleed [Condition]; time x_at_time_of_y (primary admission)",
+        "burn [Condition]; time x_at_time_of_y (primary admission)",
+        "trauma [Condition]; time x_at_time_of_y (primary admission)"
+      ]
+    },
+    "123": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E2",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnant [Observation]"
+      ]
+    },
+    "124": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01560650",
+      "cid": "I1",
+      "gold": "indication for continuous renal replacement therapy [Observation]",
+      "model": [
+        "CRRT indication for acute kidney injury (RIFLE criteria) [Condition]"
+      ]
+    },
+    "125": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "mean arterial pressure [Measurement]; value >= 65.0",
+      "model": [
+        "septic shock [Condition]; time x_within_t_before_y 24 hour (time_zero)",
+        "vasopressor [Drug]; value >= 65.0 mmHg"
+      ]
+    },
+    "126": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "mean arterial pressure [Measurement]; value >= 65.0",
+      "model": [
+        "septic shock [Condition]; time x_within_t_after_y 24 hour (admission to the ICU)",
+        "vasopressor [Drug]; value required",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "127": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E1",
+      "gold": "systemic corticosteroid [Drug]; time x_within_t_before_y 3 month (septic shock)",
+      "model": [
+        "systemic corticosteroid therapy [Drug]; time x_within_t_before_y 3 month (time_zero)"
+      ]
+    },
+    "128": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E8",
+      "gold": "corticosteroid [Drug]; value off-label treatment with corticosteroids for an indication other than sepsis",
+      "model": [
+        "corticosteroids [Drug]",
+        "off-label treatment [Observation]",
+        "sepsis [Condition]"
+      ]
+    },
+    "129": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E2",
+      "gold": "corticosteroid [Drug]; value >= 1.0 mg/kg; time cumulative_duration 1 month (time_zero)",
+      "model": [
+        "corticosteroids [Drug]; value >= 1.0 mg/kg"
+      ]
+    },
+    "130": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E4",
+      "gold": "glucose-6-phosphate dehydrogenase deficiency [Condition]",
+      "model": [
+        "G6PD deficiency [Observation]"
+      ]
+    },
+    "131": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E5",
+      "gold": "diabetes mellitus [Condition]; value Poor controlled",
+      "model": [
+        "diabetes mellitus [Condition]",
+        "poorly controlled [Observation]; value Poor controlled"
+      ]
+    },
+    "132": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E4",
+      "gold": "glomerular filtration rate [Measurement]; value < 60.0 ml/min; time cumulative_duration 3 month (time_zero)",
+      "model": [
+        "kidney damage pathology [Observation]; value >= 3.0 month",
+        "kidney damage hematuria [Observation]; value >= 3.0 month",
+        "kidney damage radiographic abnormalities [Observation]; value >= 3.0 month",
+        "glomerular filtration rate [Measurement]; value < 60.0 ml/min"
+      ]
+    },
+    "133": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "vasopressor [Drug]",
+      "model": [
+        "septic shock [Condition]; time x_within_t_after_y 24 hour (admission to the ICU)",
+        "vasopressor [Drug]; value required",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "134": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "135": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E6",
+      "gold": "interhospital transfer [Visit]",
+      "model": [
+        "transfer from another hospital [Visit]"
+      ]
+    },
+    "136": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "restrictive cardiomyopathy [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "history of cardiac valvular stenosis [Condition]",
+        "history of restrictive cardiomyopathy [Condition]",
+        "history of hypertrophic cardiomyopathy [Condition]",
+        "history of pericardial tamponade [Condition]"
+      ]
+    },
+    "137": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03258684",
+      "cid": "I1",
+      "gold": "procalcitonin [Measurement]; value >= 2.0 ng/mL",
+      "model": [
+        "primary diagnosis of sepsis [Condition]; value based on the 2016 the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)",
+        "primary diagnosis of septic shock [Condition]; value based on the 2016 the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)",
+        "procalcitonin (PCT) level [Measurement]; value >= 2.0 ng/mL"
+      ]
+    },
+    "138": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E1",
+      "gold": "hypotension risk [Observation]; value high risk",
+      "model": [
+        "high risk for hypotension [Observation]; value high risk for hypotension"
+      ]
+    },
+    "139": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "band neutrophil percentage [Measurement]; value > 10.0 %",
+      "model": [
+        "leukocytosis [Measurement]; value > 12000.0 /μl",
+        "leukopenia [Measurement]; value < 4000.0 /μl",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "140": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E5",
+      "gold": "glucose-6-phosphate dehydrogenase deficiency [Condition]",
+      "model": [
+        "glucose-6 phosphate dehydrogenase (G-6PD) deficiency [Condition]"
+      ]
+    },
+    "141": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "dyspnea [Observation]; value with minimal activity"
+      ]
+    },
+    "142": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I1",
+      "gold": "cardiac surgery [Procedure]",
+      "model": [
+        "cardiac surgery [Procedure]; value between January 2020 and December 2022",
+        "Harapan Kita National Cardiovascular Center [Visit]"
+      ]
+    },
+    "143": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E4",
+      "gold": "macrolide [Drug]; value empiric antimicrobial therapy",
+      "model": [
+        "attending physician [Observation]",
+        "selection [Observation]",
+        "macrolide [Drug]",
+        "empiric antimicrobial therapy [Observation]",
+        "infection [Condition]",
+        "making the patient eligible for the study [Observation]"
+      ]
+    },
+    "144": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E5",
+      "gold": "glucose-6-phosphate dehydrogenase deficiency [Condition]",
+      "model": [
+        "glucose-6 phosphate dehydrogenase deficiency [Observation]"
+      ]
+    },
+    "145": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "septic shock [Condition]",
+      "model": [
+        "septic shock [Condition]; time x_within_t_after_y 24 hour (admission to the ICU)",
+        "vasopressor [Drug]; value required",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "146": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT02856698",
+      "cid": "E3",
+      "gold": "anticipated death from other illness [Observation]; time x_at_time_of_y (course of the trial)",
+      "model": [
+        "expectation of death from other illness [Observation]"
+      ]
+    },
+    "147": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E3",
+      "gold": "contraindication to glucocorticoids [Observation]",
+      "model": [
+        "condition that would contraindicate glucocorticoids use [Observation]"
+      ]
+    },
+    "148": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "orthopnea [Condition]; value > 2.0 pillows; time x_before_y (time_zero)",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "149": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "pericardial tamponade [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "history of cardiac valvular stenosis [Condition]",
+        "history of restrictive cardiomyopathy [Condition]",
+        "history of hypertrophic cardiomyopathy [Condition]",
+        "history of pericardial tamponade [Condition]"
+      ]
+    },
+    "150": {
+      "arms": [
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E3",
+      "gold": "dialysis [Procedure]; time x_before_y (time_zero)",
+      "model": [
+        "dialysis [Procedure]"
+      ]
+    },
+    "151": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I3",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnancy [Observation]; value Non-pregnant"
+      ]
+    },
+    "152": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "new-onset acute decompensated heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Procedure]",
+        "inotropic agent [Drug]",
+        "vasodilator [Drug]",
+        "cardiac shock [Condition]"
+      ]
+    },
+    "153": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "154": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine relative to preoperative baseline [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "condition [Condition]",
+        "Acute Kidney Injury [Condition]",
+        "serum creatinine [Measurement]; value > 0.3 mg/dL",
+        "serum creatinine [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (surgery)"
+      ]
+    },
+    "155": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E8",
+      "gold": "vasopressor [Drug]; value > 24.0 hour; time cumulative_duration 24 hour (time_zero)",
+      "model": [
+        "vasopressor [Drug]; time cumulative_duration 24 hour (time_zero)"
+      ]
+    },
+    "156": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "white blood cell count [Measurement]; value > 12000.0 /μl",
+      "model": [
+        "body temperature [Measurement]; value between 36.0 to 38.0 degreesC",
+        "pulse rate [Measurement]; value > 90.0 per minute",
+        "breath rate [Measurement]; value > 20.0 per minute",
+        "white blood cell count [Measurement]; value > 12000.0 per microliter",
+        "white blood cell count [Measurement]; value < 4000.0 per microliter",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "157": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E6",
+      "gold": "myocarditis [Condition]; value Active",
+      "model": [
+        "myocarditis [Condition]"
+      ]
+    },
+    "158": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "orthopnea [Condition]; value > 2.0 pillows; time x_before_y (time_zero)",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "159": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "worsening chronic heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Procedure]",
+        "inotropic agent [Drug]",
+        "vasodilator [Drug]",
+        "cardiac shock [Condition]"
+      ]
+    },
+    "160": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT02856698",
+      "cid": "E3",
+      "gold": "anticipated death from other illness [Observation]; time x_at_time_of_y (course of the trial)",
+      "model": [
+        "expectation of death [Observation]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "161": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E3",
+      "gold": "unlikely survival to hospital discharge [Observation]",
+      "model": [
+        "end-stage underlying disease [Condition]",
+        "survival [Observation]; time x_at_time_of_y (hospital discharge)"
+      ]
+    },
+    "162": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "body temperature [Measurement]; value < 36.0 degreesC",
+      "model": [
+        "body temperature [Measurement]; value between 36.0 to 38.0 degreesC",
+        "pulse rate [Measurement]; value > 90.0 per minute",
+        "breath rate [Measurement]; value > 20.0 per minute",
+        "white blood cell count [Measurement]; value > 12000.0 per microliter",
+        "white blood cell count [Measurement]; value < 4000.0 per microliter",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "163": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E5",
+      "gold": "trauma [Condition]",
+      "model": [
+        "acute stroke [Condition]; time x_at_time_of_y (primary admission)",
+        "acute coronary syndrome [Condition]; time x_at_time_of_y (primary admission)",
+        "active gastrointestinal bleed [Condition]; time x_at_time_of_y (primary admission)",
+        "burn [Condition]; time x_at_time_of_y (primary admission)",
+        "trauma [Condition]; time x_at_time_of_y (primary admission)"
+      ]
+    },
+    "164": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E3",
+      "gold": "contraindication to glucocorticoids [Observation]",
+      "model": [
+        "condition [Condition]",
+        "contraindicate [Observation]",
+        "glucocorticoids [Drug]"
+      ]
+    },
+    "165": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "intensive care unit admission [Visit]; time x_within_t_before_y 24 hour (time_zero)",
+      "model": [
+        "septic shock [Condition]; time x_within_t_before_y 24 hour (time_zero)",
+        "vasopressor [Drug]; value >= 65.0 mmHg"
+      ]
+    },
+    "166": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "hypertrophic cardiomyopathy [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "history of cardiac valvular stenosis [Condition]",
+        "history of restrictive cardiomyopathy [Condition]",
+        "history of hypertrophic cardiomyopathy [Condition]",
+        "history of pericardial tamponade [Condition]"
+      ]
+    },
+    "167": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E5",
+      "gold": "active gastrointestinal bleeding [Condition]",
+      "model": [
+        "active gastrointestinal bleed [Condition]"
+      ]
+    },
+    "168": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "new-onset acute decompensated heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated CHF [Condition]",
+        "intravenous therapy [Drug]",
+        "inotropic [Drug]",
+        "vasodilator [Drug]",
+        "signs of cardiac shock [Condition]"
+      ]
+    },
+    "169": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "I1",
+      "gold": "acute kidney injury [Condition]",
+      "model": [
+        "CRRT indications for acute kidney injury (RIFLE criteria) [Condition]"
+      ]
+    },
+    "170": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "serum human chorionic gonadotropin [Measurement]; value negative",
+      "model": [
+        "sex [Demographic]; value negative serum HCG",
+        "serum hcg [Measurement]; value negative serum HCG"
+      ]
+    },
+    "171": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "jugular venous distention [Condition]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "172": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E5",
+      "gold": "hypertension [Condition]; value Persistent, uncontrolled",
+      "model": [
+        "persistent uncontrolled hypertension [Condition]; value > 180.0 mmHg"
+      ]
+    },
+    "173": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "jugular venous distention [Condition]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "174": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E3",
+      "gold": "neutrophil count [Measurement]; value < 500.0 /μl",
+      "model": [
+        "neutrophil count [Measurement]; value < 500.0 neutrophils/μl"
+      ]
+    },
+    "175": {
+      "arms": [
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "I1",
+      "gold": "septic shock [Condition]; time x_within_t_after_y 12 hour (intensive care unit admission)",
+      "model": [
+        "septic shock [Condition]; time x_within_t_after_y 12 hour (admission to the ICU)"
+      ]
+    },
+    "176": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "fluid resuscitation [Procedure]; value adequate fluid resuscitation",
+      "model": [
+        "sepsis [Condition]; value > 2.0 mmol/L",
+        "vasopressor [Drug]; value > 2.0 mmol/L",
+        "mean arterial pressure [Measurement]; value > 2.0 mmol/L"
+      ]
+    },
+    "177": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalization)",
+      "model": [
+        "diagnosis [Observation]; time x_within_t_after_y 48 hour (hospitalization)"
+      ]
+    },
+    "178": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E3",
+      "gold": "limitation of care [Observation]",
+      "model": [
+        "do not resuscitate [Observation]"
+      ]
+    },
+    "179": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "fluid resuscitation [Procedure]; value adequate fluid resuscitation",
+      "model": [
+        "septic shock [Condition]; time x_within_t_before_y 24 hour (time_zero)",
+        "vasopressor [Drug]; value >= 65.0 mmHg"
+      ]
+    },
+    "180": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E8",
+      "gold": "corticosteroid [Drug]; value off-label treatment with corticosteroids for an indication other than sepsis",
+      "model": [
+        "patient [Demographic]",
+        "corticosteroids [Drug]",
+        "off-label treatment [Observation]",
+        "indication [Observation]",
+        "sepsis [Condition]"
+      ]
+    },
+    "181": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea with minimal activity [Condition]",
+      "model": [
+        "dyspnea (difficulty breathing) at rest [Observation]",
+        "dyspnea with minimal activity [Observation]"
+      ]
+    },
+    "182": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "vasopressor [Drug]",
+      "model": [
+        "sepsis [Condition]; value > 2.0 mmol/L",
+        "vasopressor [Drug]; value > 2.0 mmol/L",
+        "mean arterial pressure [Measurement]; value > 2.0 mmol/L"
+      ]
+    },
+    "183": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "I1",
+      "gold": "indication for continuous renal replacement therapy [Observation]",
+      "model": [
+        "CRRT indication [Observation]",
+        "RIFLE criteria [Observation]"
+      ]
+    },
+    "184": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "white blood cell count [Measurement]; value < 4000.0 /μl",
+      "model": [
+        "partial pressure of carbon dioxide [Measurement]; value < 32.0 mmHg",
+        "white blood cell count [Measurement]; value > 12000.0 cells/µL",
+        "white blood cell count [Measurement]; value < 4000.0 cells/µL",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "185": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalization)",
+      "model": [
+        "hospitalized [Visit]; time x_at_time_of_y (hospitalized for the management of acute decompensated heart failure (ADHF))",
+        "acute decompensated heart failure [Condition]; time x_at_time_of_y (hospitalized for the management of acute decompensated heart failure (ADHF))",
+        "diagnosed with acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalized for another reason)"
+      ]
+    },
+    "186": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I2",
+      "gold": "worsening chronic heart failure [Condition]",
+      "model": [
+        "gradual worsening of chronic heart failure [Condition]",
+        "new onset of acutely decompensated CHF [Condition]",
+        "intravenous therapy [Drug]",
+        "inotropic [Drug]",
+        "vasodilator [Drug]",
+        "signs of cardiac shock [Condition]"
+      ]
+    },
+    "187": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "abdominal discomfort due to mesenteric congestion [Condition]",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "acute decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Drug]",
+        "orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "188": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnancy [Condition]; value negative"
+      ]
+    },
+    "189": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E7",
+      "gold": "septic shock [Condition]; value > 12.0 hour; time cumulative_duration 12 hour (time_zero)",
+      "model": [
+        "septic shock [Condition]; value > 12.0 hour; time cumulative_duration 12 hour (onset of septic shock)"
+      ]
+    },
+    "190": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "acute decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Drug]",
+        "orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "191": {
+      "arms": [
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I3",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnancy [Observation]"
+      ]
+    },
+    "192": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "echocardiography [Procedure]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "193": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03258684",
+      "cid": "E1",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnant [Observation]",
+        "limitations of care [Observation]"
+      ]
+    },
+    "194": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "carbon dioxide partial pressure [Measurement]; value < 32.0 mmHg",
+      "model": [
+        "partial pressure of carbon dioxide [Measurement]; value < 32.0 mmHg",
+        "white blood cell count [Measurement]; value > 12000.0 cells/µL",
+        "white blood cell count [Measurement]; value < 4000.0 cells/µL",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "195": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I1",
+      "gold": "hospitalization [Visit]",
+      "model": [
+        "hospitalized [Visit]; time x_at_time_of_y (hospitalized for the management of acute decompensated heart failure (ADHF))",
+        "acute decompensated heart failure [Condition]; time x_at_time_of_y (hospitalized for the management of acute decompensated heart failure (ADHF))",
+        "diagnosed with acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalized for another reason)"
+      ]
+    },
+    "196": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E4",
+      "gold": "macrolide [Drug]; value empiric antimicrobial therapy",
+      "model": [
+        "macrolide [Drug]",
+        "empiric antimicrobial therapy for infection [Drug]"
+      ]
+    },
+    "197": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "white blood cell count [Measurement]; value > 12000.0 /μl",
+      "model": [
+        "partial pressure of carbon dioxide [Measurement]; value < 32.0 mmHg",
+        "white blood cell count [Measurement]; value > 12000.0 cells/µL",
+        "white blood cell count [Measurement]; value < 4000.0 cells/µL",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "198": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E2",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnancy [Observation]"
+      ]
+    },
+    "199": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E4",
+      "gold": "hypertension [Condition]; value Poor controlled",
+      "model": [
+        "Poor controlled hypertension [Condition]"
+      ]
+    },
+    "200": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E2",
+      "gold": "corticosteroid [Drug]; value High-dose",
+      "model": [
+        "steroid therapy [Drug]; value High-dose steroid therapy"
+      ]
+    },
+    "201": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I1",
+      "gold": "gram-negative bacteremia [Condition]",
+      "model": [
+        "primary or secondary bacteremia by Gram-negative bacteria [Condition]"
+      ]
+    },
+    "202": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E4",
+      "gold": "glomerular filtration rate [Measurement]; value < 60.0 ml/min; time cumulative_duration 3 month (time_zero)",
+      "model": [
+        "kidney damage [Condition]; time x_within_t_before_y 3 month (time_zero)",
+        "glomerular filtration rate [Measurement]; value < 60.0 ml/min; time x_within_t_before_y 3 month (time_zero)"
+      ]
+    },
+    "203": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E4",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnant [Observation]"
+      ]
+    },
+    "204": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "intravenous therapy [Procedure]",
+      "model": [
+        "dyspnea at rest [Condition]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Drug]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_before_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_before_y (time_zero)",
+        ">2-pillow orthopnea [Observation]; value >2-pillow orthopnea; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]; time x_before_y (time_zero)",
+        "abdominal discomfort due to mesenteric congestion [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "205": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "abdominal discomfort due to mesenteric congestion [Condition]",
+      "model": [
+        "dyspnea at rest [Observation]",
+        "intravenous therapy [Drug]",
+        ">2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "206": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E1",
+      "gold": "age [Demographic]; value < 18.0 year",
+      "model": [
+        "age [Demographic]; value < 18.0"
+      ]
+    },
+    "207": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E3",
+      "gold": "immunosuppression [Condition]",
+      "model": [
+        "immunosuppression [Drug]"
+      ]
+    },
+    "208": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E5",
+      "gold": "hypertension [Condition]; value Persistent, uncontrolled",
+      "model": []
+    },
+    "209": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine increase [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "acute kidney injury [Condition]",
+        "serum creatinine [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (post-operative)",
+        "serum creatinine [Measurement]; value > 1.5 preoperative serum creatinine value; time x_within_t_after_y 12 hour (post-operative)"
+      ]
+    },
+    "210": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT06091982",
+      "cid": "E1",
+      "gold": "dialysis [Procedure]",
+      "model": []
+    },
+    "211": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I2",
+      "gold": "age [Demographic]; value >= 18.0 year",
+      "model": [
+        "age [Demographic]; value >= 18.0"
+      ]
+    },
+    "212": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "E1",
+      "gold": "renal failure [Condition]",
+      "model": [
+        "dialysis [Procedure]; time x_before_y (time_zero)",
+        "renal failure in dialysis [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "213": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine increase [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "Acute Kidney Injury [Condition]",
+        "serum creatinine >0.3 mg/dL [Measurement]; time x_within_t_after_y 12 hour (post-operative)",
+        "serum creatinine >150% preoperative [Measurement]; time x_within_t_after_y 12 hour (post-operative)"
+      ]
+    },
+    "214": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E1",
+      "gold": "age [Demographic]; value < 18.0 year",
+      "model": [
+        "age [Demographic]; value < 18.0"
+      ]
+    },
+    "215": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E4",
+      "gold": "hypertension [Condition]; value Poor controlled",
+      "model": [
+        "hypertension [Condition]",
+        "poorly controlled [Observation]"
+      ]
+    },
+    "216": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03258684",
+      "cid": "I1",
+      "gold": "sepsis [Condition]",
+      "model": [
+        "primary diagnosis of sepsis [Condition]; value based on the 2016 the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)",
+        "primary diagnosis of septic shock [Condition]; value based on the 2016 the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)",
+        "procalcitonin (PCT) level [Measurement]; value >= 2.0 ng/mL"
+      ]
+    },
+    "217": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01560650",
+      "cid": "E4",
+      "gold": "kidney damage [Condition]; value >= 3.0 month; time cumulative_duration 3 month (time_zero)",
+      "model": [
+        "kidney damage pathology [Observation]; value >= 3.0 month",
+        "kidney damage hematuria [Observation]; value >= 3.0 month",
+        "kidney damage radiographic abnormalities [Observation]; value >= 3.0 month",
+        "glomerular filtration rate [Measurement]; value < 60.0 ml/min"
+      ]
+    },
+    "218": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E5",
+      "gold": "active gastrointestinal bleeding [Condition]",
+      "model": [
+        "primary admission diagnosis [Observation]",
+        "Active gastrointestinal bleed [Condition]"
+      ]
+    },
+    "219": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "I2",
+      "gold": "body temperature [Measurement]; value > 38.0 degreesC",
+      "model": [
+        "body temperature [Measurement]; value between 36.0 to 38.0 degreesC",
+        "pulse rate [Measurement]; value > 90.0 per minute",
+        "breath rate [Measurement]; value > 20.0 per minute",
+        "white blood cell count [Measurement]; value > 12000.0 per microliter",
+        "white blood cell count [Measurement]; value < 4000.0 per microliter",
+        "band forms [Measurement]; value > 10.0 %"
+      ]
+    },
+    "220": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "pregnant [Observation]"
+      ]
+    },
+    "221": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E5",
+      "gold": "burn [Condition]",
+      "model": [
+        "acute stroke [Condition]; time x_at_time_of_y (primary admission)",
+        "acute coronary syndrome [Condition]; time x_at_time_of_y (primary admission)",
+        "active gastrointestinal bleed [Condition]; time x_at_time_of_y (primary admission)",
+        "burn [Condition]; time x_at_time_of_y (primary admission)",
+        "trauma [Condition]; time x_at_time_of_y (primary admission)"
+      ]
+    },
+    "222": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E3",
+      "gold": "end-stage disease [Condition]",
+      "model": [
+        "end-stage underlying disease [Condition]",
+        "survival [Observation]; time x_at_time_of_y (hospital discharge)"
+      ]
+    },
+    "223": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT02856698",
+      "cid": "I1",
+      "gold": "anxiety [Condition]",
+      "model": [
+        "dyspnoea [Observation]",
+        "anxiety [Observation]"
+      ]
+    },
+    "224": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E8",
+      "gold": "corticosteroid [Drug]; value off-label treatment with corticosteroids for an indication other than sepsis",
+      "model": [
+        "corticosteroids [Drug]"
+      ]
+    },
+    "225": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea with minimal activity [Condition]",
+      "model": [
+        "diagnosis of ADHF [Condition]",
+        "dyspnea at rest [Observation]",
+        "dyspnea with minimal activity [Observation]"
+      ]
+    },
+    "226": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "sex [Demographic]; value females",
+      "model": [
+        "pregnant [Observation]"
+      ]
+    },
+    "227": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03258684",
+      "cid": "E1",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "age [Demographic]; value < 18.0",
+        "pregnancy [Observation]",
+        "limitations of care [Observation]"
+      ]
+    },
+    "228": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03872011",
+      "cid": "E5",
+      "gold": "glucose-6-phosphate dehydrogenase deficiency [Condition]",
+      "model": [
+        "glucose-6 phosphate dehydrogenase (G-6PD) deficiency [Condition]"
+      ]
+    },
+    "229": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "intravenous therapy [Procedure]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "230": {
+      "arms": [
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "E3",
+      "gold": "restrictive cardiomyopathy [Condition]; time x_before_y (time_zero)",
+      "model": [
+        "cardiac valvular stenosis [Condition]",
+        "restrictive cardiomyopathy [Condition]",
+        "hypertrophic cardiomyopathy [Condition]",
+        "pericardial tamponade [Condition]"
+      ]
+    },
+    "231": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "orthopnea [Condition]; value > 2.0 pillows; time x_before_y (time_zero)",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "acute decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Drug]",
+        "orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "232": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT03258684",
+      "cid": "E1",
+      "gold": "age [Demographic]; value < 18.0 year",
+      "model": [
+        "age [Demographic]; value < 18.0",
+        "pregnancy [Observation]",
+        "limitations of care [Observation]"
+      ]
+    },
+    "233": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea at rest [Condition]",
+      "model": [
+        "diagnosis of ADHF [Condition]",
+        "dyspnea at rest [Observation]",
+        "dyspnea with minimal activity [Observation]"
+      ]
+    },
+    "234": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "intravenous therapy [Procedure]",
+      "model": [
+        "dyspnea at rest [Observation]",
+        "intravenous therapy [Drug]",
+        ">2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "235": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT03258684",
+      "cid": "E1",
+      "gold": "limitation of care [Observation]",
+      "model": [
+        "pregnant [Observation]",
+        "limitations of care [Observation]"
+      ]
+    },
+    "236": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I1",
+      "gold": "acute decompensated heart failure [Condition]",
+      "model": [
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "acute decompensated heart failure [Condition]; time x_within_t_after_y 48 hour (hospitalization for another reason)"
+      ]
+    },
+    "237": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT04134403",
+      "cid": "I1",
+      "gold": "fluid resuscitation [Procedure]; value adequate fluid resuscitation",
+      "model": [
+        "septic shock [Condition]; time x_within_t_after_y 24 hour (admission to the ICU)",
+        "vasopressor [Drug]; value required",
+        "mean arterial pressure [Measurement]; value >= 65.0 mmHg"
+      ]
+    },
+    "238": {
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "echocardiography [Procedure]",
+      "model": [
+        "dyspnea [Observation]; time x_at_time_of_y (time_zero)",
+        "rest [Observation]; time x_at_time_of_y (time_zero)",
+        "acutely decompensated CHF [Condition]; time x_at_time_of_y (time_zero)",
+        "hospitalization [Visit]; time x_at_time_of_y (time_zero)",
+        "intravenous therapy [Procedure]; time x_at_time_of_y (time_zero)",
+        "cardiac etiology [Condition]; time x_at_time_of_y (time_zero)",
+        "echocardiogram [Procedure]; time x_at_time_of_y (time_zero)",
+        "chest x-ray film [Procedure]; time x_at_time_of_y (time_zero)",
+        "2-pillow orthopnea [Observation]; value > 2.0 pillow; time x_at_time_of_y (time_zero)",
+        "Jugular venous distention [Observation]; time x_at_time_of_y (time_zero)",
+        "abdominal discomfort [Observation]; time x_at_time_of_y (time_zero)",
+        "mesenteric congestion [Condition]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "239": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT04134403",
+      "cid": "E2",
+      "gold": "pregnancy [Condition]",
+      "model": [
+        "sex [Demographic]; value negative serum HCG",
+        "serum hcg [Measurement]; value negative serum HCG"
+      ]
+    },
+    "240": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT00953303",
+      "cid": "E3",
+      "gold": "contraindication to glucocorticoids [Observation]",
+      "model": [
+        "condition that would contraindicate glucocorticoids use [Condition]"
+      ]
+    },
+    "241": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "E1",
+      "gold": "history of dialysis [Observation]",
+      "model": [
+        "dialysis [Procedure]; time x_before_y (time_zero)",
+        "renal failure in dialysis [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "242": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT06091982",
+      "cid": "I2",
+      "gold": "serum creatinine increase [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (cardiac surgery)",
+      "model": [
+        "Acute Kidney Injury [Condition]",
+        "serum creatinine [Measurement]; value > 0.3 mg/dL; time x_within_t_after_y 12 hour (Procedure)",
+        "serum creatinine [Measurement]; value > 150.0 %; time x_within_t_after_y 12 hour (Procedure)"
+      ]
+    },
+    "243": {
+      "arms": [
+        "qwen3_32b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT02856698",
+      "cid": "I1",
+      "gold": "dyspnea [Condition]",
+      "model": [
+        "dyspnoea [Observation]",
+        "anxiety [Observation]"
+      ]
+    },
+    "244": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E2",
+      "gold": "corticosteroid [Drug]; value >= 1.0 mg/kg; time cumulative_duration 1 month (time_zero)",
+      "model": [
+        "corticosteroid [Drug]; value >= 1.0 mg/kg of equivalent prednisone",
+        "corticosteroid [Drug]; value > 1.0 month"
+      ]
+    },
+    "245": {
+      "arms": [
+        "qwen3_32b"
+      ],
+      "nct": "NCT03592693",
+      "cid": "E6",
+      "gold": "septic shock [Condition]",
+      "model": [
+        "septic shock [Condition]; time x_before_y (time_zero)"
+      ]
+    },
+    "246": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT02856698",
+      "cid": "E3",
+      "gold": "anticipated death from other illness [Observation]; time x_at_time_of_y (course of the trial)",
+      "model": [
+        "expectation of death from other illness [Observation]; time x_at_time_of_y (time_zero)"
+      ]
+    },
+    "247": {
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b",
+        "gpt-oss_20b",
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT02856698",
+      "cid": "E2",
+      "gold": "renal disease [Condition]; value severe",
+      "model": [
+        "severe renal disease [Condition]"
+      ]
+    },
+    "248": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00953303",
+      "cid": "I1",
+      "gold": "jugular venous distention [Condition]",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "acute decompensated congestive heart failure [Condition]",
+        "intravenous therapy [Drug]",
+        "orthopnea [Observation]; value > 2.0 pillow; time x_before_y (time_zero)",
+        "jugular venous distention [Observation]",
+        "abdominal discomfort due to mesenteric congestion [Observation]"
+      ]
+    },
+    "249": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT01560650",
+      "cid": "I1",
+      "gold": "acute kidney injury [Condition]",
+      "model": [
+        "CRRT indication for acute kidney injury (RIFLE criteria) [Condition]"
+      ]
+    },
+    "250": {
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "nct": "NCT00475852",
+      "cid": "I2",
+      "gold": "dyspnea with minimal activity [Condition]",
+      "model": [
+        "dyspnea [Observation]; value at rest",
+        "dyspnea [Observation]; value with minimal activity"
+      ]
+    },
+    "251": {
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "nct": "NCT01223690",
+      "cid": "E3",
+      "gold": "neutrophil count [Measurement]; value < 500.0 /μl",
+      "model": [
+        "neutrophils [Measurement]; value < 500.0 neutrophils/μl"
+      ]
+    }
+  }
+}

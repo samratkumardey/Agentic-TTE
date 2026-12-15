@@ -33,7 +33,7 @@ The Phase 0 exit criterion is met. The exit run (commit 586e128, H100, interacti
 - gpt-oss:20b: 11/20; the rest timed out.
 - Replicates differ at temperature 0.
 
-Accuracy endpoints (`eval/SCORING.md` parts B and C) need the human gold annotation (`eval/gold/`), which does not exist yet. Never report an accuracy number without it.
+The gold annotation exists (`eval/gold/<NCT>.gold.json`, SCORING item 42: two annotators, LLM first-pass adjudication, investigator check; never call it clinician-adjudicated). Part B is scored (`eval/score_gold.py`, item 43, `eval/results/partB_exit-H100-final.md`); part C is not yet. Never report an accuracy number that is not computed against this gold.
 
 Reproducibility (eval/SCORING.md amendments 7-10, hpc/HELLBENDER.md):
 - Replicates are identical once Ollama restarts per replicate. The exit run's disagreement came from server state.

@@ -68,7 +68,7 @@ Component & Signal & Result \\
 \midrule
 Trialist (drafting) & Completion; replicate identity (4 configurations, 10 trials, 2 replicates) & 80/80 drafts; replicates identical in every arm \\
 Reference protocols & Two independent annotators, 12 core trials & Category $\kappa$ 0.92 (183/188); arms, contrast, estimand, horizon 12/12; grace period 5/12 \\
-Trialist (concepts) & Gold annotation, exact match & \pending{precision, recall, F1} \\
+Trialist (concepts) & Gold annotation, 10 trials, 123 concepts; exact names & qwen3:32b strict F1 27\% (95\% CI 20--35), relaxed 55\%; best model (gpt-oss:20b) strict 43\% \\
 Clinician (confounders) & Reference confounder lists & Recall 48\% (61\% rated), precision 28\% (drafts alone: 0\%); replicates identical 12/12 \\
 Compiler & Validated MIMIC-IV definitions, $\sim$65{,}000 ICU patients & $\kappa$ 0.72--1.00 (Table~\ref{tab:kappa}) \\
 Compiler (frame) & Generator's analysis query & Reproduced exactly \\
@@ -79,7 +79,8 @@ End to end (synthetic) & Three trials replayed from real drafts & Every primary 
 \end{tabularx}
 \end{table}
 % phase0_exit-H100-final.md, e3_reference_agreement.md, e3_clinician_qwen3_32b_v4.md,
-% e2a_mimic_code.md, fault_injection_synthetic.md, phase1_recovery.md, phase2_replay.md
+% e2a_mimic_code.md, fault_injection_synthetic.md, phase1_recovery.md, phase2_replay.md,
+% partB_exit-H100-final.md (SCORING items 42, 43)
 
 \begin{table}[t]
 \centering\small
@@ -101,6 +102,7 @@ Invasive ventilation within 24 h & 0.72 \\
 \begin{itemize}[nosep]
   \item \textbf{Grace period.} Annotators agreed on the grace period in only 5 of 12 trials, an element that is hard even for people.
   \item \textbf{Fault injection.} Left uncaught, the worst injected faults moved the log hazard ratio 0.17 from the truth, against 0.04 for the correct design.
+  \item \textbf{Concepts against the gold.} Two annotators labelled the 10 Phase~0 trials independently (Cohen's $\kappa$ 0.43 on concept presence and domain). An LLM first pass adjudicated their 63 disagreements and the investigator checked every decision. Strict matching needs the same name, domain, value and time constraint. Most misses were wording, such as ``corticosteroids'' for ``corticosteroid'' or ``history of X'' for ``X''. With lenient names (exploratory, added after the exact results were seen), qwen3:32b reaches strict F1 34\% and relaxed F1 73\%. EmulatRx reports precision 96.7\% and recall 98.9\% for GPT-4o, on its own non-public gold of 20 trials, so the numbers are not comparable. Low concept accuracy is why every concept goes through review and vocabulary mapping before compilation.
   \item \textbf{Disclosure.} The Clinician was developed after the reference lists were seen.
 \end{itemize}
 
