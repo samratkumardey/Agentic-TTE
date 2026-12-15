@@ -476,6 +476,47 @@ def fig_reference():
     save(fig, "fig_reference")
 
 
+def fig_concepts_radar():
+    """Part B, Trialist concepts against the gold: three pre-registered models
+    (partB_exit-H100-final.json; SCORING items 42, 43)."""
+    r = json.loads((RES / "partB_exit-H100-final.json").read_text("utf-8"))["arms"]
+    axes = [("Strict\nprecision", "strict", "precision"),
+            ("Strict\nrecall", "strict", "recall"),
+            ("Strict F1\n(primary)", "strict", "f1"),
+            ("Relaxed\nprecision", "relaxed", "precision"),
+            ("Relaxed\nrecall", "relaxed", "recall"),
+            ("Relaxed F1", "relaxed", "f1"),
+            ("Value\naccuracy", "secondary", "value_accuracy"),
+            ("Time\naccuracy", "secondary", "time_accuracy")]
+    arms = [("qwen3_32b", "qwen3:32b (pipeline)", BLUE, "-", "o"),
+            ("alibayram_medgemma_27b", "medgemma:27b", ORANGE, "--", "s"),
+            ("gpt-oss_20b", "gpt-oss:20b", AQUA, ":", "^")]
+    n = len(axes)
+    ang = [2 * math.pi * i / n for i in range(n)] + [0]
+    fig = plt.figure(figsize=(4.6, 4.2))
+    ax = fig.add_subplot(projection="polar")
+    ax.set_theta_offset(math.pi / 2)
+    ax.set_theta_direction(-1)
+    for key, label, col, ls, mk in arms:
+        v = [100 * r[key][g][m] for _, g, m in axes]
+        v += v[:1]
+        ax.plot(ang, v, color=col, lw=2, ls=ls, marker=mk, ms=5, mec="white",
+                mew=0.8, label=label, zorder=3)
+        ax.fill(ang, v, color=col, alpha=0.06)
+    ax.set_xticks(ang[:-1])
+    ax.set_xticklabels([a[0] for a in axes], fontsize=7.5)
+    ax.tick_params(axis="x", pad=8)
+    ax.set_ylim(0, 100)
+    ax.set_yticks([25, 50, 75, 100])
+    ax.set_yticklabels(["25", "50", "75", "100%"], fontsize=6.5, color=INK2)
+    ax.set_rlabel_position(180 / n)
+    ax.grid(color=GRID, lw=0.6)
+    ax.spines["polar"].set_color(GRID)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3,
+              fontsize=7.5, handlelength=2.6)
+    save(fig, "fig_concepts_radar")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_forest()
@@ -484,3 +525,4 @@ if __name__ == "__main__":
     fig_supicu()
     fig_validity()
     fig_reference()
+    fig_concepts_radar()

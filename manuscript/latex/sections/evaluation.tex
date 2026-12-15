@@ -68,7 +68,7 @@ Component & Signal & Result \\
 \midrule
 Trialist (drafting) & Completion; replicate identity (4 configurations, 10 trials, 2 replicates) & 80/80 drafts; replicates identical in every arm \\
 Reference protocols & Two independent annotators, 12 core trials & Category $\kappa$ 0.92 (183/188); arms, contrast, estimand, horizon 12/12; grace period 5/12 \\
-Trialist (concepts) & Gold annotation, 10 trials, 123 concepts; exact names & qwen3:32b strict F1 27\% (95\% CI 20--35), relaxed 55\%; best model (gpt-oss:20b) strict 43\% \\
+Trialist (concepts) & Gold annotation, 10 trials, 123 concepts & qwen3:32b relaxed F1 55\% (73\% with lenient names); strict F1 27\% (95\% CI 20--35), the pre-registered primary; gpt-oss:20b strict 43\% \\
 Clinician (confounders) & Reference confounder lists & Recall 48\% (61\% rated), precision 28\% (drafts alone: 0\%); replicates identical 12/12 \\
 Compiler & Validated MIMIC-IV definitions, $\sim$65{,}000 ICU patients & $\kappa$ 0.72--1.00 (Table~\ref{tab:kappa}) \\
 Compiler (frame) & Generator's analysis query & Reproduced exactly \\
@@ -102,9 +102,33 @@ Invasive ventilation within 24 h & 0.72 \\
 \begin{itemize}[nosep]
   \item \textbf{Grace period.} Annotators agreed on the grace period in only 5 of 12 trials, an element that is hard even for people.
   \item \textbf{Fault injection.} Left uncaught, the worst injected faults moved the log hazard ratio 0.17 from the truth, against 0.04 for the correct design.
-  \item \textbf{Concepts against the gold.} Two annotators labelled the 10 Phase~0 trials independently (Cohen's $\kappa$ 0.43 on concept presence and domain). An LLM first pass adjudicated their 63 disagreements and the investigator checked every decision. Strict matching needs the same name, domain, value and time constraint. Most misses were wording, such as ``corticosteroids'' for ``corticosteroid'' or ``history of X'' for ``X''. With lenient names (exploratory, added after the exact results were seen), qwen3:32b reaches strict F1 34\% and relaxed F1 73\%. EmulatRx reports precision 96.7\% and recall 98.9\% for GPT-4o, on its own non-public gold of 20 trials, so the numbers are not comparable. Low concept accuracy is why every concept goes through review and vocabulary mapping before compilation.
+  \item \textbf{Concepts against the gold.} Two annotators labelled the 10 Phase~0 trials independently (Cohen's $\kappa$ 0.43 on concept presence and domain). An LLM first pass adjudicated their 63 disagreements, and the investigator checked every decision. The Trialist found most concepts: relaxed F1 55\% (same name and domain), and 73\% when names may differ in wording (exploratory, added after the exact results were seen). Strict F1, the pre-registered primary, also needs the same value and time constraint and is 27\%. Only 15\% of gold concepts had no similar concept in the draft. Most strict misses were details: a time constraint the text does not state (15 concepts, 10 of them ``at time zero''), a missing or different value (18), or other wording. The three models found concepts about equally well (relaxed F1 55--56\%); gpt-oss:20b followed the value and time rules more closely (strict 43\%). EmulatRx reports precision 96.7\% and recall 98.9\% for GPT-4o on its own non-public gold of 20 trials, so the numbers are not comparable. Figure~\ref{fig:concepts} compares the three models, and Table~\ref{tab:absorb} shows which of these errors the later steps absorb.
   \item \textbf{Disclosure.} The Clinician was developed after the reference lists were seen.
 \end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_concepts_radar}
+\caption{\textbf{Drafted concepts against the gold annotation} (10 Phase~0 trials, 123 concepts; replicate 1 of the final benchmark run). Strict matching needs the same name, domain, value and time constraint; relaxed needs the same name and domain. Value and time accuracy are among relaxed matches. The three models find concepts about equally well (relaxed); they differ in how closely they follow the value and time rules (strict). Strict F1 is the pre-registered primary endpoint.}\label{fig:concepts}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{What happens to the Trialist's concept errors after drafting} (qwen3:32b, 123 gold concepts). The first two rows were checked by running the pipeline's own code: concept search on the drafted names, and the compiler on the hand-built test database with and without the added time.}\label{tab:absorb}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth}L>{\raggedright\arraybackslash}p{0.13\textwidth}}
+\toprule
+Trialist error & What the next step does & Effect \\
+\midrule
+Adds a time the text does not state, e.g.\ septic shock ``at time zero'' (15 concepts) & The compiler reads a criterion with no time as ``any record up to time zero'', and ``at time zero'' the same way. Both give the same SQL predicate and the same patients, for a condition and for a lactate threshold. & Absorbed \\
+Other wording, e.g.\ ``history of pericardial tamponade'', ``diagnosis of septic shock'', ``corticosteroids'', ``G-6PD deficiency'' & Concept search drops ``history of'' and ``diagnosis of'', matches singular and plural, and searches a bracketed abbreviation with and without it. It queries ``pericardial tamponade'', ``septic shock'', ``corticosteroid'' and ``glucose 6 phosphate dehydrogenase deficiency'', the gold names. & Absorbed \\
+Different domain, e.g.\ pregnancy as Observation, not Condition (9) & Search runs in the drafted domain, so it finds another concept or none. The candidates are shown at concept review. & Reviewed, not automatic \\
+Missing or different value, e.g.\ ``poorly controlled'' dropped, ``per microliter'' for /\textmu L (18) & Mapping does not check values. The compiled description shows the value used, and the compiler warns when units are not converted. & Visible at review only \\
+Concept missed (15\%) & Nothing adds it. The criterion compiles without it. & Not caught \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the autonomous arm no person reads the review, so the last three rows pass through unchanged. That is one reason the framework reports every trial's outcome and reason rather than trusting the draft.
 
 Figure~\ref{fig:validity} shows the component checks and Figure~\ref{fig:reference} the drafted protocols against the reference protocols.
 
