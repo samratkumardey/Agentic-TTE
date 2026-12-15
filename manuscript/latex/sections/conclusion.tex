@@ -1,0 +1,15 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We presented \sys, a multi-agent framework for target trial emulation on OMOP databases.
+
+\textbf{Its design.} The framework keeps models frozen and places its competence in deterministic, verifiable tools and in versioned rule books, and it decides before estimating whether the data can support a trial.
+
+\textbf{Its evaluation.} Organized after the taxonomy and evaluation framework of agentic adaptation, the evaluation showed:
+\begin{itemize}[nosep]
+  \item components that match known truth;
+  \item refusals, with stated reasons, of nearly every trial the data could not support;
+  \item reproducible, traceable runs;
+  \item a person's role narrowed to a few flagged judgments.
+\end{itemize}
+
+\textbf{What it means.} Agreement with published trials was low and was explained mostly by data support. That is why we report every trial and every decision, not an agreement count alone. These properties do not depend on the trials or the database used here, which makes the framework a trustworthy basis for automated trial emulation on new trials and data.

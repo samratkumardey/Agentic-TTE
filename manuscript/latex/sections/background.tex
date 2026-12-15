@@ -1,0 +1,75 @@
+\section{Background}\label{sec:background}
+
+This section introduces the background for the rest of the paper:
+\begin{itemize}[nosep]
+  \item the elements of target trial emulation and the errors that break it (\S\ref{sec:bg-tte});
+  \item agentic AI systems for clinical research (\S\ref{sec:bg-agents});
+  \item the forms of adaptation through which such systems are specialized (\S\ref{sec:bg-adapt}).
+\end{itemize}
+
+\subsection{Target Trial Emulation}\label{sec:bg-tte}
+
+TTE specifies the protocol of a hypothetical randomized trial and emulates each element with observational data~\citep{hernan2016,hernan2022}:
+\begin{itemize}[nosep]
+  \item \textbf{Eligibility criteria:} who could have been enrolled, assessed with information available at time zero.
+  \item \textbf{Treatment strategies:} the interventions compared, including when treatment must start (a grace period).
+  \item \textbf{Assignment:} emulated randomization, by adjustment for baseline confounders.
+  \item \textbf{Time zero:} the moment at which eligibility is met, a strategy is assigned and follow-up starts. The three must coincide.
+  \item \textbf{Follow-up, outcomes and causal contrast:} the horizon, the end events, the estimand, and the intention-to-treat or per-protocol analogue.
+  \item \textbf{Analysis plan:} balancing method, outcome model and sensitivity analyses.
+\end{itemize}
+
+\textbf{Errors that break emulations.} Most failures come from misalignment at time zero:
+\begin{itemize}[nosep]
+  \item immortal time, when treatment starts after follow-up begins and the analysis ignores it;
+  \item look-ahead, when eligibility uses information after time zero;
+  \item prevalent users;
+  \item outcomes or confounders measured at the wrong time.
+\end{itemize}
+Clone--censor--weighting handles strategies with a grace period~\citep{maringe2020}.
+
+\textbf{Benchmarking against trials.} Agreement between an emulation and its RCT is judged by pre-specified metrics~\citep{wang2023rctduplicate}: standardized difference, estimate agreement and regulatory agreement. Disagreement is not proof of error, because the database population and practice differ from the trial's.
+
+\subsection{Agentic AI for Clinical Research}\label{sec:bg-agents}
+
+An agentic AI system combines a foundation model with planning, tool use and memory to execute multi-step tasks~\citep{jiang2026adaptation}. In clinical research, agents have been applied to:
+\begin{itemize}[nosep]
+  \item evidence retrieval;
+  \item patient-to-trial matching;
+  \item trial design;
+  \item eligibility query generation, as in Criteria2Query~3.0~\citep{park2024c2q};
+  \item end-to-end trial emulation~\citep{emulatrx2026}.
+\end{itemize}
+
+\textbf{EmulatRx.} EmulatRx~\citep{emulatrx2026} assigns five LLM roles:
+\begin{itemize}[nosep]
+  \item a Supervisor;
+  \item a Trialist, which extracts trial information and generates the protocol;
+  \item an Informatician, which maps the protocol to EHR data and writes SQL;
+  \item a Clinician, which retrieves literature and gives feedback;
+  \item a Statistician, which performs causal analysis.
+\end{itemize}
+The roles interact through structured conversations on a graph, with a response cache and fixed seeds. EmulatRx was evaluated per task (entity parsing, SQL error types, synthetic effect recovery, expert ratings) and through case studies on MIMIC-IV and a multi-site EHR network.
+
+\textbf{Benchmarks.} Large structured resources of trial records now support benchmarking and training of trial-design models~\citep{trialpanorama2026}.
+
+\subsection{Adaptation of Agentic Systems}\label{sec:bg-adapt}
+
+Agentic systems are specialized after pretraining in two ways~\citep{jiang2026adaptation}:
+\begin{itemize}[nosep]
+  \item \textbf{Agent adaptation} changes the model. It is either signalled by tool execution (A1) or by the agent's final output (A2), and uses supervised fine-tuning, preference optimization or reinforcement learning with verifiable rewards.
+  \item \textbf{Tool adaptation} leaves the model frozen and changes what it calls:
+    \begin{itemize}[nosep]
+      \item agent-agnostic tools trained or built independently (T1);
+      \item agent-supervised tools, memory and skill libraries shaped by the frozen agent's outputs (T2).
+    \end{itemize}
+\end{itemize}
+
+\textbf{Evaluation.} The survey recommends evaluating such systems along several dimensions:
+\begin{itemize}[nosep]
+  \item verifiable execution metrics;
+  \item holistic utility;
+  \item adaptation dynamics;
+  \item cost, safety and alignment.
+\end{itemize}
+It identifies reward hacking, satisfying the metric without solving the task, as a risk that held-out tests must guard against. We adopt this framework to place \sys{} (\S\ref{sec:taxonomy}) and to organize its evaluation (\S\ref{sec:evaluation}).

@@ -1,0 +1,33 @@
+% Figure 2: the structure of this paper (after the survey's Figure 2). TikZ; renders on Overleaf.
+\begin{figure}[t]
+\centering
+\iftikzok
+\begin{tikzpicture}[
+  font=\scriptsize,
+  root/.style={draw, thick, fill=blue!10, rounded corners, align=center, text width=22mm, minimum height=10mm},
+  sec/.style={draw, fill=black!5, rounded corners=2pt, align=left, text width=30mm, minimum height=6mm},
+  sub/.style={align=left, text width=88mm, anchor=west},
+  edge/.style={draw, thick, black!60}
+]
+\node[root] (root) at (0,0) {\textbf{Agentic-TTE}};
+\foreach \i/\s/\t in {
+  1/{Background (\S2)}/{Target trial emulation (\S2.1); Agentic AI for clinical research (\S2.2); Adaptation of agentic systems (\S2.3)},
+  2/{Overview (\S3)}/{Notation (\S3.1); Design principles (\S3.2); Components in the adaptation taxonomy (\S3.3); Illustrative examples (\S3.4)},
+  3/{Agents (\S4)}/{Supervisor (\S4.1); Trialist (\S4.2); Clinician (\S4.3); Repair agent (\S4.4); Concordance agent (\S4.5)},
+  4/{Tools, memory and skills (\S5)}/{Informatician: vocabulary and compiler (\S5.1); Protocol Auditor (\S5.2); Data Support Gate (\S5.3); Statistician (\S5.4); Memory (\S5.5); Skills: rule books and review modes (\S5.6)},
+  5/{Comparison (\S6)}/{Framework for comparison (\S6.1); Prior systems (\S6.2); Autonomy levels (\S6.3); Pipeline versions (\S6.4)},
+  6/{Evaluation (\S7)}/{Benchmark (\S7.1); Verifiable execution (\S7.2); Holistic utility (\S7.3); Every trial (\S7.4); Dynamics (\S7.5); Cost, safety, alignment (\S7.6); Summary (\S7.7)},
+  7/{Applications (\S8)}/{Replay (\S8.1); Rehearse and Redesign (\S8.2); New OMOP databases (\S8.3)},
+  8/{Opportunities (\S9)}/{Expressiveness (\S9.1); Design-level gating (\S9.2); Co-adaptation (\S9.3); Continual adaptation (\S9.4); Safe adaptation (\S9.5); Efficiency (\S9.6)}%
+}{
+  \node[sec] (s\i) at (3.2, {2.55-0.73*\i}) {\textbf{\s}};
+  \node[sub] at ($(s\i.east)+(1mm,0)$) {\t};
+  \draw[edge] (root.east) -- ++(2mm,0) |- (s\i.west);
+}
+\end{tikzpicture}
+\else
+\fbox{\parbox{0.9\textwidth}{\centering\vspace{1.5em}Figure 2 (TikZ): the structure of this paper; renders on Overleaf.\vspace{1.5em}}}
+\fi
+\caption{\textbf{The structure of this paper.}}
+\label{fig:structure}
+\end{figure}

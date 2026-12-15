@@ -1,50 +1,62 @@
 \section{Introduction}
 
-Randomized controlled trials (RCTs) are the reference standard for treatment effects, but they are slow, costly and sometimes infeasible. Target trial emulation (TTE) answers causal questions from observational data by specifying the protocol of the trial one would run and emulating each element in the data~\citep{hernan2016,hernan2022}. When done carefully, emulations of completed trials can reach conclusions close to the trials'~\citep{wang2023rctduplicate}. Done carelessly, they reproduce familiar biases: immortal time, prevalent users, misaligned time zero, and confounding by indication.
+Randomized controlled trials (RCTs) are the reference standard for treatment effects, but they are slow, costly and sometimes infeasible. Target trial emulation (TTE) answers causal questions from observational data by specifying the protocol of the trial one would run and emulating each of its elements in the data~\citep{hernan2016,hernan2022}. Careful emulations of completed trials can reach conclusions close to the trials'~\citep{wang2023rctduplicate}. Careless ones reproduce familiar biases: immortal time, prevalent users, misaligned time zero and confounding by indication.
 
-Building an emulation is expert work. It means:
+Foundation models have enabled agentic AI systems that plan, call tools and keep memory over multi-step tasks~\citep{jiang2026adaptation}, and clinical research is one of their most promising settings~\citep{emulatrx2026,trialpanorama2026}. EmulatRx showed that role-specialized LLM agents can carry an emulation end to end on electronic health records (EHRs): they retrieve a trial, generate cohort SQL, select covariates and estimate an effect~\citep{emulatrx2026}.
+
+Yet automated emulation has three weaknesses that limit its use on a new trial or a new database:
 \begin{itemize}[nosep]
-  \item turning free-text eligibility criteria into computable definitions;
-  \item mapping concepts to a database's vocabulary;
-  \item aligning eligibility, treatment assignment and the start of follow-up at time zero;
-  \item choosing an estimator that matches the protocol.
+  \item \textbf{Errors that cannot be seen.} Generated SQL fails in semantic and structural ways that are hard to detect~\citep{emulatrx2026,park2024c2q}.
+  \item \textbf{No feasibility decision.} No current system decides, before estimating, whether the data can support the trial, or says why when they cannot.
+  \item \textbf{Evaluation by agreement.} Systems are judged mainly by agreement with published results. That signal rewards tuning toward the answer, the specification gaming that the adaptation literature identifies as a central risk~\citep{jiang2026adaptation}.
 \end{itemize}
 
-LLM agents can take on parts of this work. EmulatRx~\citep{emulatrx2026} showed that role-specialized agents can retrieve trials, generate cohort SQL, select covariates and run causal analyses end to end on MIMIC-IV and a multi-site EHR network. Large benchmarks of trial records support the development of such models~\citep{trialpanorama2026}.
-
-Three problems remain before such a system can be trusted on a new trial or a new database:
-\begin{enumerate}[nosep]
-  \item \textbf{Errors that cannot be seen.} LLM-written SQL fails in semantic and structural ways that are hard to detect~\citep{emulatrx2026,park2024c2q}. An agent can produce an estimate from a cohort that does not represent the protocol.
-  \item \textbf{No decision about feasibility.} No current system decides, before estimating, whether the database can support the trial at all. Nor does it report why when it cannot.
-  \item \textbf{Evaluation by agreement.} Systems are judged mainly by agreement with published results. That rewards tuning toward the answer, the specification gaming that surveys of agentic AI identify as a central risk~\citep{jiang2026adaptation}. And when emulations fail, it says little about why.
-\end{enumerate}
-
-\textbf{Our approach.} We present \sys, a multi-agent framework built around one design decision: \emph{LLMs are used only where the problem is language, and every step that touches data or produces a number is deterministic, inspectable and versioned.}
+\textbf{Three mechanisms.} \sys{} addresses these weaknesses through three mechanisms that mirror the survey's three: post-training, memory and skills~\citep{jiang2026adaptation}.
 \begin{itemize}[nosep]
-  \item \textbf{What the LLMs do:} draft the protocol from the registration, and propose confounders and surrogate variables.
-  \item \textbf{What fixed rules and code do:}
-    \begin{itemize}[nosep]
-      \item a Data Support Gate decides whether an OMOP database can support the protocol;
-      \item a compiler turns criteria into SQL without looking past time zero;
-      \item a Protocol Auditor checks the design for known emulation errors;
-      \item a statistics library estimates the effect.
-    \end{itemize}
-  \item \textbf{How it is routed:} a rule-based Supervisor routes every step, records why, and cannot skip a review, the audit or the gate.
+  \item \textbf{Frozen agents.} Its LLM agents are open-weight models used without fine-tuning, constrained by JSON schemas and checked for verbatim grounding. They are used only where the task is language.
+  \item \textbf{Memory.} A typed, versioned protocol object and a checkpointed run state, from which every run can be resumed and replayed.
+  \item \textbf{Skills.} Procedural knowledge lives in versioned rule books: how to repair a draft, choose a concept, answer a review or define time zero. Each is developed on one set of trials, frozen by tag, and tested on held-out trials.
 \end{itemize}
 
-In the terms of a recent taxonomy of agentic adaptation~\citep{jiang2026adaptation}, the framework adapts nothing in the models. Instead it adapts its tools and procedural skills, as versioned rule sets. They are developed on one set of trials, frozen, and tested on held-out trials.
+\textbf{Two dimensions.} The framework is organized along two dimensions (Figure~\ref{fig:framework}, Section~\ref{sec:overview}).
+\begin{itemize}[nosep]
+  \item \textbf{Language agents} (Trialist, Clinician) turn text into structured proposals. A rule-based Supervisor routes the work.
+  \item \textbf{Deterministic tools} (concept search and the compiler, the Protocol Auditor, the Data Support Gate, the Statistician, the Concordance agent) act on data and produce every number. They are agent-agnostic tools in the survey's sense (T1). Their correctness is verified by execution signals: planted truth, injected faults, and agreement with validated definitions.
+  \item \textbf{Rule books} sit between the two. They are developed from the agents' recorded outputs and failures and act as agent-supervised skills (T2-like), written by people rather than learned.
+\end{itemize}
 
-\textbf{Contributions.}
+\textbf{Trade-offs.} Three trade-offs follow from these choices (Section~\ref{sec:comparison}):
 \begin{enumerate}[nosep]
-  \item \textbf{Architecture.} A data-gated multi-agent architecture for TTE on the OMOP Common Data Model. It keeps LLMs away from SQL, concept identifiers, numbers and routing, and sends no patient row to any model (Section~\ref{sec:methods}).
-  \item \textbf{Knowing when not to emulate.} We measure whether the pipeline emulates the trials a clinician judges emulable and refuses the others, and why it refuses (Section~\ref{sec:decisions}).
-  \item \textbf{Evaluation for trust, not agreement alone.} We combine:
-    \begin{itemize}[nosep]
-      \item component checks against known truth;
-      \item a per-trial ledger of every run's path and stop reason;
-      \item reproducibility and version-freezing checks;
-      \item autonomy levels with measured human effort.
-    \end{itemize}
-  RCT agreement is kept as a pre-registered secondary benchmark, with failures counted.
-  \item \textbf{Protections against gaming the benchmark.} Pre-registration, blinding, a held-out test set and frozen rule versions guard against tuning toward published results.
+  \item \textbf{Coverage for verifiability.} What the compiler cannot express is refused, not approximated by a model.
+  \item \textbf{Flexibility for reproducibility.} Frozen models and rules give identical runs, but they improve only through new versions.
+  \item \textbf{Autonomy for accountability.} Every review can be decided by rule. The person's role narrows to flagged items, each answered with a recorded reason.
 \end{enumerate}
+
+\textbf{Scope and contributions.}
+\begin{itemize}[nosep]
+  \item \textbf{A data-gated multi-agent architecture} for TTE on the OMOP Common Data Model. LLMs never write SQL, give concept identifiers, compute numbers or route the workflow, and no patient row reaches any model (Sections~\ref{sec:overview}--\ref{sec:tools}).
+  \item \textbf{A Data Support Gate and a Protocol Auditor} that decide, before any estimate, whether an emulation should proceed, with a recorded reason when it should not (Section~\ref{sec:tools}).
+  \item \textbf{Placement in the taxonomy of agentic adaptation:} frozen agents; agent-agnostic deterministic tools; versioned rule books as skills; a checkpointed protocol as memory (Section~\ref{sec:taxonomy}).
+  \item \textbf{A multi-dimensional evaluation} after the survey's framework (Section~\ref{sec:evaluation}):
+    \begin{itemize}[nosep]
+      \item verifiable execution metrics for each component;
+      \item holistic utility (decision accuracy against clinician labels, and RCT agreement as a secondary benchmark);
+      \item adaptation dynamics across frozen versions;
+      \item a per-trial ledger of every run's path;
+      \item cost, safety and alignment.
+    \end{itemize}
+  \item \textbf{Protections against benchmark gaming:} pre-registration, blinding, a held-out test set and frozen rule versions.
+\end{itemize}
+
+\textbf{Study design and scope.} We emulated 22 critical-care trials on MIMIC-IV 3.1 in OMOP CDM 5.4, selected by a pre-registered rule before any estimate was seen. 12 were used for development and 10 were held out until the pipeline was frozen. Every scored run was pre-registered, run from code frozen by a git tag, and blinded until arm orientations were confirmed and sensitivity analyses had run. Failures count against the pipeline in every endpoint.
+
+\textbf{Organization.}
+\begin{itemize}[nosep]
+  \item Section~\ref{sec:background}: background on TTE, agentic AI for clinical research, and adaptation.
+  \item Section~\ref{sec:overview}: the notation, design principles, the framework's place in the adaptation taxonomy, and two illustrative trials.
+  \item Sections~\ref{sec:agents} and~\ref{sec:tools}: the agents, then the tools, memory and skills.
+  \item Section~\ref{sec:comparison}: comparison with prior systems, autonomy levels and pipeline versions.
+  \item Section~\ref{sec:evaluation}: the multi-dimensional evaluation.
+  \item Sections~\ref{sec:applications} and~\ref{sec:opportunities}: applications and open problems.
+  \item Section~\ref{sec:conclusion}: conclusion.
+\end{itemize}

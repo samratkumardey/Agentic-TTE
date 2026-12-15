@@ -1,0 +1,238 @@
+\section{Evaluation}\label{sec:evaluation}
+
+Following the survey's multi-dimensional evaluation framework~\citep{jiang2026adaptation}, we evaluate \sys{} on seven dimensions (Table~\ref{tab:evaldims}):
+\begin{itemize}[nosep]
+  \item verifiable execution of each component (\S\ref{sec:eval-exec});
+  \item holistic utility, i.e.\ decision accuracy and agreement with published trials (\S\ref{sec:eval-utility});
+  \item every trial's path (\S\ref{sec:eval-ledger});
+  \item dynamics across versions and reproducibility (\S\ref{sec:eval-dynamics});
+  \item cost, safety and alignment (\S\ref{sec:eval-csa}).
+\end{itemize}
+Section~\ref{sec:eval-summary} summarizes the evidence. We first describe the benchmark (\S\ref{sec:eval-bench}).
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Evaluation dimensions,} after~\citet{jiang2026adaptation}, and the evidence used for each in this study.}\label{tab:evaldims}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth}L>{\centering\arraybackslash}p{0.08\textwidth}}
+\toprule
+Dimension & Evidence & Section \\
+\midrule
+Verifiable execution & Recovery of planted effects; fault injection; compiled criteria vs validated definitions ($\kappa$); reproduction of the analysis query; reference agreement & \ref{sec:eval-exec} \\
+Holistic utility & Decision accuracy against clinician labels; RCT agreement (secondary) & \ref{sec:eval-utility} \\
+Every trial & Per-trial path and reason, all versions and arms & \ref{sec:eval-ledger} \\
+Dynamics & v1, v2, v1.1, v2.1 on the same held-out trials; development vs held-out & \ref{sec:eval-dynamics} \\
+Reproducibility & Replicate identity; order independence; frozen versions; no-change check & \ref{sec:eval-dynamics} \\
+Cost & GPU hours; LLM requests; CPU time; human flagged answers & \ref{sec:eval-csa} \\
+Safety and alignment & No patient rows to an LLM; suppression; blinding; schema-constrained, grounded outputs & \ref{sec:eval-csa} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Benchmark}\label{sec:eval-bench}
+
+\textbf{Database.} MIMIC-IV 3.1~\citep{johnson2023mimiciv}, converted to OMOP CDM 5.4 with the OHDSI laboratory-to-LOINC map. The investigator reviewed the item maps.
+
+\textbf{Trials.} 22 critical-care trials, selected by a pre-registered rule before any estimate was seen:
+\begin{itemize}[nosep]
+  \item a \textbf{core set of 12}, used to develop the rules;
+  \item a \textbf{held-out set of 10}, run by no version before v2 was frozen.
+\end{itemize}
+\pending{selection rule summary and trial references}
+
+\textbf{Clinician labels.} Before the held-out run, a clinician labelled each held-out trial's treatment, comparator, primary outcome, and population with its time zero as emulable in MIMIC-IV or not. A trial counted as emulable only if all four were.
+
+\textbf{Synthetic data.} Synthetic OMOP cohorts with planted effects and known potential outcomes. The truth for each estimator is the marginal effect in the population it estimates.
+
+\textbf{Model.} All agents used qwen3:32b, served locally on an H100 at temperature 0 under the reproducible serving settings (\S\ref{sec:principles}). Four model configurations were compared for protocol drafting.
+
+\textbf{Metrics.}
+\begin{itemize}[nosep]
+  \item \textbf{Decision accuracy.} The decision $\delta$ (Eq.~\ref{eq:decision}) is compared with the clinician's label: sensitivity and specificity, with exact (Clopper--Pearson) intervals.
+  \item \textbf{Refusal categories.} Each refusal is classed by a fixed word rule, set before scoring, as a data limitation, expressibility, design, software or unclassified.
+  \item \textbf{Agreement} follows RCT-DUPLICATE~\citep{wang2023rctduplicate}: standardized difference (Eq.~\ref{eq:agree}), estimate, regulatory and direction agreement. Trials without an estimate count as disagreement.
+  \item \textbf{Paired comparisons} of versions or arms use the exact McNemar test.
+\end{itemize}
+
+\subsection{Verifiable Execution}\label{sec:eval-exec}
+
+Each component was checked against a signal that does not depend on the published trial results (Table~\ref{tab:exec}).
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Verifiable execution metrics for each component.}}\label{tab:exec}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}L}
+\toprule
+Component & Signal & Result \\
+\midrule
+Trialist (drafting) & Completion; replicate identity (4 configurations, 10 trials, 2 replicates) & 80/80 drafts; replicates identical in every arm \\
+Reference protocols & Two independent annotators, 12 core trials & Category $\kappa$ 0.92 (183/188); arms, contrast, estimand, horizon 12/12; grace period 5/12 \\
+Trialist (concepts) & Gold annotation, exact match & \pending{precision, recall, F1} \\
+Clinician (confounders) & Reference confounder lists & Recall 48\% (61\% rated), precision 28\% (drafts alone: 0\%); replicates identical 12/12 \\
+Compiler & Validated MIMIC-IV definitions, $\sim$65{,}000 ICU patients & $\kappa$ 0.72--1.00 (Table~\ref{tab:kappa}) \\
+Compiler (frame) & Generator's analysis query & Reproduced exactly \\
+Protocol Auditor & 10 planted faults; correct design & 10/10 caught by the target check; no false alarm \\
+Statistician & Planted marginal effects, $n=6{,}000$ & HR 0.5--3.0 recovered; CCW 1.03 for a true 1.00 (unweighted cloning 1.48) \\
+End to end (synthetic) & Three trials replayed from real drafts & Every primary CI covers the planted effect \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% phase0_exit-H100-final.md, e3_reference_agreement.md, e3_clinician_qwen3_32b_v4.md,
+% e2a_mimic_code.md, fault_injection_synthetic.md, phase1_recovery.md, phase2_replay.md
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Compiled OMOP criteria against validated MIMIC-IV definitions} (MIT-LCP mimic-code; first ICU stay per patient). Every disagreement went in the direction predicted before the run.}\label{tab:kappa}
+\begin{tabular}{lc}
+\toprule
+Definition & Cohen's $\kappa$ \\
+\midrule
+Creatinine criterion & 1.00 \\
+Age 65 and over & 0.98 \\
+Norepinephrine within 24 h & 0.95 \\
+Lactate criterion & 0.82 \\
+Invasive ventilation within 24 h & 0.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Notes.}
+\begin{itemize}[nosep]
+  \item \textbf{Grace period.} Annotators agreed on the grace period in only 5 of 12 trials, an element that is hard even for people.
+  \item \textbf{Fault injection.} Left uncaught, the worst injected faults moved the log hazard ratio 0.17 from the truth, against 0.04 for the correct design.
+  \item \textbf{Disclosure.} The Clinician was developed after the reference lists were seen.
+\end{itemize}
+
+\subsection{Holistic Utility}\label{sec:eval-utility}
+
+\textbf{Decision accuracy.} Of the 8 held-out trials that met S8, the clinician labelled 2 emulable and 6 not (Table~\ref{tab:cmp-versions}).
+\begin{itemize}[nosep]
+  \item \textbf{Specificity:} the pipeline refused 6/6 (v1; 95\% CI 54--100\%) and 5/6 (v2; 36--100\%) of the non-emulable trials.
+  \item \textbf{Where refusals came from.} They came mostly from checks after the gate: criteria or outcomes the compiler could not express (the commonest reason), audit failures, and one red gate. The gate alone passed most non-emulable trials that reached it.
+  \item \textbf{Errors, one of each kind:}
+    \begin{itemize}[nosep]
+      \item a wrong refusal: an emulable trial stopped by the arm check (A-d);
+      \item a wrong pass in v2: BICARICU-2, \S\ref{sec:examples}.
+    \end{itemize}
+  \item \textbf{Right by accident.} Two of v1's correct refusals were software crashes. They are counted, and fixed in v1.1 (\S\ref{sec:eval-dynamics}).
+\end{itemize}
+\pending{decision scores on the 12 core trials (development, reported apart)}
+
+\textbf{Agreement with published trials (secondary benchmark).} Agreement with an RCT is a benchmark, not truth: MIMIC-IV patients and practice differ from trial populations.
+\begin{itemize}[nosep]
+  \item \textbf{Core trials:} standardized-difference agreement was 1/11 (autonomous; exact 95\% CI 0--41\%) and 1/10 (rule book). % e5_agreement_*
+  \item \textbf{Direction of the bias:} estimates leaned toward harm, with a pooled ratio of ratios of 3.28 (2.45--4.39). This is the pattern of confounding by indication, which motivated version~2.
+  \item \textbf{Held-out trials:} 0/8 for v1 and 2/8 for v2.
+  \item \textbf{The two v2 agreements differ in kind:}
+    \begin{itemize}[nosep]
+      \item RSI agrees on every measure and under multiple imputation;
+      \item BICARICU-2 agrees only through a wide interval, on a trial labelled not emulable, and three of four sensitivity analyses lose it.
+    \end{itemize}
+\end{itemize}
+Read together with the decisions, the agreement count mostly reflects which trials the data can support.
+\pending{SUP-ICU under v1.1 and v2.1, reported as ``after the crash fixes''}
+
+\subsection{Every Trial}\label{sec:eval-ledger}
+
+Tables~\ref{tab:core} and~\ref{tab:breadth} report every trial's path and why it stopped. \ledger{criteria compiled per trial, audit and gate details, review counts, Supervisor steps and LLM requests, from the trial ledger script}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Core trials (development set):} outcome of each run in both arms.}\label{tab:core}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}L}
+\toprule
+Trial & Autonomous & Rule book & Why \\
+\midrule
+ACURASYS & estimate & stopped (concepts) & No PaO$_2$/FiO$_2$ concept and it cannot be computed (user, rule RB-C3) \\
+CRISTAL & no frame & estimate & Autonomous: \ledger{reason}; rule book: colloids defined by the user's flagged answer \\
+APROCCHSS & below S8 & below S8 & 27 treated at the first gate \\
+CHEST & blocked & blocked & No eligible patients: tetrastarch absent from MIMIC-IV \\
+ADRENAL & estimate & estimate & -- \\
+HYDRAREA & no frame & no frame & Non-death outcome with no concept in the data \\
+BICAR-ICU & no frame & no frame & Composite outcome the compiler cannot express \\
+CAPE COD & estimate & estimate & -- \\
+STARRT-AKI & estimate & estimate & -- \\
+EvK & estimate & estimate & -- \\
+ECLS-SHOCK & no frame & below S8 & Autonomous: \ledger{reason} \\
+LOVIT & no frame & no frame & Composite outcome the compiler cannot express \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Held-out trials:} outcome of each run in all four versions. Labels are the clinician's.}\label{tab:breadth}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}L}
+\toprule
+Trial & Label & v1 & v2 & v1.1 & v2.1 & Why \\
+\midrule
+SUP-ICU & not & crash & crash & estimate & estimate & Crash: a confounder listed twice \\
+RSI & emulable & estimate$^a$ & estimate & as v1 & as v2 & $^a$no risk measure produced \\
+SOAP II & emulable & stopped & stopped & stopped & stopped & Audit A-d (a wrong refusal) \\
+VIOLET & not & no frame & no frame & same & same & Passed the gate; frame not expressible \\
+ROSE & -- & below S8 & below S8 & same & same & Reported apart \\
+BICARICU-2 & not & crash & estimate & stopped & estimate & v1: range bound missing; v1.1: audit A-c \\
+NCT03872011 & not & stopped & stopped & stopped & stopped & Audit A-j \\
+CATS & -- & below S8 & below S8 & same & same & Reported apart \\
+DESIRE & not & stopped & stopped & stopped & stopped & Audit A-d \\
+Tongyoo & not & blocked & blocked & same & same & Red gate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Where trials stopped.} Every trial was drafted. Those that stopped did so at three points:
+\begin{itemize}[nosep]
+  \item \textbf{the gate:} mostly the sample-size floor, with a few red checks where the data lack the population or the treatment;
+  \item \textbf{expression:} outcomes and criteria the compiler cannot represent;
+  \item \textbf{the design audit.}
+\end{itemize}
+\ledger{stage funnel figure: design $\rightarrow$ compile $\rightarrow$ audit $\rightarrow$ gate $\rightarrow$ analysed, per run}
+
+\subsection{Dynamics and Reproducibility}\label{sec:eval-dynamics}
+
+\textbf{Across versions.} Section~\ref{sec:cmp-versions} compares v1 and v2 on the held-out trials. Three software faults found in that run were fixed in v1.1 and v2.1, with no rule changed:
+\begin{itemize}[nosep]
+  \item a confounder listed twice;
+  \item a range with a missing bound;
+  \item the stop reason not recorded.
+\end{itemize}
+Across all 10 held-out trials, every trial that had finished under v1 or v2 gave the same status and analysis under the fixed version; only the newly recorded stop reasons differed. The original scored results stand. % SCORING item 41
+
+\textbf{Reproducibility.}
+\begin{itemize}[nosep]
+  \item Drafts and confounder sheets were identical across replicates in every trial.
+  \item Forward and reverse trial order gave identical drafts.
+  \item Without the serving settings, replicates differed at temperature 0. The difference came from server state, and restarting the server per replicate removed it.
+  \item Every scored version was frozen by a git tag before its run, and the run scripts refused to start otherwise.
+\end{itemize}
+
+\subsection{Cost, Safety and Alignment}\label{sec:eval-csa}
+
+\textbf{Cost.}
+\begin{itemize}[nosep]
+  \item Drafting needed about 0.4 GPU hours for 10 trials on one H100.
+  \item Version~2's primary analysis (about 4{,}000 weighted refits) scales with cohort size: more than 3 hours on about 19 CPU cores for the largest held-out cohort.
+  \item Human effort in the rule-book arm was 18 flagged answers over 10 trials.
+\end{itemize}
+\pending{per-trial wall time, LLM requests and tokens, from the run manifests}
+
+\textbf{Safety.}
+\begin{itemize}[nosep]
+  \item No patient row reached any model, and counts below 11 were suppressed.
+  \item Nothing before the analysis split outcomes by arm.
+  \item Estimates were opened only after orientations were confirmed and sensitivity analyses had run.
+  \item Rules were developed on the core set only and frozen before the held-out run, which guards against tuning toward published results.
+\end{itemize}
+
+\textbf{Alignment.}
+\begin{itemize}[nosep]
+  \item Every LLM output is schema-constrained and checked for verbatim grounding.
+  \item Every rule-book flag was answered with a recorded reason.
+  \item Reports label each review by who decided it, and no automatic or rule-guided review is presented as clinical.
+\end{itemize}
+
+\subsection{Summary}\label{sec:eval-summary}
+
+\begin{itemize}[nosep]
+  \item \textbf{What can be trusted.} The components did what they were built to do against known truth. The pipeline refused what the data could not support, with recorded reasons. Runs were reproducible, and fixes changed nothing they should not.
+  \item \textbf{What cannot yet.} Coverage is limited by what the compiler can express. The gate alone does not detect design-level non-emulability. Agreement with published trials is low, mostly because of data support and confounding by indication in ICU data.
+\end{itemize}

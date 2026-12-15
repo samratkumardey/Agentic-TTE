@@ -1,0 +1,193 @@
+\section{Tools, Memory and Skills}\label{sec:tools}
+
+This section describes the deterministic tools that act on data and produce every number:
+\begin{itemize}[nosep]
+  \item the Informatician's vocabulary search and compiler (\S\ref{sec:compiler});
+  \item the Protocol Auditor (\S\ref{sec:auditor});
+  \item the Data Support Gate (\S\ref{sec:gate});
+  \item the Statistician (\S\ref{sec:statistician}).
+\end{itemize}
+It then describes the framework's memory (\S\ref{sec:memory}) and its skills, the versioned rule books and review modes (\S\ref{sec:skills}). In the taxonomy of~\citet{jiang2026adaptation}, the tools are agent-agnostic (T1), and the rule books and memory are T2-like (Table~\ref{tab:taxonomy}).
+
+\subsection{Informatician: Vocabulary and Compiler}\label{sec:compiler}
+
+\textbf{Vocabulary.} Each protocol term is searched in the OMOP vocabulary $V$, deterministically.
+\begin{itemize}[nosep]
+  \item Abbreviations are expanded only from the protocol's own text or from a reviewer-approved list.
+  \item Each candidate records how it was found.
+  \item Concept identifiers never come from a model.
+\end{itemize}
+In the autonomous arm, concepts are chosen by fixed rules from whole-database record counts and name matches, never by arm or outcome. Version~2 adds a standard set of severity covariates.
+
+\textbf{Compiler.} The compiler (Algorithm~\ref{alg:compile}) renders each criterion as a common table expression of boolean columns. The attrition table can therefore show each criterion's effect. Eligibility respects the time-zero guard (Eq.~\ref{eq:guard}).
+
+\textbf{Analysis frame.} The frame defines:
+\begin{itemize}[nosep]
+  \item treatment initiation: all components started within the grace period after $t_0$;
+  \item the comparator: no initiation;
+  \item follow-up: from $t_0$ to the horizon, death or the end of observation;
+  \item the outcome.
+\end{itemize}
+On synthetic data the frame reproduces the generator's analysis query exactly.
+
+\textbf{Attrition.} The attrition report gives persons to eligible, criterion by criterion, then patients per arm and pooled events. Counts below 11 are suppressed.
+
+\begin{algorithm}[t]
+\caption{Compiling one eligibility criterion}\label{alg:compile}
+\begin{algorithmic}[1]
+\Require criterion $e$ with atoms $(c, v, \tau)$; approved concept sets $\{C_c\}$; anchor $t_0$
+\ForAll{atoms $(c, v, \tau)$ in $e$}
+  \If{$C_c$ missing or not approved} \State \Return not\_compiled($e$, ``no approved concept for $c$'') \EndIf
+  \If{$v$ is a count, duration, ratio or spans several domains} \State \Return not\_compiled($e$, reason) \EndIf
+  \If{$v$ is a range with a missing bound} \State \Return not\_compiled($e$, ``a range with one bound missing'') \EndIf
+  \State $w \gets \tau \cap (-\infty, t_0]$ \Comment{time-zero guard: never look past $t_0$}
+  \State emit EXISTS(records with concept in $C_c$, value test $v$, time in $w$)
+\EndFor
+\State \Return compiled($e$, conjunction of the atoms' tests) \Comment{one boolean column per criterion}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Why it was built.} LLM-generated SQL fails in semantic and structural ways that are hard to see~\citep{emulatrx2026}. A compiler cannot invent a concept, look past time zero, or drop a criterion silently. Its cost is expressiveness: what it cannot express is reported as not compiled.
+
+\subsection{Protocol Auditor}\label{sec:auditor}
+
+The Auditor runs between compilation and the gate, with one check per known emulation fault (Table~\ref{tab:audit}). Each check reads the protocol and the compile specification. Where the question is about the data, it also reads aggregate shares computed on the data side.
+
+A failed check returns the run to design review, where the reviewer fixes the design or overrides the check with a recorded reason. In the autonomous arm, a failed audit stops the run. No run reaches the gate with an unexplained failure.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Checks of the Protocol Auditor,} one per known emulation fault.}\label{tab:audit}
+\begin{tabularx}{\textwidth}{lL}
+\toprule
+Check & Fault it catches \\
+\midrule
+A-a & Immortal time: treatment after time zero, ignored by the analysis \\
+A-b & Look-ahead: eligibility uses records after time zero \\
+A-c & Time zero after treatment start \\
+A-d & Treatment and comparator arms inconsistent with the registry \\
+A-e & Outcome horizon different from the trial's \\
+A-f & Prevalent users: prior use of the treatment not excluded \\
+A-g & Death censored for a mortality outcome \\
+A-h & Confounders measured after treatment, or the treatment as a confounder \\
+A-i & No grace period for a stated initiation window \\
+A-j & Concept sets not reviewed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Data Support Gate}\label{sec:gate}
+
+The gate answers one question before any cohort is built: can this database support this protocol? It reads only aggregates and returns $G(P,D)$ (Eq.~\ref{eq:gate}) from 11 checks (Table~\ref{tab:gate}).
+
+\textbf{S8, the sample-size floor:} at least 50 patients in each arm and 20 events pooled. A trial below S8 at its first gate is excluded from the agreement set and reported apart, never dropped quietly.
+
+\textbf{Missing measurement values} are a completeness limitation (amber), never a block. This rule was set after the first autonomous batch was blocked in full by the old rule; that batch is kept and reported.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Checks of the Data Support Gate.} Red blocks the run; amber is a limitation stated in the report.}\label{tab:gate}
+\begin{tabularx}{\textwidth}{lL}
+\toprule
+Check & What it tests \\
+\midrule
+Structure & Required CDM tables and columns \\
+CDM version & Version recorded in \texttt{cdm\_source} \\
+Vocabulary & Concept table, standard concepts, concept ancestry \\
+Volume & Persons and observation periods \\
+Time resolution & Datetime coverage and time of day, against the protocol's finest window \\
+Death data & Death records and their consistency with observation periods \\
+Follow-up coverage & Observation time after the index visit, against the horizon \\
+Data quality & Plausibility (end before start, death before birth, impossible ages); missing values amber at most \\
+Protocol concepts & Patients with a record for each protocol concept \\
+Governance & Data classification and approval; no patient rows to any LLM \\
+Feasibility & Eligible $N$, patients per arm, pooled events (S8) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Why it was built.} No prior emulation system decides feasibility before estimating. The gate's checks are written against the OMOP CDM and the protocol, not against MIMIC-IV, so the same gate runs on any OMOP database.
+
+\subsection{Statistician}\label{sec:statistician}
+
+The Statistician chooses from a fixed menu set by the analysis plan. An LLM never computes a number.
+
+\textbf{Point treatment.} With propensity score $e(X)=\Pr(A=1\mid X)$, the stabilized inverse-probability weights are
+\begin{equation}
+  w_i = \frac{A_i \Pr(A=1)}{e(X_i)} + \frac{(1-A_i)\Pr(A=0)}{1-e(X_i)},
+\end{equation}
+followed by a weighted Cox model with robust standard errors.
+
+\textbf{Grace period.} Each patient is cloned into both strategies. A clone is censored when its observed treatment deviates from its strategy, and the censoring is corrected by inverse-probability-of-censoring weights~\citep{maringe2020}:
+\begin{equation}
+  W_i(t) = \prod_{u \le t} \frac{1}{\Pr(\text{uncensored at } u \mid \bar L_i(u), \text{uncensored before } u)}.
+\end{equation}
+
+\textbf{Diagnostics:}
+\begin{itemize}[nosep]
+  \item the crude estimate;
+  \item standardized mean differences;
+  \item a proportional-hazards test;
+  \item weighted Kaplan--Meier risks at the horizon;
+  \item bootstrap risk ratio, odds ratio and risk difference (500 resamples);
+  \item the E-value~\citep{vanderweele2017}.
+\end{itemize}
+
+\textbf{Version~2.} The primary analysis pools $M=20$ imputations of missing covariates by Rubin's rules~\citep{rubin1987}:
+\begin{equation}
+  \bar\theta = \frac{1}{M}\sum_m \hat\theta_m, \qquad T = \bar U + \left(1+\tfrac{1}{M}\right) B,
+\end{equation}
+with $\bar U$ the mean within-imputation variance and $B$ the between-imputation variance. It adds trimming to the region of overlap~\citep{crump2009} and censoring weights updated daily through the grace period.
+
+\textbf{Sensitivity analyses.} Every analysed trial gets the same pre-registered set:
+\begin{itemize}[nosep]
+  \item positivity;
+  \item untruncated weights;
+  \item per-arm truncated weights;
+  \item overlap weights~\citep{li2018overlap};
+  \item multiple imputation.
+\end{itemize}
+Their outputs print no estimate until unblinding.
+
+\subsection{Memory}\label{sec:memory}
+
+The framework's memory is structured, not learned:
+\begin{itemize}[nosep]
+  \item \textbf{The protocol object.} A typed, versioned record mirroring $P$, with source text spans, the provenance of each element (drafted, repaired by a rule, reviewed, or a default) and a content hash. All agents read and write it.
+  \item \textbf{The checkpointer.} A persistent store of the run state, so a run can be paused at a review, resumed and replayed.
+  \item \textbf{The run record.} The protocol version and hash, the compiled SQL, the gate and attrition reports, the analysis aggregates, the routes with their reasons, and the report.
+  \item \textbf{The literature cache.} Date-restricted abstracts for the Clinician, kept with the run and out of version control.
+\end{itemize}
+In the survey's terms this is external, non-parametric memory updated from the frozen agents' outputs (T2-like). Unlike a learned memory it can be inspected line by line, and it never carries one trial's result into another.
+
+\subsection{Skills: Rule Books and Review Modes}\label{sec:skills}
+
+\textbf{Review modes.} Each review can be answered in one of three ways, and the report labels it accordingly:
+\begin{enumerate}[nosep]
+  \item \textbf{A person.} Investigator review; it is called clinician review only when a clinician performs it.
+  \item \textbf{A rule book.} A fixed rule answers each item and flags what it cannot decide. The run pauses only for flagged items, each answered with a reason, and the report is labelled \emph{rule-guided}.
+  \item \textbf{Automatic.} Every item is decided by rule, and the report is labelled \emph{auto-approved}.
+\end{enumerate}
+
+\textbf{Rule books as skills.} The rule books encode how to do the procedural parts of an emulation:
+\begin{itemize}[nosep]
+  \item repair a draft;
+  \item choose time zero;
+  \item choose concepts;
+  \item answer a review;
+  \item when to stop.
+\end{itemize}
+They play the role the survey assigns to skill libraries, procedural knowledge kept outside the model, with three differences:
+\begin{itemize}[nosep]
+  \item people write them;
+  \item they are developed only on the development set, from the recorded failures of the frozen agents;
+  \item each version is pre-registered, frozen by a git tag, and may not name a trial, a drug or a published estimate.
+\end{itemize}
+
+\textbf{The autonomous arm.} Every review is decided by rules:
+\begin{itemize}[nosep]
+  \item time zero by rule;
+  \item concepts from whole-database record counts;
+  \item surrogates not accepted;
+  \item an audit failure stops the run.
+\end{itemize}

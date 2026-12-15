@@ -318,7 +318,55 @@ Draw figures in the dataviz style (one palette, labelled axes, CI bars). Diagram
 
 The first draft is an Overleaf-ready LaTeX project in `manuscript/latex/` (`main.tex`, one file per section in `sections/`, `references.bib`, figures in `figures/`). Build locally with `latexmk -pdf main.tex`; TikZ figures render on Overleaf and show a placeholder where TikZ is missing.
 
-The user will share the exact preprint template. Until then, use the Nature-family structure above. When the template arrives, record its section order, word limits, figure limits and reference style here.
+**Layout: follow the adaptation survey (the user, 2026-12-14), not the Nature-family order.**
+
+**Front matter.**
+- Abstract, with a repository line.
+- Figure 1: the framework.
+- Figure 2: the structure of this paper, as a tree.
+
+**Sections, in order:**
+1. Introduction. Its shape:
+   - the problem and three weaknesses;
+   - three mechanisms (frozen agents, memory, skills);
+   - two dimensions;
+   - trade-offs;
+   - scope and contributions;
+   - study design;
+   - organization.
+2. Background: TTE, agentic AI for clinical research, adaptation.
+3. Overview:
+   - mathematical notation;
+   - design principles;
+   - the taxonomy table (A1/A2/T1/T2);
+   - illustrative examples with a "Contrast" paragraph.
+4. Agents: the agent table, then one subsection each with role, why built and Algorithm 1.
+5. Tools, memory and skills:
+   - compiler, with Algorithm 2;
+   - auditor, gate and statistician, each with its table and equations;
+   - memory;
+   - rule books.
+6. Comparison: axes, prior systems (check-mark table), autonomy levels, versions.
+7. Evaluation:
+   - the dimension table;
+   - benchmark and metrics;
+   - verifiable execution;
+   - holistic utility;
+   - every trial;
+   - dynamics and reproducibility;
+   - cost, safety and alignment;
+   - summary.
+8. Applications: Replay, Rehearse/Redesign, new OMOP databases.
+9. Opportunities and limitations.
+10. Conclusion.
+11. Availability.
+
+**Style.**
+- Title Case subsection titles.
+- Bold caption titles.
+- Each section opens with a sentence listing its subsections.
+
+**Template.** When the user shares a template, record its limits and reference style here.
 
 ## 7. Checks before any draft is shown
 

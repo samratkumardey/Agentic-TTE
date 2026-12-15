@@ -1,0 +1,141 @@
+\section{Overview of \sys}\label{sec:overview}
+
+This section gives the analytical basis of the framework:
+\begin{itemize}[nosep]
+  \item the notation (\S\ref{sec:notation});
+  \item the design principles (\S\ref{sec:principles});
+  \item the place of each component in the taxonomy of agentic adaptation (\S\ref{sec:taxonomy});
+  \item two trials traced through the pipeline (\S\ref{sec:examples}).
+\end{itemize}
+
+\subsection{Mathematical Notation}\label{sec:notation}
+
+We organize the notation into the object being emulated, the data, and the pipeline's operators.
+
+\textbf{The protocol.}
+\begin{itemize}[nosep]
+  \item \textbf{Protocol} ($P$): the typed, versioned target trial protocol
+  \begin{equation}
+    P = (\mathcal{E}, \mathcal{S}, \mathcal{A}, t_0, \mathcal{F}, \mathcal{Y}, \kappa, \Pi),
+  \end{equation}
+  with:
+  \begin{itemize}[nosep]
+    \item eligibility criteria $\mathcal{E}$;
+    \item treatment strategies $\mathcal{S}$ with grace period $g$;
+    \item assignment $\mathcal{A}$, i.e.\ the confounder set $X$;
+    \item time zero $t_0$;
+    \item follow-up $\mathcal{F}$;
+    \item outcomes $\mathcal{Y}$ with horizon $h$;
+    \item causal contrast $\kappa$;
+    \item analysis plan $\Pi$.
+  \end{itemize}
+  Each criterion $e\in\mathcal{E}$ is a list of atoms $(c, v, \tau)$: a concept $c$, an optional value constraint $v$, and an optional time window $\tau$ relative to an anchor event.
+\end{itemize}
+
+\textbf{The data.}
+\begin{itemize}[nosep]
+  \item \textbf{Database} ($D$): an OMOP CDM 5.4 database~\citep{hripcsak2015ohdsi} with standard vocabulary $V$.
+  \item \textbf{Concept sets} ($C_c \subseteq V$): the reviewed standard concepts for protocol concept $c$.
+\end{itemize}
+
+\textbf{Operators.}
+\begin{itemize}[nosep]
+  \item \textbf{Gate.} Before any cohort is built, checks $k\in K$ run on aggregates of $D$:
+  \begin{equation}
+    G(P, D) = \max_{k \in K} s_k(P, D), \qquad s_k \in \{\text{green} < \text{amber} < \text{red}\},
+    \label{eq:gate}
+  \end{equation}
+  where red blocks the run and amber is a limitation the report must state.
+  \item \textbf{Compiler.} For person $i$ with time zero $t_{0i}$ and records $R_i$:
+  \begin{equation}
+    \mathbb{1}_e(i) = \bigwedge_{(c,v,\tau)\in e} \exists\, r \in R_i:\; \mathrm{concept}(r)\in C_c,\; v(r),\; \mathrm{time}(r) \in \tau,\; \mathrm{time}(r) \le t_{0i}.
+    \label{eq:guard}
+  \end{equation}
+  The last condition is the time-zero guard. A criterion that cannot be expressed is \emph{not compiled}, reported with its reason, and never dropped silently.
+  \item \textbf{Decision.}
+  \begin{equation}
+    \delta(P, D) =
+    \begin{cases}
+      \text{emulate} & \text{if the run yields an analysed estimate } \hat\theta_E,\\
+      \text{refuse} & \text{otherwise (red gate, audit failure, no analysis frame, or a stop),}
+    \end{cases}
+    \label{eq:decision}
+  \end{equation}
+  and every refusal carries a recorded reason $\rho$.
+  \item \textbf{Agreement.} With the published estimate $\hat\theta_R$, on the log scale for ratios, and standard errors from the 95\% CIs~\citep{wang2023rctduplicate}:
+  \begin{equation}
+    z = \frac{\hat\theta_E - \hat\theta_R}{\sqrt{\mathrm{SE}_E^2 + \mathrm{SE}_R^2}}, \qquad \text{standardized-difference agreement: } |z| < 1.96.
+    \label{eq:agree}
+  \end{equation}
+\end{itemize}
+
+\subsection{Design Principles}\label{sec:principles}
+
+\textbf{LLMs only where the problem is language.} LLMs parse criteria, propose confounders and surrogates, and give result-blind balance advice. They never:
+\begin{itemize}[nosep]
+  \item write SQL;
+  \item give a concept identifier;
+  \item compute a number;
+  \item route the workflow.
+\end{itemize}
+EmulatRx found that local models failed mostly at concept mapping and SQL syntax, and that its estimates agreed across LLMs because deterministic tools computed them~\citep{emulatrx2026}. We make the second finding a rule and remove the first failure mode.
+
+\textbf{Two sides, one boundary.} The LLM side sees the schema, the protocol and suppressed aggregate counts (below 11 is shown as ``$<$11''). The data side runs SQL and statistics, and patient rows never leave it. Models are served locally on a university HPC cluster.
+
+\textbf{A fixed graph with interrupts.} Every node returns to a rule-based Supervisor, which records each route and its reason. Four reviews (design, concepts, amber gate, sign-off) are graph interrupts with a persistent checkpointer. No route can skip a review, the audit or the gate.
+
+\textbf{Blinding by construction.} Nothing shown before the analysis splits outcomes by arm: the gate and attrition report give patients per arm and pooled events only. Arm orientations are confirmed, and sensitivity analyses run, before any estimate is opened.
+
+\textbf{Pre-registration and freezing.} Rules are versioned. A change is a new version and a new pre-registered item, frozen by a git tag, and rules may not name a trial, drug or published estimate.
+
+\textbf{Reproducible serving.} Temperature 0, one request at a time, a server restart per replicate and model unloading before each trial, all recorded in each run's manifest.
+
+\subsection{\sys{} in the Taxonomy of Agentic Adaptation}\label{sec:taxonomy}
+
+Table~\ref{tab:taxonomy} places each component in the four-paradigm taxonomy of~\citet{jiang2026adaptation}.
+\begin{itemize}[nosep]
+  \item \textbf{No agent adaptation.} The framework performs no agent adaptation (A1, A2). The models are frozen, for reproducibility and because no person-labelled reward exists that would not leak the trial results we benchmark against.
+  \item \textbf{T1 tools.} Its competence lies in agent-agnostic deterministic tools, which any model could call.
+  \item \textbf{T2-like skills.} Its improvements are versioned rule books, developed from the agents' recorded outputs on a development set.
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Components of \sys{} in the adaptation taxonomy~\citep{jiang2026adaptation}.} Locus: what carries the capability. Signal: how its correctness is checked. None of the models is adapted.}\label{tab:taxonomy}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}L}
+\toprule
+Component & Locus & Paradigm & Correctness signal \\
+\midrule
+Trialist, Clinician & frozen LLM agent & none (prompted) & Schema validation; verbatim grounding; replicate identity; reference agreement \\
+Supervisor & fixed policy & -- & Recorded routes; graph tests \\
+Compiler, vocabulary search & deterministic tool & T1 & Agreement with validated definitions ($\kappa$); reproduction of the analysis query \\
+Protocol Auditor & deterministic tool & T1 & Fault injection (10/10) \\
+Data Support Gate & deterministic tool & T1 & Decision accuracy against clinician labels \\
+Statistician & deterministic tool & T1 & Recovery of planted marginal effects \\
+Repair, concept and review rule books & versioned skills & T2-like (human-written) & Development set, then held-out set; no-change check \\
+Protocol object, checkpointer & memory & T2-like & Hash, version and replay \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Why this placement matters.} The survey's central risk for output-signalled adaptation is reward hacking. For TTE, the holistic signal is agreement with the published trial, and adapting to it would teach the system to fit known answers. Keeping the models frozen, and adapting rules only on a development set under blinding, removes that path.
+
+\subsection{Illustrative Examples}\label{sec:examples}
+
+We trace two held-out trials through the pipeline. Both ran under the same frozen versions, and they show the two outcomes the framework is built for: an emulation, and a refusal that changed with the pipeline's version.
+
+\textbf{An emulated trial.} RSI compared ketamine with etomidate for rapid-sequence intubation. The clinician labelled it emulable. % breadth_mimic-v1_vs_v2.md
+\begin{itemize}[nosep]
+  \item \textbf{Path:} under v2 the protocol compiled, passed the audit and the gate, and was analysed. \ledger{criteria compiled, gate checks}
+  \item \textbf{Result:} the risk difference was $-2.19$ points ($-11.8$ to $7.45$) against the trial's $-0.8$ ($-4.5$ to $2.9$). It agrees on all four measures, and again under multiple imputation.
+  \item \textbf{Under v1:} the same trial was analysed but produced no risk measure, so it counts as a failure.
+\end{itemize}
+
+\textbf{A trial whose outcome changed across versions.} BICARICU-2 was labelled not emulable.
+\begin{itemize}[nosep]
+  \item \textbf{v1} crashed on a value range with a missing bound.
+  \item \textbf{v1.1}, which adds only crash fixes, stopped it at the audit (A-c, time zero after treatment start): a correct refusal with a reason.
+  \item \textbf{v2} passed it and produced an estimate 23 points from the trial's. It agreed only through a wide interval, and three of four sensitivity analyses lose the agreement.
+\end{itemize}
+
+\textbf{Contrast.} In RSI the gate, audit and analysis worked as intended, and the agreement is robust. In BICARICU-2 the gate alone could not tell that the design was not emulable. The refusal depended on the audit, and a version that passed the audit produced an agreement that rested on imprecision. Agreement counts alone would have scored v2's BICARICU-2 run as a success. The decision accuracy and the per-trial ledger (\S\ref{sec:evaluation}) show it as a wrong pass.

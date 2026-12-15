@@ -1,0 +1,104 @@
+\section{Comparison}\label{sec:comparison}
+
+We first set out the axes of comparison (\S\ref{sec:cmp-axes}), then compare \sys{} with prior systems (\S\ref{sec:cmp-prior}), across its own autonomy levels (\S\ref{sec:cmp-autonomy}), and across its pipeline versions (\S\ref{sec:cmp-versions}).
+
+\subsection{A Framework for Comparison}\label{sec:cmp-axes}
+
+We compare along four axes, adapted from the survey's comparison of adaptation paradigms~\citep{jiang2026adaptation}:
+\begin{itemize}[nosep]
+  \item \textbf{Locus of decisions:} which steps an LLM decides, and which a deterministic tool or rule decides.
+  \item \textbf{Verifiability:} whether each step's correctness can be checked against an execution signal.
+  \item \textbf{Feasibility handling:} whether the system decides, before estimating, that the data cannot support the trial.
+  \item \textbf{Generalization and evolution:} how the system improves, and whether improvement is tested on trials it was not developed on.
+\end{itemize}
+
+\subsection{Prior Systems}\label{sec:cmp-prior}
+
+Table~\ref{tab:cmp-prior} compares \sys{} with EmulatRx~\citep{emulatrx2026}, the closest prior agentic TTE system, and with Criteria2Query~3.0~\citep{park2024c2q}, which generates eligibility queries.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Qualitative comparison with prior systems.} \cmark: present; \xmark: absent; --: not applicable.}\label{tab:cmp-prior}
+\begin{tabularx}{\textwidth}{L>{\centering\arraybackslash}p{0.17\textwidth}>{\centering\arraybackslash}p{0.17\textwidth}>{\centering\arraybackslash}p{0.17\textwidth}}
+\toprule
+ & Criteria2Query 3.0 & EmulatRx & \sys \\
+\midrule
+LLM writes SQL & \cmark & \cmark & \xmark \\
+LLM routes the workflow & -- & \cmark & \xmark \\
+Concept IDs only from the vocabulary & \xmark & \xmark & \cmark \\
+Time-zero guard on eligibility & \xmark & \xmark & \cmark \\
+Feasibility decision before estimation (gate) & \xmark & \xmark & \cmark \\
+Design audit for emulation faults & -- & \xmark & \cmark \\
+Result-blind confounder and balance loop & -- & \xmark & \cmark \\
+Every trial reported, failures included & -- & \xmark & \cmark \\
+Decision accuracy against clinician labels & -- & \xmark & \cmark \\
+Pre-registered, frozen, held-out evaluation & \xmark & \xmark & \cmark \\
+Recovery of planted effects on synthetic data & -- & \cmark & \cmark \\
+Multi-site or second database & \xmark & \cmark & \pending{planned} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Trade-off.} EmulatRx gains coverage and flexibility from LLM-generated SQL and LLM routing: it can attempt any trial the model can describe. \sys{} gives up that coverage for verifiability. What its compiler cannot express is refused with a reason, and every number it produces comes from a tool that can be checked against execution signals. This mirrors the survey's contrast between agent-centric and tool-centric adaptation: tool-centric systems trade the agent's reach for modularity and generalization.
+
+\subsection{Autonomy Levels}\label{sec:cmp-autonomy}
+
+The same frozen pipeline ran the 12 core trials under two review modes (Table~\ref{tab:cmp-autonomy}).
+\begin{itemize}[nosep]
+  \item \textbf{Same cohorts:} wherever both arms reached an estimate, the analysed cohorts and estimates were identical.
+  \item \textbf{Different paths:} the flagged answers changed which trials reached an estimate.
+  \item \textbf{Same agreement:} the arms did not differ in agreement (exact McNemar $p = 1$).
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Autonomous and rule-book arms on the 12 core trials.}}\label{tab:cmp-autonomy}
+\begin{tabular}{lcc}
+\toprule
+ & Autonomous & Rule book \\
+\midrule
+Reviews decided by & rules & rules; investigator on flags \\
+Flagged items answered by a person & 0 & 18 (1--4 per trial) \\
+Trials analysed & 5 & 5 \\
+Trials refused (failures) & 6 & 5 \\
+Excluded below S8 & 1 & 2 \\
+Standardized-difference agreement & 1/11 & 1/10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% arms_mimic-autonomous-2_vs_mimic-secondary.md, e5_agreement_mimic-*.md
+
+\subsection{Pipeline Versions}\label{sec:cmp-versions}
+
+Version~2 was developed on the core trials to address the bias toward harm seen in version~1, and tested against version~1 on the 10 held-out trials (Table~\ref{tab:cmp-versions}). It added:
+\begin{itemize}[nosep]
+  \item standard severity covariates;
+  \item multiple imputation;
+  \item overlap trimming;
+  \item sequential censoring weights;
+  \item compiler and rule-book changes.
+\end{itemize}
+Versions 1.1 and 2.1 add only three crash fixes.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Pipeline versions on the 8 held-out trials that met S8.}}\label{tab:cmp-versions}
+\begin{tabular}{lcc}
+\toprule
+ & v1 & v2 \\
+\midrule
+Specificity (refused when not emulable) & 6/6 & 5/6 \\
+Sensitivity (emulated when emulable) & 1/2 & 1/2 \\
+Refusals placed by the fixed reason rule & 6/7 & 5/6 \\
+Software crashes & 2 & 1 \\
+Standardized-difference agreement & 0/8 & 2/8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% breadth_mimic-v1_vs_v2.md (items 39-40), SCORING item 41
+
+\textbf{Interpretation.}
+\begin{itemize}[nosep]
+  \item \textbf{More agreement, one fewer correct refusal.} Version~2 raised agreement from 0/8 to 2/8 (exact McNemar $p = 0.5$) but lost one correct refusal. One of its two agreements is that wrong pass (\S\ref{sec:examples}).
+  \item \textbf{Why agreement alone misleads.} Judged by agreement, v2 is better; judged by decisions, it is slightly worse. This is the reason \sys{} reports both, and the per-trial path behind each.
+\end{itemize}

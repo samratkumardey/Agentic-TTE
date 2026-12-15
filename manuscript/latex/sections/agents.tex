@@ -1,0 +1,145 @@
+\section{Agents}\label{sec:agents}
+
+This section describes the components that reason or orchestrate:
+\begin{itemize}[nosep]
+  \item the Supervisor (\S\ref{sec:supervisor});
+  \item the two LLM agents, the Trialist (\S\ref{sec:trialist}) and the Clinician (\S\ref{sec:clinician});
+  \item two rule-based agents, the Repair agent (\S\ref{sec:repair}) and the Concordance agent (\S\ref{sec:concordance}).
+\end{itemize}
+Table~\ref{tab:agents} summarizes every component of the framework, including the tools of Section~\ref{sec:tools}, with its role, what is done by an LLM, and why it was built.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\caption{\textbf{Agents and components of \sys.}}\label{tab:agents}\\
+\toprule
+Component & Role & LLM vs deterministic & Why it was built \\
+\midrule
+\endfirsthead
+\toprule
+Component & Role & LLM vs deterministic & Why it was built \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Supervisor & Routes every step; records each route and its reason; enforces loop caps; stops with a reason & Deterministic policy & An LLM router is not reproducible and could skip checks \\
+Trialist & Registration $\rightarrow$ draft protocol: criteria as atoms, treatment components, time-zero proposal & LLM with a JSON schema; registry fields, normalization and grounding checks are deterministic & Protocols are free text; downstream steps need a typed object \\
+Clinician (confounders) & Protocol and literature $\rightarrow$ baseline confounders with cited passages & LLM, one call; retrieval and all checks deterministic & Drafts named almost no confounders \\
+Clinician (surrogates) & Stand-in for a concept the vocabulary cannot map, with its limitation & LLM names it; concept IDs only from the vocabulary & Unmappable concepts would otherwise narrow the design silently \\
+Clinician (balance advice) & Keep, drop or replace confounders that stay imbalanced or missing & LLM; sees SMDs, missing shares and positivity only & Improves the confounder set without access to outcomes \\
+Repair agent & Fixes recurring draft errors by recorded rules; flags what it cannot decide & Fixed rules; no LLM, no data & Hand fixes must become checkable rules before autonomy \\
+Concordance agent & Agreement with the published trial by pre-registered metrics & Deterministic & Agreement must never come from judgment after seeing a result \\
+Informatician (vocabulary) & Protocol term $\rightarrow$ standard concept candidates and proposed sets & Deterministic search & Concept identifiers recalled by an LLM can be wrong \\
+Informatician (compiler) & Protocol $\rightarrow$ cohort SQL and analysis frame & Deterministic & Removes the error modes of generated SQL; enforces the time-zero guard \\
+Informatician (attrition) & Persons $\rightarrow$ eligible, criterion by criterion; pooled events & Deterministic; small counts suppressed & Feasibility without splitting outcomes by arm \\
+Protocol Auditor & Ten design checks; a failure returns to design review & Deterministic & Catches the known emulation errors before an estimate exists \\
+Data Support Gate & Can this database support this protocol? & Deterministic; aggregates only & Decides feasibility before estimation, on any OMOP database \\
+Statistician & Analysis frame $\rightarrow$ estimates and diagnostics from a fixed menu & Deterministic & Identical numbers whatever the model; correct grace-period handling \\
+Rule books & Answer reviews by rule; flag items for a person & Fixed rules, versioned & Procedural skills that are inspectable and testable \\
+Reporter & Report of every decision, who made it, and the results & Deterministic & Traceability; no automatic review mistaken for a clinician's \\
+\end{longtable}
+}
+
+\subsection{Supervisor}\label{sec:supervisor}
+
+\textbf{Role.} The Supervisor chooses the next node from the run state by a fixed policy (Algorithm~\ref{alg:supervisor}). It records each route with its reason, and stops the run with a recorded reason when a cap is reached.
+
+\textbf{Caps:} 3 failed audits, 8 design reviews, 4 concept rounds, 2 balance rounds and 60 steps.
+
+\textbf{Why it was built.} EmulatRx uses an LLM Supervisor~\citep{emulatrx2026}. A fixed policy makes the same state give the same route, so every run can be replayed and audited, and no model can skip a review, the Protocol Auditor or the gate. A future LLM supervisor would only choose among allowed routes.
+
+\begin{algorithm}[t]
+\caption{Supervisor routing, simplified (fixed policy; every route is recorded with its reason)}\label{alg:supervisor}
+\begin{algorithmic}[1]
+\Require run state $s$, budget $B$
+\While{$s.\mathrm{status} = \text{running}$}
+  \If{$s.\mathrm{steps} \geq B.\mathrm{steps}$} \State \Return stop($s$, ``step budget reached'') \EndIf
+  \If{no protocol} \State $n \gets$ Trialist
+  \ElsIf{repair on and not repaired} \State $n \gets$ Repair
+  \ElsIf{clinician on and no confounder sheet} \State $n \gets$ Clinician
+  \ElsIf{design not approved} \State $n \gets$ design review \Comment{person, rule book or auto}
+  \ElsIf{concepts not approved} \State $n \gets$ propose concepts, then concept review
+  \ElsIf{not compiled} \State $n \gets$ compile
+  \ElsIf{audit failed and not overridden}
+     \If{audit rounds $\geq B.\mathrm{audit}$} \State \Return stop($s$, ``failed the audit: '' + failed checks) \EndIf
+     \State $n \gets$ design review \Comment{fix or override with a reason}
+  \ElsIf{gate not run} \State $n \gets$ Data Support Gate
+  \ElsIf{gate = red} \State \Return block($s$, red checks) \Comment{below S8 at the first gate: excluded}
+  \ElsIf{gate = amber and not reviewed} \State $n \gets$ gate review
+  \ElsIf{balance flagged and rounds $< B.\mathrm{balance}$} \State $n \gets$ balance advice (result-blind), then design review
+  \ElsIf{not analysed} \State $n \gets$ Statistician
+  \Else \State $n \gets$ report and sign-off
+  \EndIf
+  \State record route$(n$, reason$)$; $s \gets n(s)$; $s.\mathrm{steps} \gets s.\mathrm{steps}+1$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Trialist}\label{sec:trialist}
+
+\textbf{Role.} The Trialist turns a ClinicalTrials.gov record into a draft protocol $P$ (EmulatRx's tasks T1 and T2~\citep{emulatrx2026}). One schema-constrained LLM call per item splits each criterion into atoms $(c,v,\tau)$ with a category (clinical or administrative), extracts treatment components per arm, and proposes time zero.
+
+\textbf{Deterministic parts:}
+\begin{itemize}[nosep]
+  \item fetching the record;
+  \item structured age and sex;
+  \item outcomes and horizons;
+  \item comparator arms by registry arm type;
+  \item follow-up and censoring;
+  \item value and duration normalization;
+  \item grounding checks: every text field must occur verbatim in the record.
+\end{itemize}
+A failed parse never aborts the draft: the criterion keeps its text and is reported as not compiled.
+
+\textbf{Why it was built.} Protocols are free text, and every downstream step needs a typed object. The prompts adapt the Criteria2Query~3.0 definitions~\citep{park2024c2q} as used by EmulatRx, with JSON in place of inline tags. The few-shot example was taken from outside the benchmark trials, to avoid a leak.
+
+\subsection{Clinician}\label{sec:clinician}
+
+The Clinician has three roles. Each uses one schema-constrained LLM call surrounded by deterministic checks.
+
+\textbf{Confounders.} The Clinician proposes baseline confounders with cited passages from a PubMed literature built from the protocol.
+\begin{itemize}[nosep]
+  \item \textbf{Result-blind literature:} the literature is cut off at the trial's primary completion date and excludes the trial's own papers.
+  \item \textbf{Retrieval:} BM25 over abstract passages.
+  \item \textbf{Checks:}
+    \begin{itemize}[nosep]
+      \item each quote must occur verbatim in its abstract;
+      \item the treatment and the outcome are never confounders;
+      \item variables measured after time zero are dropped;
+      \item age and sex are always kept;
+      \item every dropped proposal is listed with its reason.
+    \end{itemize}
+\end{itemize}
+\emph{Why:} drafts from registry text named almost no confounders (\S\ref{sec:eval-exec}).
+
+\textbf{Surrogates.} For an eligibility concept or confounder the vocabulary cannot map, the Clinician proposes a routinely recorded stand-in with its rationale and limitation, or says there is none. Concept identifiers come only from the vocabulary, and treatment and outcome concepts are never substituted. An auto-accepted surrogate is labelled as such.
+
+\textbf{Balance advice.} When confounders remain imbalanced or often missing after weighting, the Clinician advises keep, drop or replace. It sees only standardized mean differences, missing shares and positivity, never an outcome, event count or estimate. The confounder set therefore cannot be steered toward a result; this is EmulatRx's Statistician--Clinician loop~\citep{emulatrx2026} made result-blind.
+
+\subsection{Repair Agent}\label{sec:repair}
+
+\textbf{Role.} The Repair agent applies fixed, recorded rules to a draft before design review:
+\begin{itemize}[nosep]
+  \item a placebo or no-intervention arm becomes the comparator, and its vehicle components are removed;
+  \item components shared by both arms are removed;
+  \item a standard-fluid comparator means no initiation of the study fluid;
+  \item a timing contrast is expressed through the grace period;
+  \item a treatment arm without a grace period gets a labelled default;
+  \item values the compiler cannot take are flagged.
+\end{itemize}
+It uses no LLM and no data. For the arms only, it reads the trial's stated contrast (``A vs B''), never an estimate. What it cannot decide is flagged, not guessed.
+
+\textbf{Why it was built.} During development a person fixed drafts by hand. Autonomy requires those fixes as explicit, checkable rules. The rules (version 4) were developed on the core trials and tested on the held-out trials.
+
+\subsection{Concordance Agent}\label{sec:concordance}
+
+\textbf{Role.} The Concordance agent computes agreement with the published trial (Eq.~\ref{eq:agree}):
+\begin{itemize}[nosep]
+  \item standardized difference;
+  \item estimate agreement (the emulation's estimate inside the trial's CI);
+  \item regulatory agreement;
+  \item direction agreement;
+  \item the ratio of ratios, pooled by random effects.
+\end{itemize}
+Trials without an estimate count as disagreement. Arm orientation is confirmed by the investigator before any estimate is opened.
+
+\textbf{Why it was built.} Agreement must come from fixed, pre-registered rules~\citep{wang2023rctduplicate}, never from judgment after seeing a result.

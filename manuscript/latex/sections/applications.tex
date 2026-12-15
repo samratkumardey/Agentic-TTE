@@ -1,0 +1,39 @@
+\section{Applications}\label{sec:applications}
+
+The same frozen pipeline supports three uses. They differ in what is known about the trial and in where the data come from.
+
+\subsection{Replay: Emulating Completed Trials}\label{sec:app-replay}
+
+\textbf{What it is.} Replay emulates a completed trial and compares the emulation with its published result. It is the setting evaluated in this paper.
+
+\textbf{Use.} It benchmarks the framework and calibrates trust: a database that replays known trials well, with refusals for the right reasons, is a better basis for new questions.
+
+\textbf{The dominant mechanism.} Replay relies on the deterministic tools, whose correctness has execution signals, and on rule books developed on a development set.
+
+\subsection{Rehearse and Redesign: Trials Not Yet Run}\label{sec:app-rehearse}
+
+\textbf{Rehearse} drafts and checks a planned trial before it is run:
+\begin{itemize}[nosep]
+  \item the gate's feasibility counts: eligible patients, patients per arm and pooled events;
+  \item the binding criterion in the attrition report;
+  \item the audit's design checks.
+\end{itemize}
+These show whether a database could support the trial, and which criterion limits it, without any outcome by arm.
+
+\textbf{Redesign} varies one element (a criterion, the horizon, the grace period) and reruns the gate and attrition. It shows how feasibility changes.
+
+\textbf{Blinding still applies.} Both uses reuse the gate and compiler unchanged, and neither shows an effect estimate before a protocol is fixed.
+
+\subsection{New OMOP Databases}\label{sec:app-omop}
+
+\textbf{Portability.} No component names MIMIC-IV:
+\begin{itemize}[nosep]
+  \item the gate reads the CDM and its vocabulary;
+  \item the compiler emits standard OMOP SQL;
+  \item the rule books may not name a dataset.
+\end{itemize}
+Moving to a new database means converting it to the OMOP CDM, running the gate, and reviewing concept sets in the new vocabulary context. No rule is retuned.
+
+\textbf{Next test.} A health-system EHR mapped to OMOP, for a cerebrovascular trial. There, the same frozen version will be run, and its decisions reported as in Section~\ref{sec:evaluation}.
+
+\pending{data classification confirmed with the institution before any EHR data are used}

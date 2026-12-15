@@ -1,0 +1,79 @@
+\section{Opportunities and Limitations}\label{sec:opportunities}
+
+The evaluation points to where the framework is weakest, and to open problems that follow from its place in the adaptation taxonomy.
+
+\subsection{Expressiveness}\label{sec:opp-express}
+
+\textbf{The problem.} The commonest refusal reason was a criterion or outcome the compiler cannot express:
+\begin{itemize}[nosep]
+  \item ratios such as PaO$_2$/FiO$_2$;
+  \item composite outcomes;
+  \item counts and durations;
+  \item criteria spanning several domains.
+\end{itemize}
+
+\textbf{The way forward.} Extending the compiler widens coverage without giving a model control over SQL. Each extension needs its own execution test against validated definitions.
+
+\subsection{Design-Level Gating}\label{sec:opp-gate}
+
+\textbf{The problem.} The gate checks whether data exist. It does not check whether the design can be emulated, so most non-emulable trials passed it and were refused later. One passed every check.
+
+\textbf{The way forward.} Design-level checks would move refusals earlier and make them more reliable:
+\begin{itemize}[nosep]
+  \item can the comparator be identified;
+  \item is the outcome measurable within the horizon;
+  \item is time zero observable.
+\end{itemize}
+
+\subsection{Co-Adaptation}\label{sec:opp-coadapt}
+
+\textbf{The open question.} \sys{} adapts no model. Could learned components be added without losing verifiability? Two candidates:
+\begin{itemize}[nosep]
+  \item a criterion parser fine-tuned on the compiler's acceptance signal, an A1-style execution reward;
+  \item a concept ranker trained on reviewed concept sets (T2).
+\end{itemize}
+
+\textbf{The constraint.} Any such signal must be independent of the published trial results. Otherwise adaptation becomes benchmark fitting.
+
+\subsection{Continual Adaptation}\label{sec:opp-continual}
+
+\textbf{How it works today.} Rule books improve by versions, each developed on a development set and tested on held-out trials. It is a slow, safe form of continual adaptation.
+
+\textbf{Open problems.}
+\begin{itemize}[nosep]
+  \item How to grow the held-out set as trials are used.
+  \item How to retire rules.
+  \item How to detect when a database update changes a rule's behaviour.
+\end{itemize}
+
+\subsection{Safe Adaptation}\label{sec:opp-safe}
+
+\textbf{The risk.} The survey's central safety risk for adaptation, reward hacking, takes a concrete form here: tuning toward published estimates.
+
+\textbf{Our guards:}
+\begin{itemize}[nosep]
+  \item blinding;
+  \item pre-registration;
+  \item frozen versions;
+  \item held-out testing;
+  \item rules that may not name a trial.
+\end{itemize}
+
+\textbf{The open question.} Whether such guards can be kept when components learn.
+
+\subsection{Efficiency}\label{sec:opp-efficiency}
+
+\textbf{Where the cost is.} The LLM cost is small. The cost lies in the statistics: version~2's imputation and weighting scale with cohort size.
+
+\textbf{The way forward.} Faster estimators, and staged sensitivity analyses, would make large databases practical.
+
+\subsection{Limitations}\label{sec:limitations}
+
+\begin{enumerate}[nosep]
+  \item The held-out set is small (8 scored trials), and every rate has a wide interval.
+  \item MIMIC-IV is a single-centre ICU database with short follow-up, so many trial outcomes and comparators are not represented.
+  \item The accuracy of drafted protocol elements against a gold annotation is not yet available.
+  \item The clinician labels come from one rater. \pending{second rater or audit}
+  \item The reviews in the evaluated arms were automatic or rule-guided, not clinical; a clinician audit of a sample is pending.
+  \item The Clinician agent was developed after its reference lists were seen.
+\end{enumerate}

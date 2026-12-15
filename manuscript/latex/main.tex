@@ -1,49 +1,74 @@
-% Agentic-TTE manuscript, first draft (Overleaf-ready).
+% Agentic-TTE manuscript, draft 2 (Overleaf-ready), laid out after the agentic-AI adaptation
+% survey (Jiang et al., arXiv:2512.16301): Introduction, Background, Overview (notation,
+% classification, illustrative examples), components, Comparison, Evaluation, Applications,
+% Opportunities, Conclusion.
 % Build: latexmk -pdf main.tex   (Overleaf: upload this folder; compiler pdfLaTeX)
 % Every number is traced to a committed results file in a % comment beside it.
-% Red [PENDING] and [LEDGER] marks are results not yet final; remove before submission.
+% Red [PENDING] and orange [LEDGER] marks are results not yet final; remove before submission.
 \documentclass[11pt]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=1in,headheight=14pt]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{authblk}
 \usepackage{booktabs,tabularx,longtable,multirow,array}
 \usepackage{float}
-\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[font=small,labelfont=bf,labelsep=space]{caption}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{pifont}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{fancyhdr}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
-% TikZ renders the framework figure on Overleaf; a local build without TikZ shows a placeholder.
+% TikZ renders Figures 1 and 2 on Overleaf; a local build without TikZ shows placeholders.
 \newif\iftikzok
-\IfFileExists{tikz.sty}{\tikzoktrue\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,fit,calc}}{\tikzokfalse}
+\IfFileExists{tikz.sty}{\tikzoktrue\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,fit,calc,trees}}{\tikzokfalse}
+
+% Survey-style captions ("Figure 1 Title.") and running header.
+\renewcommand{\figurename}{Figure}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small\itshape Agentic-TTE: A Data-Gated Multi-Agent Framework for Target Trial Emulation}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
 
 \newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
 \newcommand{\ledger}[1]{\textcolor{orange!80!black}{[LEDGER: #1]}}
 \newcommand{\sys}{Agentic-TTE}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
-\title{\sys: a data-gated multi-agent framework for target trial emulation\\ on OMOP electronic health records}
+\title{\textbf{\sys: A Data-Gated Multi-Agent Framework for\\ Target Trial Emulation on OMOP Electronic Health Records}}
 \author[1]{Samrat Kumar Dey}
 \author[1]{\pending{co-authors}}
 \affil[1]{University of Missouri, Columbia, MO, USA \pending{department and full affiliations}}
-\date{Draft, \today}
+\date{}
 
 \begin{document}
 \maketitle
+\thispagestyle{fancy}
 
 \input{sections/abstract}
+\input{figures/fig1_framework}
+\input{figures/fig2_structure}
+
 \input{sections/introduction}
-\input{sections/results}
-\input{sections/discussion}
-\input{sections/methods}
+\input{sections/background}
+\input{sections/overview}
+\input{sections/agents}
+\input{sections/tools}
+\input{sections/comparison}
+\input{sections/evaluation}
+\input{sections/applications}
+\input{sections/opportunities}
+\input{sections/conclusion}
 \input{sections/availability}
 
 \bibliographystyle{unsrtnat}
