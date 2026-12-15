@@ -1,0 +1,328 @@
+{
+  "nct_id": "NCT01560650",
+  "record_sha256": "35fcbf40f14a7f896a52a459b22ad223116e22cdecb5c5c9914f6eed7ea5c1b2",
+  "annotator": "HR",
+  "notes": "Both doses are labeled experimental. The 25 mL/kg/h strategy serves as the lower-dose reference. Mortality is assessed at 14, 28, 90 and 365 days. The detailed description lists only the first three. E4 includes pathology, hematuria and radiographic abnormalities as evidence of renal damage and requires at least three months for either branch.",
+  "criteria": [
+    {
+      "id": "I1",
+      "kind": "inclusion",
+      "text": "> = 18 years of age, CRRT indications for acute kidney injury (RIFLE criteria) patients with cardiac surgery",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "age",
+              "domain": "Demographic"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">=",
+            "value": 18,
+            "upper": null,
+            "unit": "year",
+            "text": "> = 18 years of age"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "indication for continuous renal replacement therapy",
+              "domain": "Observation"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "acute kidney injury",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "present",
+            "value": null,
+            "upper": null,
+            "unit": null,
+            "text": "RIFLE criteria"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "cardiac surgery",
+              "domain": "Procedure"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "E1",
+      "kind": "exclusion",
+      "text": "< 18 years old,",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "age",
+              "domain": "Demographic"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "<",
+            "value": 18,
+            "upper": null,
+            "unit": "year",
+            "text": "< 18 years old"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E2",
+      "kind": "exclusion",
+      "text": "with chronic kidney disease,",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "chronic kidney disease",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E3",
+      "kind": "exclusion",
+      "text": "dialysis history, to leave the ICU patients with acute kidney injury (AKI). - chronic kidney disease,",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "history of dialysis",
+              "domain": "Observation"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "intensive care unit discharge",
+              "domain": "Visit"
+            },
+            {
+              "name": "acute kidney injury",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "all",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "chronic kidney disease",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "any",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": "The wording 'to leave the ICU patients with acute kidney injury' is fragmented, and chronic kidney disease duplicates E2. The relationship among the clauses is unclear."
+    },
+    {
+      "id": "E4",
+      "kind": "exclusion",
+      "text": "all causes kidney damage (pathology, hematuria, and radiographic abnormalities)> = 3 months or glomerular filtration rate < 60ml/min for 3 months or more.",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "kidney damage",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">=",
+            "value": 3,
+            "upper": null,
+            "unit": "month",
+            "text": "> = 3 months"
+          },
+          "temporal": {
+            "relation": "cumulative_duration",
+            "window": {
+              "amount": 3,
+              "unit": "month"
+            },
+            "anchor": "time_zero"
+          },
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "glomerular filtration rate",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "<",
+            "value": 60,
+            "upper": null,
+            "unit": "ml/min",
+            "text": "< 60ml/min"
+          },
+          "temporal": {
+            "relation": "cumulative_duration",
+            "window": {
+              "amount": 3,
+              "unit": "month"
+            },
+            "anchor": "time_zero"
+          },
+          "negated": false
+        }
+      ],
+      "atom_logic": "any",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    }
+  ],
+  "treatment_strategies": [
+    {
+      "label": "high dose (35ml/kg/h)",
+      "arm_type": "EXPERIMENTAL",
+      "description": "\\> = 18 years of age, CRRT indications for acute kidney injury (RIFLE criteria) patients with cardiac surgery, was given filtration at a rate of 35 mL/kg/h.",
+      "intervention_text": [
+        "CRRT: Difference dose of CRRT"
+      ],
+      "is_comparator": false,
+      "components": [
+        {
+          "concept": {
+            "name": "continuous renal replacement therapy",
+            "domain": "Procedure"
+          },
+          "dose": "35 mL/kg/h",
+          "route": null,
+          "frequency": "continuous",
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    },
+    {
+      "label": "low dose (25ml/kg/h)",
+      "arm_type": "EXPERIMENTAL",
+      "description": "\\> = 18 years of age, CRRT indications for acute kidney injury (RIFLE criteria) patients with cardiac surgery, was given filtration at a rate of 25 mL/kg/h.",
+      "intervention_text": [
+        "CRRT: Difference dose of CRRT"
+      ],
+      "is_comparator": true,
+      "components": [
+        {
+          "concept": {
+            "name": "continuous renal replacement therapy",
+            "domain": "Procedure"
+          },
+          "dose": "25 mL/kg/h",
+          "route": null,
+          "frequency": "continuous",
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    }
+  ],
+  "time_zero": {
+    "anchor_event": "randomization",
+    "acceptable_alternatives": [
+      "initiation of assigned continuous renal replacement therapy"
+    ],
+    "offset": null
+  },
+  "follow_up": {
+    "horizon": {
+      "amount": 365,
+      "unit": "day"
+    },
+    "end_event": null,
+    "end_rule": null
+  },
+  "primary_outcome": {
+    "name": "death from any cause",
+    "time_frame": "14, 28 ,90 and 365 days after randomization",
+    "horizon": {
+      "amount": 365,
+      "unit": "day"
+    },
+    "end_event": null
+  },
+  "causal_contrast": {
+    "value": "intention_to_treat",
+    "origin": "default",
+    "evidence": null
+  },
+  "detailed_description": "Acute kidney injury (AKI) is a major complication in patients with cardiac surgery and is an independent predictor of mortality. However, the optimal intensity of renal replacement therapy for such patients is still controversial. we randomly assigned the patients with Cardiac surgery-associated acute kidney injury (CSA-AKI) to continuous renal replacement therapy with different treatment dose (35ml / kg / h or 25ml/kg／h),The primary study outcome was death from any cause within 14, 28 and 90 days.",
+  "_parser_hint_not_gold": {
+    "primary_time_frame": [
+      "amount=365.0 unit='day'",
+      "None",
+      "None"
+    ]
+  }
+}

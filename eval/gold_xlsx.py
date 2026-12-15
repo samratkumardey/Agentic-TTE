@@ -248,15 +248,37 @@ def _rows(ws, cols):
             yield d
 
 
+_NOT_NUMBERS: list[str] = []  # text found where a number belongs, for the problem list
+
+
 def _num(x):
     if x is None:
         return None
-    f = float(x)
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        _NOT_NUMBERS.append(str(x))
+        return None
     return int(f) if f.is_integer() else f
 
 
 def _dur(amount, unit):
-    return None if amount is None else {"amount": _num(amount), "unit": unit}
+    if amount is None:
+        return None
+    n = _num(amount)
+    # a range or text ("24-168") is kept as written, with no amount, and listed as a problem
+    return {"amount": n, "unit": unit} if n is not None else {
+        "amount": None, "unit": unit, "text": str(amount)}
+
+
+def _initials(who: dict) -> str:
+    """The Initials cell, or the name's initials when that cell holds a title ("Dr.")."""
+    raw = (who.get("Initials") or "").strip().rstrip(".")
+    if raw and raw.isalpha() and raw.lower() not in {"dr", "prof", "mr", "ms", "mrs"}:
+        return raw.upper()
+    name = [w for w in (who.get("Name") or "").replace(".", " ").split()
+            if w.lower() not in {"dr", "prof", "mr", "ms", "mrs"}]
+    return "".join(w[0] for w in name).upper()
 
 
 def _concept(name, domain):
@@ -267,9 +289,10 @@ def read(path: Path) -> tuple[list[dict], dict]:
     wb = load_workbook(path, data_only=True)
     who = {wb["Annotator"].cell(row=i, column=1).value: wb["Annotator"].cell(row=i, column=2).value
            for i in range(1, 5)}
-    initials = (who.get("Initials") or "").strip()
+    initials = _initials(who)
     if not initials:
-        raise SystemExit("Annotator sheet: Initials is empty")
+        raise SystemExit("Annotator sheet: Initials and Name are empty")
+    _NOT_NUMBERS.clear()
     temps = {p.stem: json.loads(p.read_text("utf-8")) for p in sorted(TEMPLATES.glob("NCT*.json"))}
     problems: list[str] = []
 
@@ -354,6 +377,7 @@ def read(path: Path) -> tuple[list[dict], dict]:
         if not g["causal_contrast"]["value"]:
             problems.append(f"{nct}: causal contrast is empty")
         out.append(g)
+    problems += [f"not a number, kept as text: {x!r}" for x in _NOT_NUMBERS]
     syn = {}
     for row in wb["Synonyms"].iter_rows(min_row=2, values_only=True):
         if row[0] and row[1]:

@@ -1,0 +1,261 @@
+{
+  "nct_id": "NCT06091982",
+  "record_sha256": "3e28359af07ba22dc594a7e5023864b23e187247f9baf1cb4c7dc002a9fd73ac",
+  "annotator": "AQ",
+  "notes": "Observational study comparing actual postoperative RRT exposure vs no RRT; causal contrast not explicitly stated in registry.",
+  "criteria": [
+    {
+      "id": "I1",
+      "kind": "inclusion",
+      "text": "Patients who are at least 18 years old, underwent cardiac surgery in Harapan Kita National Cardiovascular Center from January 2020 to December 2022.",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "age",
+              "domain": "Demographic"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">=",
+            "value": 18,
+            "upper": null,
+            "unit": "year",
+            "text": "at least 18 years old"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "cardiac surgery",
+              "domain": "Procedure"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": {
+            "relation": "x_before_y",
+            "window": null,
+            "anchor": "time_zero"
+          },
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "I2",
+      "kind": "inclusion",
+      "text": "Patients with condition was complicated with Acute Kidney Injury (AKI) which was characterised by an increase in serum creatinine > 0.3 mg/dL or > 150% of the preoperative serum creatinine value, which was checked within 12 hours post-operative.",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "acute kidney injury",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "serum creatinine increase",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 0.3,
+            "upper": null,
+            "unit": "mg/dL",
+            "text": "> 0.3 mg/dL"
+          },
+          "temporal": {
+            "relation": "x_within_t_after_y",
+            "window": {
+              "amount": 12,
+              "unit": "hour"
+            },
+            "anchor": "cardiac surgery"
+          },
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "serum creatinine increase",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 150,
+            "upper": null,
+            "unit": "%",
+            "text": "> 150% of preoperative serum creatinine"
+          },
+          "temporal": {
+            "relation": "x_within_t_after_y",
+            "window": {
+              "amount": 12,
+              "unit": "hour"
+            },
+            "anchor": "cardiac surgery"
+          },
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "I3",
+      "kind": "inclusion",
+      "text": "All patients' data is recorded in the medical records unit.",
+      "atoms": [],
+      "atom_logic": "all",
+      "category": "administrative",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E1",
+      "kind": "exclusion",
+      "text": "Patients with previous history of dialysis or renal failure in dialysis.",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "dialysis",
+              "domain": "Procedure"
+            },
+            {
+              "name": "renal failure",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": {
+            "relation": "x_before_y",
+            "window": null,
+            "anchor": "time_zero"
+          },
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E2",
+      "kind": "exclusion",
+      "text": "Incomplete or loss of patients' data.",
+      "atoms": [],
+      "atom_logic": "all",
+      "category": "administrative",
+      "complexity": "simple",
+      "registry_error": null
+    }
+  ],
+  "treatment_strategies": [
+    {
+      "label": "AKI-RRT",
+      "arm_type": null,
+      "description": "Post cardiovascular surgery patients with condition of acute kidney injury postoperative; and with an exposure of renal replacement therapy (intermittent haemodialysis or continuous renal replacement therapy) which is indicated postoperatively.",
+      "intervention_text": [
+        "Renal Replacement Therapy (RRT): Renal Support therapy which consist of procedure of intermittent hemodialysis (IHD) or continuous veno-venous hemofiltration/hemodialysis/hemodiafiltration (CVVH/CVVHD/CVVHDF)"
+      ],
+      "is_comparator": false,
+      "components": [
+        {
+          "concept": {
+            "name": "renal replacement therapy",
+            "domain": "Procedure"
+          },
+          "dose": null,
+          "route": null,
+          "frequency": null,
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    },
+    {
+      "label": "AKI non RRT",
+      "arm_type": null,
+      "description": "Post cardiovascular surgery patients with condition of acute kidney injury postoperative; but without exposure of renal replacement therapy.",
+      "intervention_text": [],
+      "is_comparator": true,
+      "components": [
+        {
+          "concept": {
+            "name": "no renal replacement therapy",
+            "domain": "Observation"
+          },
+          "dose": null,
+          "route": null,
+          "frequency": null,
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    }
+  ],
+  "time_zero": {
+    "anchor_event": "postoperative ICU admission",
+    "acceptable_alternatives": [
+      "postoperative AKI diagnosis",
+      "cardiac surgery"
+    ],
+    "offset": null
+  },
+  "follow_up": {
+    "horizon": {
+      "amount": 3,
+      "unit": "month"
+    },
+    "end_event": "hospital discharge",
+    "end_rule": "first"
+  },
+  "primary_outcome": {
+    "name": "Mortality",
+    "time_frame": "From ICU admission postoperative until the death date during hospital care, assessed up to 3 months",
+    "horizon": {
+      "amount": 3,
+      "unit": "month"
+    },
+    "end_event": "hospital discharge"
+  },
+  "causal_contrast": {
+    "value": "per_protocol",
+    "origin": "default",
+    "evidence": null
+  },
+  "detailed_description": "Type of study: observational study\n\nParticipant population: Post cardiac surgery patients with condition of acute kidney injury postoperative, will be assigned into 2 groups, based on their exposure to renal replacement therapy. Those groups are:\n\nGroup AKI-RRT : patients with AKI postoperative with exposure of renal replacement therapy Group AKI non RRT : patients with AKI postoperative, with no exposure to renal replacement therapy Researchers will compare group AKI-RRT and AKI non RRT to analyse the association to postoperative mortality, and other factors that related to mortality variable.",
+  "_parser_hint_not_gold": {
+    "primary_time_frame": [
+      "amount=3.0 unit='month'",
+      "None",
+      "None"
+    ]
+  }
+}

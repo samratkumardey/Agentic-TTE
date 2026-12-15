@@ -1,0 +1,549 @@
+{
+  "nct_id": "NCT04134403",
+  "record_sha256": "78333bfa1da1f039c3e140d46cd10ba889ac09f03bbf825833af45de5ce42f83",
+  "annotator": "HR",
+  "notes": "I1 gives a 24-hour ICU admission window with no explicit reference event. Enrollment is the assumed anchor. Mean arterial pressure and lactate criteria apply despite adequate fluid resuscitation. E5 alternatives refer to the primary admission diagnosis.",
+  "criteria": [
+    {
+      "id": "I1",
+      "kind": "inclusion",
+      "text": "Septic shock admitted to the ICU within 24 hours as defined by SEPSIS-3 [definition: SEPSIS-3 defines septic shock as sepsis with the following criteria despite adequate fluid resuscitation: Vasopressor required to maintain MAP ≥ 65 AND Serum lactate level >2.0 mmol/L]",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "septic shock",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "intensive care unit admission",
+              "domain": "Visit"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": {
+            "relation": "x_within_t_before_y",
+            "window": {
+              "amount": 24,
+              "unit": "hour"
+            },
+            "anchor": "time_zero"
+          },
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "fluid resuscitation",
+              "domain": "Procedure"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "present",
+            "value": null,
+            "upper": null,
+            "unit": null,
+            "text": "adequate fluid resuscitation"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "vasopressor",
+              "domain": "Drug"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "mean arterial pressure",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">=",
+            "value": 65,
+            "upper": null,
+            "unit": null,
+            "text": "≥ 65"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "serum lactate",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 2,
+            "upper": null,
+            "unit": "mmol/L",
+            "text": ">2.0 mmol/L"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "I2",
+      "kind": "inclusion",
+      "text": "Age ≥ 18 years",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "age",
+              "domain": "Demographic"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">=",
+            "value": 18,
+            "upper": null,
+            "unit": "year",
+            "text": "≥ 18 years"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "I3",
+      "kind": "inclusion",
+      "text": "Non-pregnant",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "pregnancy",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": true
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "I4",
+      "kind": "inclusion",
+      "text": "Ability to consent with medical capacity or legally authorized representative (LAR) consent",
+      "atoms": [],
+      "atom_logic": "all",
+      "category": "administrative",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "E1",
+      "kind": "exclusion",
+      "text": "Age < 18 years",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "age",
+              "domain": "Demographic"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "<",
+            "value": 18,
+            "upper": null,
+            "unit": "year",
+            "text": "< 18 years"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E2",
+      "kind": "exclusion",
+      "text": "Pregnant defined by negative serum HCG in all females",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "pregnancy",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "serum human chorionic gonadotropin",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "present",
+            "value": null,
+            "upper": null,
+            "unit": null,
+            "text": "negative"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "sex",
+              "domain": "Demographic"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "present",
+            "value": null,
+            "upper": null,
+            "unit": null,
+            "text": "females"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": "The record defines pregnancy by negative serum HCG. The stated polarity conflicts with its intended use as evidence of pregnancy and is retained."
+    },
+    {
+      "id": "E3",
+      "kind": "exclusion",
+      "text": "Patients with limitation of care (i.e. DNR)",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "limitation of care",
+              "domain": "Observation"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E4",
+      "kind": "exclusion",
+      "text": "Known G6PD deficiency",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "glucose-6-phosphate dehydrogenase deficiency",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E5",
+      "kind": "exclusion",
+      "text": "Excluding primary admission diagnosis including the following: Acute stroke; Acute coronary syndrome; Active gastrointestinal bleed; Burn; Trauma",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "acute stroke",
+              "domain": "Condition"
+            },
+            {
+              "name": "acute coronary syndrome",
+              "domain": "Condition"
+            },
+            {
+              "name": "active gastrointestinal bleeding",
+              "domain": "Condition"
+            },
+            {
+              "name": "burn",
+              "domain": "Condition"
+            },
+            {
+              "name": "trauma",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "E6",
+      "kind": "exclusion",
+      "text": "Prisoners",
+      "atoms": [],
+      "atom_logic": "all",
+      "category": "administrative",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E7",
+      "kind": "exclusion",
+      "text": ">1 episode of sepsis in hospital admission",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "sepsis",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 1,
+            "upper": null,
+            "unit": "episode",
+            "text": ">1 episode"
+          },
+          "temporal": {
+            "relation": "x_at_time_of_y",
+            "window": null,
+            "anchor": "hospital admission"
+          },
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "E8",
+      "kind": "exclusion",
+      "text": "Vasopressor use prior to randomization for more than 24 hours",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "vasopressor",
+              "domain": "Drug"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 24,
+            "upper": null,
+            "unit": "hour",
+            "text": "more than 24 hours"
+          },
+          "temporal": {
+            "relation": "cumulative_duration",
+            "window": {
+              "amount": 24,
+              "unit": "hour"
+            },
+            "anchor": "time_zero"
+          },
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    }
+  ],
+  "treatment_strategies": [
+    {
+      "label": "Arm 1: Intervention",
+      "arm_type": "EXPERIMENTAL",
+      "description": "Arm will be those that are randomized to receive usual care plus hydrocortisone, thiamine and ascorbic acid.",
+      "intervention_text": [
+        "STASIS: Hydrocortisone sodium succinate, 50 mg, every 6 hours, 7 days or until ICU discharge Thiamine, 200 mg, every 12 hours, 4 days or until ICU discharge Ascorbic acid, 1,500 mg, every 6 hours, 4 days or until ICU discharge"
+      ],
+      "is_comparator": false,
+      "components": [
+        {
+          "concept": {
+            "name": "usual care",
+            "domain": "Procedure"
+          },
+          "dose": null,
+          "route": null,
+          "frequency": null,
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        },
+        {
+          "concept": {
+            "name": "hydrocortisone",
+            "domain": "Drug"
+          },
+          "dose": null,
+          "route": null,
+          "frequency": null,
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        },
+        {
+          "concept": {
+            "name": "thiamine",
+            "domain": "Drug"
+          },
+          "dose": null,
+          "route": null,
+          "frequency": null,
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        },
+        {
+          "concept": {
+            "name": "vitamin C",
+            "domain": "Drug"
+          },
+          "dose": null,
+          "route": null,
+          "frequency": null,
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    },
+    {
+      "label": "Arm 2: Usual care",
+      "arm_type": "NO_INTERVENTION",
+      "description": "Arm will be those that are randomized to receive usual care alone.",
+      "intervention_text": [],
+      "is_comparator": true,
+      "components": [
+        {
+          "concept": {
+            "name": "usual care",
+            "domain": "Procedure"
+          },
+          "dose": null,
+          "route": null,
+          "frequency": null,
+          "duration": null,
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    }
+  ],
+  "time_zero": {
+    "anchor_event": "randomization",
+    "acceptable_alternatives": [
+      "assignment to study arm"
+    ],
+    "offset": null
+  },
+  "follow_up": {
+    "horizon": {
+      "amount": 28,
+      "unit": "day"
+    },
+    "end_event": "hospital discharge",
+    "end_rule": "first"
+  },
+  "primary_outcome": {
+    "name": "In-hospital or 28-day mortality rate",
+    "time_frame": "28 days or discharge (whichever comes first)",
+    "horizon": {
+      "amount": 28,
+      "unit": "day"
+    },
+    "end_event": "hospital discharge"
+  },
+  "causal_contrast": {
+    "value": "intention_to_treat",
+    "origin": "registry",
+    "evidence": "In this case the patient will continue to be analyzed in their assigned arm on an intention to treat basis."
+  },
+  "detailed_description": "This trial is designed as a multi-center prospective, double-blinded, randomized controlled study. The objective of this project is to determine if in patients admitted to the hospital with septic shock (population), does treatment with a bundle including hydrocortisone, thiamine, and ascorbic acid improve in-hospital or 28-day mortality (primary outcomes) or surrogate markers of illness severity including: (1) ICU or hospital length-of-stay, (2) duration of invasive mechanical ventilation, (3) duration of vasopressor administration, (4) incidence and severity of ICU delirium, and (5) illness severity (secondary outcomes). The calculated sample size is 80. Subjects will be followed for 28 days or until hospital discharge.\n\nPatients eligible for inclusion must be admitted with septic shock (as defined by SEPSIS-3) requiring vasopressors to maintain MAP ≥ 65 AND serum lactate level \\>2 mmol/L after adequate fluid resuscitation (generally recognized at 30 ml/kg crystalloid unless contraindicated as deemed by treating clinician) within the first three hours.\n\nThe exclusion criteria are: age \\< 18 years, pregnant, patients with limitation of care (i.e. do not resuscitate \\[DNR\\]), known Glucose-6-Phosphate Dehydrogenase (G6PD) Deficiency, and vasopressor use for \\> 24 hours prior to study enrollment.\n\nPatients in Arm 1 will randomized to receive usual care + hydrocortisone, thiamine and ascorbic acid. Arm 2 will be randomized to receive usual care alone. Crossover is not allowed. If a patient is randomized into study Arm 2, the treating physician may decide to administer study medications if they feel it is in the best interest of the patient. In this case the patient will continue to be analyzed in their assigned arm on an intention to treat basis. Source of participants will be in-hospital and Emergency Department patients.",
+  "_parser_hint_not_gold": {
+    "primary_time_frame": [
+      "amount=28.0 unit='day'",
+      "hospital discharge",
+      "first"
+    ]
+  }
+}
