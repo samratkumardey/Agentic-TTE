@@ -1,0 +1,635 @@
+{
+  "adjudicator": "Claude Opus 5.5 (LLM first pass, SCORING item 42)",
+  "date": "2026-12-15",
+  "decisions": {
+    "1": {
+      "decision": "HR",
+      "reason": "The first alternative carries no time constraint; AQ added one, but the registry states no time for it (Trialist rule 5: never add one)."
+    },
+    "2": {
+      "decision": "HR",
+      "reason": "The criterion is a risk of hypotension, not hypotension; 'high risk' is a qualitative value."
+    },
+    "3": {
+      "decision": "edit",
+      "reason": "Concept only. 'Primary diagnosis' is the diagnosis's role, not a value ('present' is only for a qualitative value of the concept (rule 4)); AQ's time is not stated (the registry states no time for it (Trialist rule 5: never add one)).",
+      "edit": {
+        "id": "E2",
+        "kind": "exclusion",
+        "text": "Acute coronary syndrome as primary diagnosis",
+        "atoms": [
+          {
+            "concepts": [
+              {
+                "name": "acute coronary syndrome",
+                "domain": "Condition"
+              }
+            ],
+            "concept_logic": "any",
+            "value": null,
+            "temporal": null,
+            "negated": false
+          }
+        ],
+        "atom_logic": "all",
+        "category": "clinical",
+        "complexity": "simple",
+        "registry_error": null
+      }
+    },
+    "4": {
+      "decision": "edit",
+      "reason": "HR's structure, with the invalid comparator 'Persistent' replaced by 'present' and the qualifier 'Persistent, uncontrolled' as its text.",
+      "edit": {
+        "id": "E5",
+        "kind": "exclusion",
+        "text": "Persistent, uncontrolled hypertension (SBP [systolic blood pressure] >180 mmHg).",
+        "atoms": [
+          {
+            "concepts": [
+              {
+                "name": "hypertension",
+                "domain": "Condition"
+              }
+            ],
+            "concept_logic": "any",
+            "value": {
+              "comparator": "present",
+              "value": null,
+              "upper": null,
+              "unit": null,
+              "text": "Persistent, uncontrolled"
+            },
+            "temporal": null,
+            "negated": false
+          },
+          {
+            "concepts": [
+              {
+                "name": "systolic blood pressure",
+                "domain": "Measurement"
+              }
+            ],
+            "concept_logic": "any",
+            "value": {
+              "comparator": ">",
+              "value": 180,
+              "upper": null,
+              "unit": "mmHg",
+              "text": ">180 mmHg"
+            },
+            "temporal": null,
+            "negated": false
+          }
+        ],
+        "atom_logic": "all",
+        "category": "clinical",
+        "complexity": "complex",
+        "registry_error": null
+      }
+    },
+    "5": {
+      "decision": "edit",
+      "edit": {
+        "label": "002",
+        "arm_type": "PLACEBO_COMPARATOR",
+        "description": "Placebo matching placebo infusion:0.01 mcg/kg/min IV infusion (with or without 2 mcg/kg bolus) for 24 to 168 hrs",
+        "intervention_text": [
+          "Placebo: matching placebo infusion:0.01 mcg/kg/min IV infusion (with or without 2 mcg/kg bolus) for 24 to 168 hrs"
+        ],
+        "is_comparator": true,
+        "components": [
+          {
+            "concept": {
+              "name": "placebo",
+              "domain": "Drug"
+            },
+            "dose": "0.01 mcg/kg/min with optional 2 mcg/kg bolus",
+            "route": "intravenous",
+            "frequency": "continuous infusion for 24–168 hours",
+            "duration": {
+              "amount": 168,
+              "unit": "hour"
+            },
+            "end_event": null,
+            "end_rule": null
+          }
+        ]
+      },
+      "reason": "Shortest name 'placebo' (AQ). Duration from HR: the registry's 24 to 168 hours cannot be one number; HR's 168 hours (the maximum) with the range in its frequency text."
+    },
+    "6": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [
+          "start of assigned infusion",
+          "study drug administration"
+        ],
+        "offset": null
+      }
+    },
+    "7": {
+      "decision": "HR",
+      "reason": "'>2 pillows' belongs to orthopnea only; AQ applied it to venous distention and abdominal discomfort too. '2 of the following' cannot be expressed by either.",
+      "check": true
+    },
+    "8": {
+      "decision": "HR",
+      "reason": "The inotrope, vasodilator and shock sentences say these patients are permitted; they are not ways to qualify, so they are not atoms."
+    },
+    "9": {
+      "decision": "AQ",
+      "reason": "Shortest clinically meaningful name: 'infection'."
+    },
+    "10": {
+      "decision": "HR",
+      "reason": "Same concept; a single concept is 'simple' (rule 8)."
+    },
+    "11": {
+      "decision": "HR",
+      "reason": "Shortest name 'hypertension' with the qualitative value 'Poor controlled', as for the other qualifiers."
+    },
+    "12": {
+      "decision": "HR",
+      "reason": "Shortest name 'diabetes mellitus' with the qualitative value 'Poor controlled'."
+    },
+    "13": {
+      "decision": "HR",
+      "reason": "'Active' is a qualitative value; AQ's time is not stated (the registry states no time for it (Trialist rule 5: never add one))."
+    },
+    "14": {
+      "decision": "HR",
+      "reason": "Same three components; 'inotrope' is the shorter name."
+    },
+    "15": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [],
+        "offset": null
+      }
+    },
+    "16": {
+      "decision": "HR",
+      "reason": "Follows the text ('pulse rate'); units as written. The two carbon dioxide names are synonyms. '2 of the following' cannot be expressed by either.",
+      "check": true
+    },
+    "17": {
+      "decision": "HR",
+      "reason": "'Presence of' is not a value ('present' is only for a qualitative value of the concept (rule 4))."
+    },
+    "18": {
+      "decision": "edit",
+      "reason": "HR's atom, units as written; a single quantitative comparison is 'simple' (rule 8).",
+      "edit": {
+        "id": "E3",
+        "kind": "exclusion",
+        "text": "Neutropenia as <500 neutrophils/μl",
+        "atoms": [
+          {
+            "concepts": [
+              {
+                "name": "neutrophil count",
+                "domain": "Measurement"
+              }
+            ],
+            "concept_logic": "any",
+            "value": {
+              "comparator": "<",
+              "value": 500,
+              "upper": null,
+              "unit": "/μl",
+              "text": "<500 neutrophils/μl"
+            },
+            "temporal": null,
+            "negated": false
+          }
+        ],
+        "atom_logic": "all",
+        "category": "clinical",
+        "complexity": "simple",
+        "registry_error": null
+      }
+    },
+    "19": {
+      "decision": "edit",
+      "reason": "Concept only. 'Empiric antimicrobial therapy' is the purpose, not a value ('present' is only for a qualitative value of the concept (rule 4)); AQ's time is not stated (the registry states no time for it (Trialist rule 5: never add one)). Single concept: 'simple'.",
+      "edit": {
+        "id": "E4",
+        "kind": "exclusion",
+        "text": "Selection by the attending physician of a macrolide as empiric antimicrobial therapy for the infection making the patient eligible for the study",
+        "atoms": [
+          {
+            "concepts": [
+              {
+                "name": "macrolide",
+                "domain": "Drug"
+              }
+            ],
+            "concept_logic": "any",
+            "value": null,
+            "temporal": null,
+            "negated": false
+          }
+        ],
+        "atom_logic": "all",
+        "category": "clinical",
+        "complexity": "simple",
+        "registry_error": null
+      }
+    },
+    "20": {
+      "decision": "HR",
+      "reason": "Dextrose 5% is the diluent, not a treatment component."
+    },
+    "21": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [
+          "start of assigned infusion",
+          "start of drug administration"
+        ],
+        "offset": null
+      }
+    },
+    "22": {
+      "decision": "edit",
+      "reason": "HR's atoms: the patient has an indication for CRRT (not CRRT received), and surgery has no stated time. 'RIFLE criteria' is a definition, not a value ('present' is only for a qualitative value of the concept (rule 4)).",
+      "edit": {
+        "id": "I1",
+        "kind": "inclusion",
+        "text": "> = 18 years of age, CRRT indications for acute kidney injury (RIFLE criteria) patients with cardiac surgery",
+        "atoms": [
+          {
+            "concepts": [
+              {
+                "name": "age",
+                "domain": "Demographic"
+              }
+            ],
+            "concept_logic": "any",
+            "value": {
+              "comparator": ">=",
+              "value": 18,
+              "upper": null,
+              "unit": "year",
+              "text": "> = 18 years of age"
+            },
+            "temporal": null,
+            "negated": false
+          },
+          {
+            "concepts": [
+              {
+                "name": "indication for continuous renal replacement therapy",
+                "domain": "Observation"
+              }
+            ],
+            "concept_logic": "any",
+            "value": null,
+            "temporal": null,
+            "negated": false
+          },
+          {
+            "concepts": [
+              {
+                "name": "acute kidney injury",
+                "domain": "Condition"
+              }
+            ],
+            "concept_logic": "any",
+            "value": null,
+            "temporal": null,
+            "negated": false
+          },
+          {
+            "concepts": [
+              {
+                "name": "cardiac surgery",
+                "domain": "Procedure"
+              }
+            ],
+            "concept_logic": "any",
+            "value": null,
+            "temporal": null,
+            "negated": false
+          }
+        ],
+        "atom_logic": "all",
+        "category": "clinical",
+        "complexity": "complex",
+        "registry_error": null
+      }
+    },
+    "23": {
+      "decision": "HR",
+      "reason": "Annotates the garbled text as written, with the registry-error flag; dialysis history is an Observation (rule 2: medical history). The middle clause's meaning is uncertain.",
+      "check": true
+    },
+    "24": {
+      "decision": "HR",
+      "reason": "Rule 5: a cumulative duration puts the comparison ('>= 3 months') in value; AQ left it out."
+    },
+    "25": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [
+          "initiation of assigned continuous renal replacement therapy",
+          "continuous renal replacement therapy initiation"
+        ],
+        "offset": null
+      }
+    },
+    "26": {
+      "decision": "HR",
+      "reason": "Shortest name 'liver disease' with the qualitative value 'severe'."
+    },
+    "27": {
+      "decision": "HR",
+      "reason": "Shortest name 'renal disease' with the qualitative value 'severe'."
+    },
+    "28": {
+      "decision": "HR",
+      "reason": "'During the course of the trial' is x_at_time_of_y ('during Y', rule 5) with the trial as the anchor."
+    },
+    "29": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "hospital admission",
+        "acceptable_alternatives": [
+          "assignment to midazolam or morphine",
+          "treatment initiation"
+        ],
+        "offset": null
+      }
+    },
+    "30": {
+      "decision": "AQ",
+      "reason": "The criterion is sepsis; the sentence after it defines the term and adds no condition."
+    },
+    "31": {
+      "decision": "AQ",
+      "reason": "The criterion is septic shock; the sentence after it defines the term."
+    },
+    "32": {
+      "decision": "HR",
+      "reason": "One drug; the two dose phases are dose and duration, not two components."
+    },
+    "33": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [
+          "intensive care unit admission"
+        ],
+        "offset": null
+      }
+    },
+    "34": {
+      "decision": "HR",
+      "reason": "Same; abbreviations spelled out in anchors (SCORING clarification)."
+    },
+    "35": {
+      "decision": "HR",
+      "reason": "Two independently checkable conditions are two atoms (rule 1)."
+    },
+    "36": {
+      "decision": "HR",
+      "reason": "Same concepts; two concepts joined by AND are 'complex' (rule 8)."
+    },
+    "37": {
+      "decision": "HR",
+      "reason": "Two independently checkable conditions are two atoms (rule 1)."
+    },
+    "38": {
+      "decision": "HR",
+      "reason": "Rule 5: a cumulative duration puts 'more than 12 hours' in value; AQ left it out."
+    },
+    "39": {
+      "decision": "edit",
+      "reason": "Concept only. 'For an indication other than sepsis' is a purpose, not a value ('present' is only for a qualitative value of the concept (rule 4)). Single concept: 'simple'.",
+      "edit": {
+        "id": "E8",
+        "kind": "exclusion",
+        "text": "Patients who require off-label treatment with corticosteroids for an indication other than sepsis",
+        "atoms": [
+          {
+            "concepts": [
+              {
+                "name": "corticosteroid",
+                "domain": "Drug"
+              }
+            ],
+            "concept_logic": "any",
+            "value": null,
+            "temporal": null,
+            "negated": false
+          }
+        ],
+        "atom_logic": "all",
+        "category": "clinical",
+        "complexity": "simple",
+        "registry_error": null
+      }
+    },
+    "40": {
+      "decision": "HR",
+      "reason": "The text names two placebos, one for each active drug."
+    },
+    "41": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [
+          "intensive care unit admission",
+          "septic shock diagnosis"
+        ],
+        "offset": null
+      }
+    },
+    "42": {
+      "decision": "HR",
+      "reason": "'High-dose' is rule 4's own example of a qualitative value."
+    },
+    "43": {
+      "decision": "HR",
+      "reason": "Rule 3's own example: 'allergy to X' as Observation concepts with 'any'."
+    },
+    "44": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [
+          "septic shock onset"
+        ],
+        "offset": null
+      }
+    },
+    "45": {
+      "decision": "HR",
+      "reason": "Keeps 'adequate fluid resuscitation' from the definition and the MAP value without an invented unit; AQ's ICU window is anchored to itself. What the 24 hours count from is ambiguous in the text.",
+      "check": true
+    },
+    "46": {
+      "decision": "HR",
+      "reason": "The known registry error: gold follows the text ('negative' as a qualitative value on HCG, females only) and carries the flag. AQ's 'NOT HCG' means no HCG test."
+    },
+    "47": {
+      "decision": "HR",
+      "reason": "AQ's time is not stated (the registry states no time for it (Trialist rule 5: never add one)); five concepts are 'complex'."
+    },
+    "48": {
+      "decision": "HR",
+      "reason": "Same; the text says 'hospital admission'."
+    },
+    "49": {
+      "decision": "HR",
+      "reason": "Rule 5: a cumulative duration puts 'more than 24 hours' in value; AQ left it out."
+    },
+    "50": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "randomization",
+        "acceptable_alternatives": [
+          "intensive care unit admission"
+        ],
+        "offset": null
+      }
+    },
+    "51": {
+      "decision": "edit",
+      "reason": "The study period (2020 to 2022) and the hospital are not a value of the concept ('present' is only for a qualitative value of the concept (rule 4)) and have no anchor; AQ's time is not stated. Neither can be expressed; noted.",
+      "edit": {
+        "id": "I1",
+        "kind": "inclusion",
+        "text": "Patients who are at least 18 years old, underwent cardiac surgery in Harapan Kita National Cardiovascular Center from January 2020 to December 2022.",
+        "atoms": [
+          {
+            "concepts": [
+              {
+                "name": "age",
+                "domain": "Demographic"
+              }
+            ],
+            "concept_logic": "any",
+            "value": {
+              "comparator": ">=",
+              "value": 18,
+              "upper": null,
+              "unit": "year",
+              "text": "at least 18 years old"
+            },
+            "temporal": null,
+            "negated": false
+          },
+          {
+            "concepts": [
+              {
+                "name": "cardiac surgery",
+                "domain": "Procedure"
+              }
+            ],
+            "concept_logic": "any",
+            "value": null,
+            "temporal": null,
+            "negated": false
+          }
+        ],
+        "atom_logic": "all",
+        "category": "clinical",
+        "complexity": "complex",
+        "registry_error": null
+      }
+    },
+    "52": {
+      "decision": "HR",
+      "reason": "The two creatinine thresholds are alternatives ('or'); AQ joined them with AND. 'AKI defined by A or B' cannot hold the AKI concept as well in one flat list.",
+      "check": true
+    },
+    "53": {
+      "decision": "HR",
+      "reason": "'History of dialysis' OR 'renal failure on dialysis'; AQ's version would also exclude renal failure without dialysis."
+    },
+    "54": {
+      "decision": "AQ",
+      "reason": "The arm is RRT by either method; HR's two components would mean both together."
+    },
+    "55": {
+      "decision": "edit",
+      "reason": "Both anchors kept as the same event; alternatives are the union of both annotators', without aliases of randomization (enrollment, study entry, assignment) and abbreviations spelled out.",
+      "edit": {
+        "anchor_event": "postoperative intensive care unit admission",
+        "acceptable_alternatives": [
+          "postoperative acute kidney injury diagnosis",
+          "cardiac surgery"
+        ],
+        "offset": null
+      }
+    },
+    "56": {
+      "decision": "HR",
+      "reason": "The registry does not state the contrast: default origin, default value intention to treat (README rule 8)."
+    },
+    "57": {
+      "decision": "HR",
+      "reason": "Annotators agree on everything but complexity. Rule 8: Boolean logic, a time constraint or several concepts make a criterion 'complex'.",
+      "nct_id": "NCT00475852",
+      "criterion": "I2",
+      "complexity": "complex"
+    },
+    "58": {
+      "decision": "HR",
+      "reason": "Annotators agree on everything but complexity. Rule 8: Boolean logic, a time constraint or several concepts make a criterion 'complex'.",
+      "nct_id": "NCT00475852",
+      "criterion": "E3",
+      "complexity": "complex"
+    },
+    "59": {
+      "decision": "HR",
+      "reason": "Annotators agree on everything but complexity. Rule 8: Boolean logic, a time constraint or several concepts make a criterion 'complex'.",
+      "nct_id": "NCT00953303",
+      "criterion": "E7",
+      "complexity": "complex"
+    },
+    "60": {
+      "decision": "HR",
+      "reason": "Annotators agree on everything but complexity. Rule 8: Boolean logic, a time constraint or several concepts make a criterion 'complex'.",
+      "nct_id": "NCT02856698",
+      "criterion": "I1",
+      "complexity": "complex"
+    },
+    "61": {
+      "decision": "HR",
+      "reason": "Annotators agree on everything but complexity. Rule 8: Boolean logic, a time constraint or several concepts make a criterion 'complex'.",
+      "nct_id": "NCT03872011",
+      "criterion": "I2",
+      "complexity": "complex"
+    },
+    "62": {
+      "decision": "HR",
+      "reason": "Annotators agree on everything but complexity. Rule 8: Boolean logic, a time constraint or several concepts make a criterion 'complex'.",
+      "nct_id": "NCT03872011",
+      "criterion": "E1",
+      "complexity": "complex"
+    },
+    "63": {
+      "decision": "AQ",
+      "reason": "Annotators agree on everything but complexity. Rule 8: one administrative statement with no concept, logic or time is 'simple'.",
+      "nct_id": "NCT04134403",
+      "criterion": "I4",
+      "complexity": "simple"
+    }
+  }
+}
