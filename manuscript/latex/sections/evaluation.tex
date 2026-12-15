@@ -129,7 +129,14 @@ Invasive ventilation within 24 h & 0.72 \\
     \end{itemize}
 \end{itemize}
 Read together with the decisions, the agreement count mostly reflects which trials the data can support.
-\pending{SUP-ICU under v1.1 and v2.1, reported as ``after the crash fixes''}
+
+\textbf{After the crash fixes (secondary).} SUP-ICU crashed under v1 and v2 and reached an estimate under v1.1 and v2.1. It is labelled not emulable, so both are wrong passes. The trial's result is RR 1.02 (0.91--1.13). % breadth_mimic-v1.1_v2.1_after-fixes.md
+\begin{itemize}[nosep]
+  \item \textbf{v1.1:} RR 1.57 (0.88--2.80). It agrees by standardized difference only through a wide interval, and three of four sensitivity analyses lose the agreement (1.25--1.31).
+  \item \textbf{v2.1:} RR 1.40 (1.25--1.56). It does not agree; only the wide multiple-imputation interval covers the trial.
+  \item \textbf{Direction:} both lean toward harm, as in the core set.
+\end{itemize}
+With the fixes, agreement was 1/8 (v1.1) and 2/8 (v2.1), and specificity 5/6 and 4/6, because both crashes had been correct refusals by accident. These numbers sit beside the primary results and do not replace them.
 
 \subsection{Every Trial}\label{sec:eval-ledger}
 
@@ -165,10 +172,10 @@ LOVIT & no frame & no frame & Composite outcome the compiler cannot express \\
 \toprule
 Trial & Label & v1 & v2 & v1.1 & v2.1 & Why \\
 \midrule
-SUP-ICU & not & crash & crash & estimate & estimate & Crash: a confounder listed twice \\
+SUP-ICU & not & crash & crash & estimate & estimate & v1, v2: a confounder listed twice; v1.1, v2.1: wrong passes \\
 RSI & emulable & estimate$^a$ & estimate & as v1 & as v2 & $^a$no risk measure produced \\
 SOAP II & emulable & stopped & stopped & stopped & stopped & Audit A-d (a wrong refusal) \\
-VIOLET & not & no frame & no frame & same & same & Passed the gate; frame not expressible \\
+VIOLET & not & no frame & no frame & same & same & Passed the gate; vitamin D3 has no approved concept set \\
 ROSE & -- & below S8 & below S8 & same & same & Reported apart \\
 BICARICU-2 & not & crash & estimate & stopped & estimate & v1: range bound missing; v1.1: audit A-c \\
 NCT03872011 & not & stopped & stopped & stopped & stopped & Audit A-j \\
@@ -185,7 +192,24 @@ Tongyoo & not & blocked & blocked & same & same & Red gate \\
   \item \textbf{expression:} outcomes and criteria the compiler cannot represent;
   \item \textbf{the design audit.}
 \end{itemize}
-\ledger{stage funnel figure: design $\rightarrow$ compile $\rightarrow$ audit $\rightarrow$ gate $\rightarrow$ analysed, per run}
+Table~\ref{tab:funnel} gives the stage each held-out run reached under the fixed versions. Every run was drafted, compiled and audited. The audit stopped four runs under v1.1 and three under v2.1. At the gate, three runs were blocked or excluded under S8, and one more passed it with no analysis frame. \ledger{the same funnel for v1, v2 and both core arms}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Stage reached by the 10 held-out runs} under v1.1 and v2.1 (trial ledger).}\label{tab:funnel}
+\begin{tabular}{lcc}
+\toprule
+Stage reached & v1.1 & v2.1 \\
+\midrule
+Design & 10 & 10 \\
+Compile & 10 & 10 \\
+Audit & 10 & 10 \\
+Gate & 6 & 7 \\
+Analysed & 2 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% ledger_mimic-breadth-v1.1.md, ledger_mimic-breadth-v2.1.md (runs/results on Hellbender)
 
 \subsection{Dynamics and Reproducibility}\label{sec:eval-dynamics}
 
