@@ -1,0 +1,58 @@
+\section{Discussion}
+
+\textbf{Principal findings.} We built and evaluated a multi-agent TTE framework whose trustworthiness rests on its construction, not on any single agreement count:
+\begin{itemize}[nosep]
+  \item each component matched known truth;
+  \item the pipeline refused nearly every trial the data could not support, with a recorded reason;
+  \item every trial's path is reported;
+  \item runs are reproducible and versions frozen;
+  \item a person's role can narrow to a few flagged judgments.
+\end{itemize}
+Agreement with published trials was low. Its main driver was data support, which the framework measures and reports rather than hides.
+
+\textbf{Comparison with prior agentic TTE.} EmulatRx~\citep{emulatrx2026} lets LLM agents generate SQL, choose covariates and route the workflow, and evaluates them per task and through case studies. \sys{} differs in four ways:
+\begin{enumerate}[nosep]
+  \item LLMs never write SQL, give concept identifiers, compute numbers or route the workflow.
+  \item A Data Support Gate and a Protocol Auditor decide, before any estimate, whether an emulation should proceed.
+  \item Every trial is reported, including failures, with decision accuracy against clinician labels.
+  \item Rules are pre-registered, frozen and tested on held-out trials.
+\end{enumerate}
+The cost is lower coverage: what the compiler cannot express is refused rather than approximated by a model.
+
+\textbf{Position in the agentic adaptation landscape.} In the taxonomy of~\citet{jiang2026adaptation}:
+\begin{itemize}[nosep]
+  \item \sys{} performs no agent adaptation; the models are frozen.
+  \item Its competence lies in agent-agnostic tools (T1): the compiler, the gate, the auditor and the statistics. These are verified by execution signals: planted truth, fault injection, and agreement with validated definitions.
+  \item Its improvements took the form of versioned, human-supervised rule sets, closer to T2 skills than to fine-tuning. They were developed on a development set from the system's recorded outputs, frozen, and tested on held-out trials.
+\end{itemize}
+This design trades the flexibility of learned policies for inspectability. It also directly addresses the risk the survey highlights for holistic rewards: an agent tuned on RCT agreement could learn to fit published answers. Our blinding, pre-registration and held-out testing are guards against that.
+
+\textbf{What carries to other trials and data.} Several properties do not depend on MIMIC-IV:
+\begin{itemize}[nosep]
+  \item the gate's checks, the compiler and the audit are written against the OMOP CDM and the protocol;
+  \item no rule names a trial, a drug or a dataset;
+  \item failures stop with a reason instead of producing a quiet estimate.
+\end{itemize}
+The next test is a different database, an OMOP-mapped health-system EHR, where the same frozen pipeline will be run.
+
+\textbf{Limitations.}
+\begin{enumerate}[nosep]
+  \item The held-out set is small (8 scored trials), and every rate has a wide interval.
+  \item MIMIC-IV is a single-centre ICU database with short follow-up, so many trial outcomes and comparators are not represented.
+  \item Accuracy of the drafted protocol elements against a gold annotation is not yet available.
+  \item The clinician labels come from one rater. \pending{second rater or audit}
+  \item The reviews in the evaluated arms were automatic or rule-guided, not clinical; a clinician audit of a sample is pending.
+  \item The gate alone did not detect design-level non-emulability. That relies on later checks, and one such trial passed.
+  \item The Clinician agent was developed after its reference lists were seen.
+\end{enumerate}
+
+\textbf{Future work.}
+\begin{itemize}[nosep]
+  \item Extend the compiler to ratios, composite outcomes and counts.
+  \item Add design-level emulability checks to the gate.
+  \item Measure the framework on a second database.
+  \item Evaluate whether learned components can be added without losing the verifiability that frozen rules provide.
+\end{itemize}
+
+\section*{Conclusion}
+A data-gated, rule-routed multi-agent framework can emulate target trials transparently. It refuses, with stated reasons, those its data cannot support. Its decisions are reproducible and traceable, and its rules are portable across OMOP databases, which makes it a trustworthy basis for automated trial emulation beyond the trials it was built on.

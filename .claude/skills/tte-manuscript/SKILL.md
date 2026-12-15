@@ -151,6 +151,8 @@ For each agent the Methods text gives its **role**, its **inputs and outputs**, 
 
 ## 3. Reference papers and what to borrow (`for_paper_writing/`, git-ignored PDFs)
 
+Four papers: EmulatRx (article and preprint), TrialPanorama, and the agentic AI adaptation survey (3.1).
+
 **EmulatRx** (Li et al., Nat Commun 2026, plus its medRxiv preprint) is the closest work and the main comparator. **TrialPanorama** (Wang et al., npj Digit Med 2026) is a benchmark and knowledge-graph paper.
 
 **Structure (Nature-family article):**
@@ -218,6 +220,54 @@ For each agent the Methods text gives its **role**, its **inputs and outputs**, 
 - **Expert Likert:** 5 points, 3 raters; Kruskal–Wallis.
 - **Runtime:** median ± SD per backend.
 
+### 3.1 The agentic AI adaptation survey (Jiang et al., arXiv:2512.16301): how to position and evaluate the framework
+
+The survey organizes how agentic systems are improved after pretraining into four paradigms. **Agent adaptation** changes the LLM itself:
+- **A1:** signalled by tool execution results.
+- **A2:** signalled by the agent's final output.
+
+**Tool adaptation** leaves the agent fixed and changes what it calls:
+- **T1:** agent-agnostic tools, pre-trained or deterministic modules any agent can use.
+- **T2:** agent-supervised tools, built or tuned around a fixed agent, including memory, skill libraries and subagents.
+
+**Where Agentic-TTE sits (say this in the Introduction and Discussion):**
+- **No agent adaptation:** the LLMs are frozen open-weight models, with no fine-tuning, RL or RLHF. This is a choice for reproducibility and privacy; EmulatRx uses RLHF and PPO/DPO.
+- **T1 tools carry the work:** the deterministic compiler, vocabulary search, statistics library, Data Support Gate and Protocol Auditor are agent-agnostic. Their correctness is checked by verifiable execution signals: synthetic truth, fault injection, κ against mimic-code, and reproduction of the analysis SQL.
+- **Adaptation happens as versioned, human-supervised rule sets:** repair-v1 to v4, data-v2 to v3, rulebook-v1 to v2, compiler-v2, statistician-v2.
+  - They are developed on a development set from the agents' recorded outputs and failures, which is T2-like.
+  - Each is frozen by tag and tested on a held-out set.
+  - These rule books are the framework's **skills**: procedural knowledge kept outside the model, inspectable and versioned.
+- **Memory:**
+  - the versioned protocol object;
+  - the LangGraph checkpointer state, which can be resumed and replayed;
+  - the cached, date-cut literature;
+  - the per-trial reports, as an audit trail.
+- **The survey's main safety risk is the one we design against:** reward hacking or specification gaming. Here that would mean tuning toward the published RCT result. The guards:
+  - the held-out set;
+  - blinding (S8, orientations confirmed before any estimate is opened);
+  - rules that may not name a trial;
+  - the no-change check;
+  - results that are never rescored.
+
+**Evaluation, organized as the survey recommends** (map each result to one dimension in the Results or a summary table, like the survey's Table 8):
+
+| Survey dimension | Our evidence |
+|---|---|
+| Verifiable execution metrics (tool level) | Synthetic estimator recovery; fault injection 10/10; compiler κ against mimic-code; SQL reproduction |
+| Holistic utility metrics (end to end) | Decision accuracy against clinician labels (item 40); RCT agreement (R4), as a benchmark |
+| Adaptation dynamics | v1 → v2 → v2.1 on the same held-out trials; development vs held-out; the no-change check |
+| Generalization and robustness | Held-out breadth set; sensitivity analyses (item 37); rules not tied to one dataset |
+| Cost and compute | GPU hours, LLM requests and tokens per trial, wall time, the user's flagged answers |
+| Safety | No patient rows to an LLM; suppression; blinding; protections against gaming the benchmark |
+| Alignment (person and agent; agent and tool) | Schema-constrained LLM outputs; verbatim grounding checks; rule-book flags answered with reasons |
+
+**Style to borrow from the survey:**
+- A formal **notation and problem-definition** subsection: define the protocol P, the database D, the gate G(P, D) ∈ {green, amber, red}, the compiled cohort C(P, D), the estimator, and the pipeline's decision δ ∈ {emulate, refuse}.
+- Number the equations.
+- One **taxonomy or overview figure** that places the system.
+- **Comparison tables along explicit axes:** what is adapted, the signal, the cost, and the failure mode.
+- A **Table of open problems.**
+
 ## 4. What is new here, to show against EmulatRx
 
 Put each in Methods (detail in section 2) and give it its own result:
@@ -264,7 +314,9 @@ Put each in Methods (detail in section 2) and give it its own result:
 
 Draw figures in the dataviz style (one palette, labelled axes, CI bars). Diagrams can go through draw.io when that connector is available.
 
-## 6. Preprint format
+## 6. Preprint format (Overleaf LaTeX)
+
+The first draft is an Overleaf-ready LaTeX project in `manuscript/latex/` (`main.tex`, one file per section in `sections/`, `references.bib`, figures in `figures/`). Build locally with `latexmk -pdf main.tex`; TikZ figures render on Overleaf and show a placeholder where TikZ is missing.
 
 The user will share the exact preprint template. Until then, use the Nature-family structure above. When the template arrives, record its section order, word limits, figure limits and reference style here.
 

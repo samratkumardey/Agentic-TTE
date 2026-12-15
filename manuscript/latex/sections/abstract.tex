@@ -1,0 +1,31 @@
+\begin{abstract}
+\noindent\textbf{Background.} Target trial emulation (TTE) estimates treatment effects from observational data by mirroring a randomized trial's protocol. Large language model (LLM) agents can automate parts of it. But an automated pipeline is useful only if its outputs can be trusted, and if it recognizes when a database cannot support a trial.
+
+\noindent\textbf{Methods.} We built \sys, a multi-agent framework in which LLMs are used only for language tasks, and everything that touches data or numbers is deterministic:
+\begin{itemize}[nosep,leftmargin=*]
+  \item \textbf{LLM tasks:} drafting the protocol from a trial registration, and proposing confounders from date-restricted literature.
+  \item \textbf{Deterministic steps:} a Data Support Gate, a criteria-to-SQL compiler over the OMOP Common Data Model, a Protocol Auditor and a statistics library.
+  \item \textbf{Routing:} a rule-based Supervisor routes every step and records why; reviews can be answered by a person, by a pre-registered rule book, or automatically.
+\end{itemize}
+
+We evaluated the framework on four kinds of evidence:
+\begin{itemize}[nosep,leftmargin=*]
+  \item synthetic data with known truth;
+  \item 22 intensive-care trials emulated on MIMIC-IV, 12 used for development and 10 held out until the pipeline was frozen;
+  \item a clinician's per-trial labels of what the data can support;
+  \item published trial results, as a secondary benchmark.
+\end{itemize}
+
+\noindent\textbf{Results.} Each component was checked against known truth:
+\begin{itemize}[nosep,leftmargin=*]
+  \item Estimators recovered planted marginal effects.
+  \item The Auditor caught 10 of 10 injected design faults with no false alarm.
+  \item Compiled criteria agreed with validated MIMIC-IV definitions ($\kappa$ 0.72--1.00).
+  \item Drafting was complete (80/80) and reproducible across replicates.
+\end{itemize}
+On held-out trials the pipeline refused 6 of 6 (v1) and 5 of 6 (v2) trials the clinician judged not emulable, each with a recorded reason. It reached an estimate for 1 of the 2 emulable trials. Every trial's path and stop reason is reported. Agreement with published trials was low (core 1/11; held-out 0/8 for v1 and 2/8 for v2), and its main driver was which trials the data could support.
+
+\noindent\textbf{Conclusions.} A data-gated, rule-routed agent framework can emulate trials transparently and refuse those its data cannot support. Its decisions are reproducible and traceable, and its rules are not tied to one database. These properties, rather than agreement counts, are what make it portable to new trials and data.
+\end{abstract}
+% Sources: phase1_recovery.md, fault_injection_synthetic.md, e2a_mimic_code.md, phase0_exit-H100-final.md,
+% breadth_mimic-v1_vs_v2.md (item 40), e5_agreement_mimic-autonomous-2.md.

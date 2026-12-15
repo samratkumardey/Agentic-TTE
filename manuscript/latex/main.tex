@@ -1,0 +1,52 @@
+% Agentic-TTE manuscript, first draft (Overleaf-ready).
+% Build: latexmk -pdf main.tex   (Overleaf: upload this folder; compiler pdfLaTeX)
+% Every number is traced to a committed results file in a % comment beside it.
+% Red [PENDING] and [LEDGER] marks are results not yet final; remove before submission.
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{authblk}
+\usepackage{booktabs,tabularx,longtable,multirow,array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+% TikZ renders the framework figure on Overleaf; a local build without TikZ shows a placeholder.
+\newif\iftikzok
+\IfFileExists{tikz.sty}{\tikzoktrue\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,fit,calc}}{\tikzokfalse}
+
+\newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
+\newcommand{\ledger}[1]{\textcolor{orange!80!black}{[LEDGER: #1]}}
+\newcommand{\sys}{Agentic-TTE}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{\sys: a data-gated multi-agent framework for target trial emulation\\ on OMOP electronic health records}
+\author[1]{Samrat Kumar Dey}
+\author[1]{\pending{co-authors}}
+\affil[1]{University of Missouri, Columbia, MO, USA \pending{department and full affiliations}}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/methods}
+\input{sections/availability}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

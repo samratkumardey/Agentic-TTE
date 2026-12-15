@@ -1,0 +1,50 @@
+\section{Introduction}
+
+Randomized controlled trials (RCTs) are the reference standard for treatment effects, but they are slow, costly and sometimes infeasible. Target trial emulation (TTE) answers causal questions from observational data by specifying the protocol of the trial one would run and emulating each element in the data~\citep{hernan2016,hernan2022}. When done carefully, emulations of completed trials can reach conclusions close to the trials'~\citep{wang2023rctduplicate}. Done carelessly, they reproduce familiar biases: immortal time, prevalent users, misaligned time zero, and confounding by indication.
+
+Building an emulation is expert work. It means:
+\begin{itemize}[nosep]
+  \item turning free-text eligibility criteria into computable definitions;
+  \item mapping concepts to a database's vocabulary;
+  \item aligning eligibility, treatment assignment and the start of follow-up at time zero;
+  \item choosing an estimator that matches the protocol.
+\end{itemize}
+
+LLM agents can take on parts of this work. EmulatRx~\citep{emulatrx2026} showed that role-specialized agents can retrieve trials, generate cohort SQL, select covariates and run causal analyses end to end on MIMIC-IV and a multi-site EHR network. Large benchmarks of trial records support the development of such models~\citep{trialpanorama2026}.
+
+Three problems remain before such a system can be trusted on a new trial or a new database:
+\begin{enumerate}[nosep]
+  \item \textbf{Errors that cannot be seen.} LLM-written SQL fails in semantic and structural ways that are hard to detect~\citep{emulatrx2026,park2024c2q}. An agent can produce an estimate from a cohort that does not represent the protocol.
+  \item \textbf{No decision about feasibility.} No current system decides, before estimating, whether the database can support the trial at all. Nor does it report why when it cannot.
+  \item \textbf{Evaluation by agreement.} Systems are judged mainly by agreement with published results. That rewards tuning toward the answer, the specification gaming that surveys of agentic AI identify as a central risk~\citep{jiang2026adaptation}. And when emulations fail, it says little about why.
+\end{enumerate}
+
+\textbf{Our approach.} We present \sys, a multi-agent framework built around one design decision: \emph{LLMs are used only where the problem is language, and every step that touches data or produces a number is deterministic, inspectable and versioned.}
+\begin{itemize}[nosep]
+  \item \textbf{What the LLMs do:} draft the protocol from the registration, and propose confounders and surrogate variables.
+  \item \textbf{What fixed rules and code do:}
+    \begin{itemize}[nosep]
+      \item a Data Support Gate decides whether an OMOP database can support the protocol;
+      \item a compiler turns criteria into SQL without looking past time zero;
+      \item a Protocol Auditor checks the design for known emulation errors;
+      \item a statistics library estimates the effect.
+    \end{itemize}
+  \item \textbf{How it is routed:} a rule-based Supervisor routes every step, records why, and cannot skip a review, the audit or the gate.
+\end{itemize}
+
+In the terms of a recent taxonomy of agentic adaptation~\citep{jiang2026adaptation}, the framework adapts nothing in the models. Instead it adapts its tools and procedural skills, as versioned rule sets. They are developed on one set of trials, frozen, and tested on held-out trials.
+
+\textbf{Contributions.}
+\begin{enumerate}[nosep]
+  \item \textbf{Architecture.} A data-gated multi-agent architecture for TTE on the OMOP Common Data Model. It keeps LLMs away from SQL, concept identifiers, numbers and routing, and sends no patient row to any model (Section~\ref{sec:methods}).
+  \item \textbf{Knowing when not to emulate.} We measure whether the pipeline emulates the trials a clinician judges emulable and refuses the others, and why it refuses (Section~\ref{sec:decisions}).
+  \item \textbf{Evaluation for trust, not agreement alone.} We combine:
+    \begin{itemize}[nosep]
+      \item component checks against known truth;
+      \item a per-trial ledger of every run's path and stop reason;
+      \item reproducibility and version-freezing checks;
+      \item autonomy levels with measured human effort.
+    \end{itemize}
+  RCT agreement is kept as a pre-registered secondary benchmark, with failures counted.
+  \item \textbf{Protections against gaming the benchmark.} Pre-registration, blinding, a held-out test set and frozen rule versions guard against tuning toward published results.
+\end{enumerate}

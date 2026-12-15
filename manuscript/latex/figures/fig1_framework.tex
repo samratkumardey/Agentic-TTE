@@ -1,0 +1,58 @@
+% Fig. 1: the Agentic-TTE workflow. Drawn in TikZ (renders on Overleaf).
+\begin{figure}[t]
+\centering
+\iftikzok
+\begin{tikzpicture}[
+  font=\scriptsize,
+  node distance=4mm and 5mm,
+  llm/.style={draw=blue!60!black, fill=blue!8, rounded corners=2pt, align=center, minimum height=8mm, text width=20mm},
+  det/.style={draw=black!70, fill=black!5, rounded corners=2pt, align=center, minimum height=8mm, text width=20mm},
+  gate/.style={draw=red!60!black, fill=red!8, rounded corners=2pt, align=center, minimum height=8mm, text width=20mm},
+  rev/.style={draw=orange!70!black, fill=orange!12, align=center, minimum height=6mm, text width=16mm, dashed},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  back/.style={-{Stealth[length=2mm]}, thick, red!60!black, dashed}
+]
+% row 1: protocol side
+\node[llm] (trialist) {Trialist\\ registration $\rightarrow$ draft protocol};
+\node[det, right=of trialist] (repair) {Repair agent\\ recorded design rules};
+\node[llm, right=of repair] (clin) {Clinician\\ confounders (date-cut literature)};
+\node[rev, right=of clin] (drev) {Design review$^\ast$};
+% row 2: data side
+\node[det, below=9mm of drev] (vocab) {Informatician\\ concept sets (vocabulary only)};
+\node[rev, left=of vocab] (crev) {Concept review$^\ast$};
+\node[det, left=of crev] (comp) {Compiler\\ criteria $\rightarrow$ SQL, $t \le t_0$};
+\node[det, left=of comp] (audit) {Protocol Auditor\\ checks A-a \dots A-j};
+% row 3: analysis
+\node[gate, below=9mm of audit] (gate) {Data Support Gate\\ green / amber / red};
+\node[det, right=of gate] (bal) {Statistician\\ balance check (no outcomes)};
+\node[det, right=of bal] (stat) {Statistician\\ estimates, diagnostics};
+\node[det, right=of stat] (rep) {Report and sign-off$^\ast$};
+% flows
+\draw[arr] (trialist) -- (repair);
+\draw[arr] (repair) -- (clin);
+\draw[arr] (clin) -- (drev);
+\draw[arr] (drev) -- (vocab);
+\draw[arr] (vocab) -- (crev);
+\draw[arr] (crev) -- (comp);
+\draw[arr] (comp) -- (audit);
+\draw[arr] (audit) -- (gate);
+\draw[arr] (gate) -- (bal);
+\draw[arr] (bal) -- (stat);
+\draw[arr] (stat) -- (rep);
+\draw[back] (audit.north) .. controls +(0,9mm) and +(-12mm,-6mm) .. node[above, sloped, pos=0.45]{fail} (drev.south west);
+\draw[back] (bal.north) .. controls +(0,6mm) and +(0,-6mm) .. node[right, pos=0.3]{imbalance: advice} (crev.south);
+\node[below=2mm of gate, text=red!60!black, align=center] {red: stop with reason\\ below S8: excluded, reported};
+% supervisor
+\node[draw, thick, fill=green!8, rounded corners, align=center, text width=34mm, above=6mm of repair, xshift=13mm] (sup)
+  {\textbf{Supervisor} (fixed policy)\\ every node returns here; routes recorded with reasons; loop caps};
+% boundary legend
+\node[draw=blue!60!black, fill=blue!8, minimum width=3mm, minimum height=3mm, label=right:{LLM (schema-constrained)}] at ($(rep.south)+(-30mm,-14mm)$) (l1) {};
+\node[draw=black!70, fill=black!5, minimum width=3mm, minimum height=3mm, right=28mm of l1, label=right:{deterministic}] (l2) {};
+\node[draw=orange!70!black, fill=orange!12, dashed, minimum width=3mm, minimum height=3mm, right=20mm of l2, label=right:{review$^\ast$: person / rule book / auto}] {};
+\end{tikzpicture}
+\else
+\fbox{\parbox{0.9\textwidth}{\centering\vspace{2em}Figure 1 (TikZ): renders on Overleaf.\vspace{2em}}}
+\fi
+\caption{\textbf{The \sys{} workflow.} Agents in blue call an LLM with a JSON schema and never write SQL, give a concept identifier or compute a number. Components in grey are deterministic. Every node returns to the Supervisor, which routes by a fixed policy and records why. Review points ($^\ast$) are graph interrupts, answered by a person, by a pre-registered rule book or automatically, and labelled as such in the report. Dashed red arrows are the loops back to design review: after a failed audit, or with result-blind balance advice. The LLM side sees the schema, the protocol and suppressed aggregates; patient rows stay on the data side.}
+\label{fig:framework}
+\end{figure}
