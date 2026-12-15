@@ -8,6 +8,7 @@ manuscript, one row per trial. Aggregates and texts only, no data.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,17 @@ sys.path.insert(0, str(ROOT / "eval"))
 from export_designs import PAPER_NAMES, _tex  # noqa: E402
 
 STATUS = {"done": "analysed", "auto_approved": "analysed", "signed_off": "analysed"}
+EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+
+
+def clean(text: str | None) -> str | None:
+    """The failure text as one line: report-table pipes and bullets become '; ', status
+    symbols go, and the reviewer is named by role."""
+    if not text:
+        return text
+    text = EMOJI.sub("", text).replace("SKD (Samrat Kumar Dey)", "the investigator")
+    parts = [p.strip().lstrip("-").strip() for p in re.split(r"\||\n", text)]
+    return "; ".join(p for p in parts if p).replace(":; ", ": ")
 
 
 def _reviews(r: dict) -> str:
@@ -43,14 +55,17 @@ def rows(ledger: dict) -> str:
         if r.get("audit_overridden"):
             audit += ", overridden"
         status = r.get("status") or "–"
-        reason = r.get("reason")
+        status = STATUS.get(status, status)
+        if status == "analysed" and r.get("reached") != "analysed":
+            status = "no analysis"
+        reason = clean(r.get("reason"))
         why = (f"{_tex(r.get('category'))}: {_tex(reason, 110)}" if reason
                else "–") + _estimate(r)
         steps = (f"{r['steps']} / {r['llm_requests']}" if r.get("steps") is not None else "–")
         out.append(" & ".join([
             _tex(PAPER_NAMES.get(r["nct_id"], r.get("trial"))),
-            _tex(r.get("label")),
-            f"{_tex(STATUS.get(status, status))} ({_tex(r.get('reached'))})",
+            _tex((r.get("label") or "").replace("_", " ")),
+            f"{_tex(status)} ({_tex(r.get('reached'))})",
             "/".join(str(crit.get(k, 0)) for k in ("compiled", "not_compiled", "not_emulable")),
             _tex(audit), gate, _tex(_reviews(r)), steps, why,
         ]) + " \\\\")
