@@ -1,0 +1,437 @@
+{
+  "scoring_item": 45,
+  "rule": "An eligibility event that starts both arms at the same moment counts as an acceptable alternative (the user's decision, 2026-12-15).",
+  "raters": "two people, independent (R1, R2)",
+  "rows": {
+    "1": {
+      "nct": "NCT03592693",
+      "anchor": "First recorded diagnosis of septic shock within 12 hours of ICU admission",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "2": {
+      "nct": "NCT03592693",
+      "anchor": "first documented diagnosis of septic shock within 12 hours of ICU admission",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "3": {
+      "nct": "NCT00475852",
+      "anchor": "Hospital admission for acute decompensated heart failure (ADHF)",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "4": {
+      "nct": "NCT03872011",
+      "anchor": "first documented diagnosis of septic shock in the electronic health record",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "5": {
+      "nct": "NCT00953303",
+      "anchor": "first day of intravenous therapy for acute decompensated heart failure during hospitalization",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "6": {
+      "nct": "NCT01560650",
+      "anchor": "Start of continuous renal replacement therapy (CRRT)",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "acceptable alternative",
+      "final": "acceptable alternative",
+      "how": "agreed"
+    },
+    "7": {
+      "nct": "NCT01560650",
+      "anchor": "first time RIFLE criteria for acute kidney injury are met and continuous renal replacement therapy (CRRT) is initiated",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "acceptable alternative",
+      "final": "acceptable alternative",
+      "how": "agreed"
+    },
+    "8": {
+      "nct": "NCT00475852",
+      "anchor": "first recorded diagnosis of acute decompensated heart failure (ADHF) during hospitalization",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "9": {
+      "nct": "NCT03592693",
+      "anchor": "Diagnosis of septic shock",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "10": {
+      "nct": "NCT00953303",
+      "anchor": "hospital admission for acute decompensated heart failure with intravenous therapy initiated",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "11": {
+      "nct": "NCT01223690",
+      "anchor": "first time sepsis criteria met (≥2 of ACCP/SCCM criteria) and study drug infusion started",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "acceptable alternative",
+      "final": "acceptable alternative",
+      "how": "agreed"
+    },
+    "12": {
+      "nct": "NCT00475852",
+      "anchor": "Hospitalization for the management of acute decompensated heart failure (ADHF)",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "13": {
+      "nct": "NCT00953303",
+      "anchor": "Hospitalization for acutely decompensated CHF requiring intravenous therapy",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "14": {
+      "nct": "NCT03258684",
+      "anchor": "first time a sepsis or septic shock diagnosis code is recorded and a procalcitonin level ≥2 ng/mL is recorded during the ICU stay",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "15": {
+      "nct": "NCT03258684",
+      "anchor": "first time vasopressors and lactate > 2 mmol/L coincide during the ICU stay",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "16": {
+      "nct": "NCT06091982",
+      "anchor": "first time AKI criteria are met post-operatively",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "17": {
+      "nct": "NCT02856698",
+      "anchor": "first administration of study drug (midazolam or morphine)",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "acceptable alternative",
+      "final": "acceptable alternative",
+      "how": "agreed"
+    },
+    "18": {
+      "nct": "NCT03258684",
+      "anchor": "First time sepsis or septic shock is diagnosed based on Sepsis-3 criteria and procalcitonin (PCT) level ≥ 2 ng/mL is recorded during the ICU stay",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "19": {
+      "nct": "NCT03592693",
+      "anchor": "Diagnosis of septic shock within 12 hours of admission to the ICU",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "20": {
+      "nct": "NCT04134403",
+      "anchor": "first time vasopressors and serum lactate > 2.0 mmol/L coincide during the ICU stay",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "21": {
+      "nct": "NCT06091982",
+      "anchor": "first postoperative measurement of serum creatinine within 12 hours that exceeds either 0.3 mg/dL above baseline or 150% of the preoperative value, indicating AKI",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "22": {
+      "nct": "NCT02856698",
+      "anchor": "first recorded diagnosis of acute pulmonary edema with documented dyspnoea and anxiety",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "23": {
+      "nct": "NCT01223690",
+      "anchor": "first time all sepsis criteria are met",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    },
+    "24": {
+      "nct": "NCT02856698",
+      "anchor": "Admission to hospital with acute pulmonary edema and symptoms of dyspnoea and anxiety",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "same",
+      "R2": "same",
+      "final": "same",
+      "how": "agreed"
+    },
+    "25": {
+      "nct": "NCT01560650",
+      "anchor": "first initiation of continuous renal replacement therapy (CRRT) in a patient meeting RIFLE criteria after cardiac surgery",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "acceptable alternative",
+      "final": "acceptable alternative",
+      "how": "agreed"
+    },
+    "26": {
+      "nct": "NCT06091982",
+      "anchor": "first postoperative serum creatinine measurement within 12 hours that exceeds baseline by >0.3 mg/dL or >150% of preoperative value",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "27": {
+      "nct": "NCT03258684",
+      "anchor": "first recorded diagnosis of sepsis or septic shock AND procalcitonin (PCT) level ≥ 2 ng/mL",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "28": {
+      "nct": "NCT04134403",
+      "anchor": "first time vasopressors and lactate > 2 mmol/L coincide during the ICU stay",
+      "arms": [
+        "qwen3_32b",
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "29": {
+      "nct": "NCT00475852",
+      "anchor": "Hospital admission for acute decompensated heart failure (ADHF) or diagnosis of ADHF within 48 hours after hospitalization for another reason",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "30": {
+      "nct": "NCT01223690",
+      "anchor": "first recorded time when a patient has at least two of the ACCP/SCCM sepsis criteria (temperature >38°C or <36°C, pulse >90/min, breath rate >20/min or PaCO2<32mmHg, leukocytosis >12,000/µl, leukopenia <4,000/µl, or >10% band forms) AND a documented infection type of primary/secondary Gram‑negative bacteremia, acute pyelonephritis, or intra‑abdominal infection",
+      "arms": [
+        "gpt-oss_20b-low"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "31": {
+      "nct": "NCT02856698",
+      "anchor": "first time acute pulmonary edema diagnosis is recorded in the EMR and dyspnoea and anxiety are documented in the same encounter",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "32": {
+      "nct": "NCT01223690",
+      "anchor": "first time at least two sepsis criteria (body temperature >38°C or <36°C, pulse rate >90/min, breath rate >20/min or PaCO2 <32 mmHg, leukocytosis >12,000/μl or leukopenia <4,000/μl or >10% band forms) coincide with a qualifying infection (primary or secondary bacteremia by Gram-negative bacteria, acute pyelonephritis, or intra-abdominal infection) during the hospital stay",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "33": {
+      "nct": "NCT03872011",
+      "anchor": "first simultaneous occurrence of vasopressor administration and lactate > 2 mmol/L during ICU stay",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "34": {
+      "nct": "NCT03872011",
+      "anchor": "first time vasopressors and lactate > 2 mmol/L coincide during the ICU stay",
+      "arms": [
+        "alibayram_medgemma_27b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "35": {
+      "nct": "NCT04134403",
+      "anchor": "first time vasopressors and serum lactate > 2 mmol/L coincide during the ICU stay",
+      "arms": [
+        "gpt-oss_20b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "36": {
+      "nct": "NCT06091982",
+      "anchor": "First post-operative serum creatinine measurement that meets AKI criteria (increase in serum creatinine > 0.3 mg/dL or > 150% of the preoperative serum creatinine value) within 12 hours post-operative.",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "37": {
+      "nct": "NCT01560650",
+      "anchor": "first CRRT initiation for acute kidney injury (RIFLE criteria) in patients with cardiac surgery",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "acceptable alternative",
+      "final": "acceptable alternative",
+      "how": "agreed"
+    },
+    "38": {
+      "nct": "NCT03872011",
+      "anchor": "Onset of septic shock",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "acceptable alternative",
+      "R2": "different",
+      "final": "acceptable alternative",
+      "how": "rule"
+    },
+    "39": {
+      "nct": "NCT00953303",
+      "anchor": "Admission to the hospital with dyspnea at rest due to acutely decompensated CHF requiring hospitalization and intravenous therapy, confirmed by echocardiogram and/or chest x-ray and two additional clinical signs of heart failure.",
+      "arms": [
+        "qwen3_32b"
+      ],
+      "R1": "different",
+      "R2": "different",
+      "final": "different",
+      "how": "agreed"
+    }
+  }
+}

@@ -88,7 +88,7 @@ The evaluation points to where the framework is weakest, and to open problems th
 \begin{enumerate}[nosep]
   \item The held-out set is small (8 scored trials), and every rate has a wide interval.
   \item MIMIC-IV is a single-centre ICU database with short follow-up, so many trial outcomes and comparators are not represented.
-  \item The Trialist finds most concepts (relaxed F1 55\%) but often gets value and time details wrong (strict F1 27\% for qwen3:32b). Time and wording errors are absorbed by the compiler and concept search; wrong values and missed concepts are not (Table~\ref{tab:absorb}). The gold covers 10 trials and was adjudicated by an LLM first pass with an investigator check, not by a clinician. The element-level accuracy of drafts against it (time zero, arms, follow-up) is not yet scored.
+  \item The Trialist finds most concepts (relaxed F1 55\%) but often gets value and time details wrong (strict F1 27\% for qwen3:32b). Time and wording errors are absorbed by the compiler and concept search; wrong values and missed concepts are not (Table~\ref{tab:absorb}). The gold covers 10 trials and was adjudicated by an LLM first pass with an investigator check, not by a clinician. The two time-zero raters agreed poorly (weighted $\kappa$ 0.20) because the rating sheet allowed two readings of an acceptable alternative; the investigator settled the disagreements with one rule.
   \item The clinician labels come from one rater. \pending{second rater or audit}
   \item The reviews in the evaluated arms were automatic or rule-guided, not clinical; a clinician audit of a sample is pending.
   \item The Clinician agent was developed after its reference lists were seen.

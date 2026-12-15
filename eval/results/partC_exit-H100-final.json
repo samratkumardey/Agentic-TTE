@@ -1,0 +1,1693 @@
+{
+  "run": "exit-H100-final",
+  "arms": {
+    "qwen3_32b": {
+      "per_trial": {
+        "NCT00475852": {
+          "eligibility": [
+            "wrong",
+            "0/7 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/7 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "001 nesiritide: dose; 001 nesiritide: frequency; 001: extra Nesiritide; 002 placebo: dose"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT00953303": {
+          "eligibility": [
+            "wrong",
+            "1/9 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "3/9 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "glucocorticoid dexamethasone: dose; glucocorticoid dexamethasone: frequency; glucocorticoid prednisone: dose; glucocorticoid prednisone: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT01223690": {
+          "eligibility": [
+            "wrong",
+            "0/6 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/6 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT01560650": {
+          "eligibility": [
+            "wrong",
+            "2/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT02856698": {
+          "eligibility": [
+            "wrong",
+            "0/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "0/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "midazolam midazolam: dose; midazolam midazolam: frequency; morphine morphine: dose; morphine morphine: frequency"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "same"
+          ]
+        },
+        "NCT03258684": {
+          "eligibility": [
+            "partly",
+            "2/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "2/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03592693": {
+          "eligibility": [
+            "wrong",
+            "1/10 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "3/10 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin-Steroid hydrocortisone: dose; Vitamin-Steroid hydrocortisone: frequency; Vitamin-Steroid hydrocortisone: duration; Vitamin-Steroid: extra Hydrocortisone"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT03872011": {
+          "eligibility": [
+            "wrong",
+            "2/11 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "3/11 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin C,thiamine,hydrocortisone vitamin C: dose; Vitamin C,thiamine,hydrocortisone thiamine: dose; Vitamin C,thiamine,hydrocortisone hydrocortisone: dose; Vitamin C,thiamine,hydrocortisone hydrocortisone: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT04134403": {
+          "eligibility": [
+            "wrong",
+            "5/12 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "6/12 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Arm 1: Intervention: usual care not found; Arm 1: Intervention: hydrocortisone not found; Arm 1: Intervention thiamine: dose; Arm 1: Intervention thiamine: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT06091982": {
+          "eligibility": [
+            "wrong",
+            "0/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "AKI-RRT: renal replacement therapy not found; AKI-RRT: extra intermittent hemodialysis; AKI-RRT: extra continuous veno-venous hemofiltration; AKI-RRT: extra continuous veno-venous hemodialysis"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        }
+      },
+      "counts": {
+        "eligibility": {
+          "wrong": 9,
+          "partly": 1
+        },
+        "eligibility_relaxed": {
+          "wrong": 8,
+          "partly": 2
+        },
+        "treatment_strategies": {
+          "partly": 7,
+          "wrong": 3
+        },
+        "follow_up": {
+          "correct": 6,
+          "wrong": 4
+        },
+        "outcomes": {
+          "correct": 6,
+          "partly": 4
+        },
+        "causal_contrast": {
+          "correct": 10
+        },
+        "assignment": {
+          "correct": 10
+        },
+        "analysis_plan": {
+          "correct": 10
+        },
+        "time_zero": {
+          "correct": 8,
+          "wrong": 2
+        }
+      }
+    },
+    "alibayram_medgemma_27b": {
+      "per_trial": {
+        "NCT00475852": {
+          "eligibility": [
+            "wrong",
+            "0/7 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "3/7 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "001 nesiritide: dose; 001 nesiritide: frequency; 001: extra Nesiritide; 002 placebo: dose"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT00953303": {
+          "eligibility": [
+            "wrong",
+            "0/9 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/9 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "glucocorticoid dexamethasone: dose; glucocorticoid dexamethasone: frequency; glucocorticoid dexamethasone: duration; glucocorticoid prednisone: dose"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT01223690": {
+          "eligibility": [
+            "wrong",
+            "1/6 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/6 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT01560650": {
+          "eligibility": [
+            "wrong",
+            "2/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "4/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT02856698": {
+          "eligibility": [
+            "wrong",
+            "1/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "midazolam midazolam: dose; midazolam midazolam: frequency; midazolam midazolam: duration; morphine morphine: dose"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03258684": {
+          "eligibility": [
+            "partly",
+            "3/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "3/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT03592693": {
+          "eligibility": [
+            "wrong",
+            "2/10 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "5/10 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin-Steroid vitamin C: dose; Vitamin-Steroid hydrocortisone: dose; Vitamin-Steroid hydrocortisone: frequency; Vitamin-Steroid hydrocortisone: duration"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03872011": {
+          "eligibility": [
+            "wrong",
+            "2/11 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "4/11 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin C,thiamine,hydrocortisone vitamin C: dose; Vitamin C,thiamine,hydrocortisone thiamine: dose; Vitamin C,thiamine,hydrocortisone hydrocortisone: dose; Vitamin C,thiamine,hydrocortisone hydrocortisone: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT04134403": {
+          "eligibility": [
+            "wrong",
+            "5/12 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "5/12 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Arm 1: Intervention: usual care not found; Arm 1: Intervention: hydrocortisone not found; Arm 1: Intervention thiamine: dose; Arm 1: Intervention thiamine: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT06091982": {
+          "eligibility": [
+            "wrong",
+            "0/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "AKI non RRT: no renal replacement therapy not found"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        }
+      },
+      "counts": {
+        "eligibility": {
+          "wrong": 9,
+          "partly": 1
+        },
+        "eligibility_relaxed": {
+          "wrong": 7,
+          "partly": 3
+        },
+        "treatment_strategies": {
+          "partly": 7,
+          "wrong": 3
+        },
+        "follow_up": {
+          "correct": 6,
+          "wrong": 4
+        },
+        "outcomes": {
+          "correct": 6,
+          "partly": 4
+        },
+        "causal_contrast": {
+          "correct": 10
+        },
+        "assignment": {
+          "correct": 10
+        },
+        "analysis_plan": {
+          "correct": 10
+        },
+        "time_zero": {
+          "wrong": 5,
+          "correct": 5
+        }
+      }
+    },
+    "gpt-oss_20b": {
+      "per_trial": {
+        "NCT00475852": {
+          "eligibility": [
+            "wrong",
+            "0/7 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/7 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "001 nesiritide: dose; 001 nesiritide: frequency; 001: extra Nesiritide; 002 placebo: dose"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT00953303": {
+          "eligibility": [
+            "wrong",
+            "0/9 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/9 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "glucocorticoid dexamethasone: frequency; glucocorticoid prednisone: dose; glucocorticoid prednisone: frequency; Standard care: diuretic not found"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT01223690": {
+          "eligibility": [
+            "wrong",
+            "1/6 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/6 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT01560650": {
+          "eligibility": [
+            "wrong",
+            "2/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT02856698": {
+          "eligibility": [
+            "wrong",
+            "1/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "midazolam midazolam: dose; midazolam midazolam: frequency; morphine morphine: dose; morphine morphine: frequency"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03258684": {
+          "eligibility": [
+            "partly",
+            "3/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "3/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03592693": {
+          "eligibility": [
+            "wrong",
+            "2/10 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "5/10 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin-Steroid hydrocortisone: dose; Vitamin-Steroid hydrocortisone: frequency; Vitamin-Steroid hydrocortisone: duration; Vitamin-Steroid: extra Hydrocortisone"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03872011": {
+          "eligibility": [
+            "wrong",
+            "4/11 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "5/11 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin C,thiamine,hydrocortisone vitamin C: dose; Vitamin C,thiamine,hydrocortisone thiamine: dose; Vitamin C,thiamine,hydrocortisone hydrocortisone: dose; Placebo normal saline: dose"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT04134403": {
+          "eligibility": [
+            "wrong",
+            "3/12 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "5/12 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Arm 1: Intervention: usual care not found; Arm 1: Intervention: hydrocortisone not found; Arm 1: Intervention thiamine: dose; Arm 1: Intervention thiamine: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT06091982": {
+          "eligibility": [
+            "wrong",
+            "0/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "0/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "AKI-RRT: renal replacement therapy not found; AKI-RRT: extra Intermittent Hemodialysis; AKI-RRT: extra Continuous Veno-Venous Hemofiltration/Hemodialysis/Hemodiafiltration; AKI non RRT: no renal replacement therapy not found"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        }
+      },
+      "counts": {
+        "eligibility": {
+          "wrong": 9,
+          "partly": 1
+        },
+        "eligibility_relaxed": {
+          "wrong": 8,
+          "partly": 2
+        },
+        "treatment_strategies": {
+          "partly": 7,
+          "wrong": 3
+        },
+        "follow_up": {
+          "correct": 6,
+          "wrong": 4
+        },
+        "outcomes": {
+          "correct": 6,
+          "partly": 4
+        },
+        "causal_contrast": {
+          "correct": 10
+        },
+        "assignment": {
+          "correct": 10
+        },
+        "analysis_plan": {
+          "correct": 10
+        },
+        "time_zero": {
+          "correct": 9,
+          "wrong": 1
+        }
+      }
+    },
+    "gpt-oss_20b-low": {
+      "per_trial": {
+        "NCT00475852": {
+          "eligibility": [
+            "wrong",
+            "0/7 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/7 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "001 nesiritide: dose; 001 nesiritide: frequency; 001 nesiritide: duration; 001: extra Nesiritide"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT00953303": {
+          "eligibility": [
+            "wrong",
+            "0/9 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/9 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "glucocorticoid dexamethasone: dose; glucocorticoid dexamethasone: frequency; glucocorticoid prednisone: dose; glucocorticoid prednisone: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "wrong",
+            "different"
+          ]
+        },
+        "NCT01223690": {
+          "eligibility": [
+            "wrong",
+            "0/6 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "2/6 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT01560650": {
+          "eligibility": [
+            "wrong",
+            "1/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "3/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT02856698": {
+          "eligibility": [
+            "wrong",
+            "0/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "0/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "midazolam midazolam: dose; midazolam midazolam: frequency; morphine morphine: dose; morphine morphine: frequency"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03258684": {
+          "eligibility": [
+            "partly",
+            "2/4 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "partly",
+            "3/4 criteria right"
+          ],
+          "treatment_strategies": [
+            "wrong",
+            "comparator flag differs"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03592693": {
+          "eligibility": [
+            "wrong",
+            "1/10 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "4/10 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin-Steroid vitamin C: dose; Vitamin-Steroid hydrocortisone: dose; Vitamin-Steroid hydrocortisone: frequency; Vitamin-Steroid hydrocortisone: duration"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT03872011": {
+          "eligibility": [
+            "wrong",
+            "4/11 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "4/11 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Vitamin C,thiamine,hydrocortisone vitamin C: dose; Vitamin C,thiamine,hydrocortisone thiamine: dose; Vitamin C,thiamine,hydrocortisone hydrocortisone: dose; Vitamin C,thiamine,hydrocortisone hydrocortisone: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT04134403": {
+          "eligibility": [
+            "wrong",
+            "1/12 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "5/12 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "Arm 1: Intervention: usual care not found; Arm 1: Intervention: hydrocortisone not found; Arm 1: Intervention thiamine: dose; Arm 1: Intervention thiamine: frequency"
+          ],
+          "follow_up": [
+            "correct",
+            ""
+          ],
+          "outcomes": [
+            "correct",
+            ""
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        },
+        "NCT06091982": {
+          "eligibility": [
+            "wrong",
+            "0/5 criteria right"
+          ],
+          "eligibility_relaxed": [
+            "wrong",
+            "1/5 criteria right"
+          ],
+          "treatment_strategies": [
+            "partly",
+            "AKI non RRT: no renal replacement therapy not found"
+          ],
+          "follow_up": [
+            "wrong",
+            "end event; end rule"
+          ],
+          "outcomes": [
+            "partly",
+            "end event"
+          ],
+          "causal_contrast": [
+            "correct",
+            ""
+          ],
+          "assignment": [
+            "correct",
+            ""
+          ],
+          "analysis_plan": [
+            "correct",
+            ""
+          ],
+          "time_zero": [
+            "correct",
+            "acceptable alternative"
+          ]
+        }
+      },
+      "counts": {
+        "eligibility": {
+          "wrong": 9,
+          "partly": 1
+        },
+        "eligibility_relaxed": {
+          "wrong": 8,
+          "partly": 2
+        },
+        "treatment_strategies": {
+          "partly": 7,
+          "wrong": 3
+        },
+        "follow_up": {
+          "correct": 6,
+          "wrong": 4
+        },
+        "outcomes": {
+          "correct": 6,
+          "partly": 4
+        },
+        "causal_contrast": {
+          "correct": 10
+        },
+        "assignment": {
+          "correct": 10
+        },
+        "analysis_plan": {
+          "correct": 10
+        },
+        "time_zero": {
+          "wrong": 2,
+          "correct": 8
+        }
+      }
+    }
+  },
+  "fleiss_kappa": {
+    "eligibility": 1.0,
+    "eligibility_relaxed": 0.44099378881987583,
+    "treatment_strategies": 1.0,
+    "follow_up": 1.0,
+    "outcomes": 1.0,
+    "causal_contrast": null,
+    "assignment": null,
+    "analysis_plan": null,
+    "time_zero": 0.1477272727272731
+  },
+  "time_zero": "two raters, adjudicated by rule (item 45); same or acceptable alternative = correct"
+}

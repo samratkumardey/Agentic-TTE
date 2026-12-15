@@ -517,6 +517,81 @@ def fig_concepts_radar():
     save(fig, "fig_concepts_radar")
 
 
+def fig_elements():
+    """Part C, drafted TTE elements against the gold (partC_exit-H100-final.json;
+    SCORING item 45). Eligibility relaxed is exploratory."""
+    r = json.loads((RES / "partC_exit-H100-final.json").read_text("utf-8"))["arms"]
+    q = r["qwen3_32b"]["counts"]
+    rows = [("Causal contrast", "causal_contrast"), ("Assignment (origin)", "assignment"),
+            ("Analysis plan (origin)", "analysis_plan"), ("Time zero\u2020", "time_zero"),
+            ("Follow-up", "follow_up"),
+            ("Primary outcome", "outcomes"), ("Treatment arms", "treatment_strategies"),
+            ("Eligibility, strict", "eligibility"),
+            ("Eligibility, relaxed*", "eligibility_relaxed")]
+    lev = [("correct", "Correct", BLUE, None), ("partly", "Partly correct", "#9cc5f2", None),
+           ("wrong", "Wrong", "#c9c9c9", None)]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.0),
+                               gridspec_kw={"wspace": 0.95, "width_ratios": [1.5, 1]})
+    for i, (_, key) in enumerate(rows):
+        y = len(rows) - 1 - i
+        left = 0
+        for lv, _, col, hatch in lev:
+            v = q[key].get(lv, 0)
+            if v:
+                a.barh(y, v, left=left, height=0.62, color=col, hatch=hatch,
+                       edgecolor="white" if hatch is None else INK2, lw=1.2 if hatch is None
+                       else 0.5)
+                a.text(left + v / 2, y, str(v), ha="center", va="center", fontsize=7,
+                       color="white" if lv == "correct" else INK)
+                left += v
+    a.set_yticks(range(len(rows)))
+    a.set_yticklabels([x[0] for x in rows][::-1])
+    a.set_xlim(0, 10)
+    a.set_xticks(range(0, 11, 2))
+    a.set_xlabel("Trials (of 10), qwen3:32b")
+    a.set_title("Each element against the gold", loc="left", fontsize=8.5)
+    a.legend(handles=[Patch(facecolor=c, edgecolor=INK2 if h else c, hatch=h, label=n)
+                      for _, n, c, h in lev], loc="upper center",
+             bbox_to_anchor=(0.45, -0.2), ncol=4, fontsize=7, handlelength=1.2)
+    models = [("qwen3_32b", "qwen3:32b"), ("alibayram_medgemma_27b", "medgemma:27b"),
+              ("gpt-oss_20b", "gpt-oss:20b")]
+
+    def share(arm, key):
+        k = n = 0
+        for v in r[arm]["per_trial"].values():
+            x, y = v[key][1].split()[0].split("/")
+            k, n = k + int(x), n + int(y)
+        return k, n
+    for i, (arm, _) in enumerate(models):
+        y = len(models) - 1 - i
+        for key, col, mk, dy in (("eligibility", BLUE, "o", 0.13),
+                                 ("eligibility_relaxed", ORANGE, "s", -0.13)):
+            k, n = share(arm, key)
+            lo, hi = clopper_pearson(k, n)
+            b.plot([lo * 100, hi * 100], [y + dy] * 2, color=col, lw=1.4,
+                   solid_capstyle="round")
+            b.plot(k / n * 100, y + dy, mk, color=col, ms=5, mec="white", mew=0.8,
+                   zorder=3)
+            b.text(hi * 100 + 2, y + dy, f"{k}/{n}", va="center", fontsize=7, color=INK)
+    b.set_yticks(range(len(models)))
+    b.set_yticklabels([m[1] for m in models][::-1])
+    b.set_xlim(0, 80)
+    b.set_ylim(-0.6, len(models) - 0.4)
+    b.set_xlabel("Eligibility criteria right, % (exact 95% CI)")
+    b.set_title("Criteria, by model", loc="left", fontsize=8.5)
+    b.legend(handles=[plt.Line2D([], [], color=BLUE, marker="o", lw=1.4, label="Strict"),
+                      plt.Line2D([], [], color=ORANGE, marker="s", lw=1.4,
+                                 label="Relaxed*")],
+             loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=7)
+    for ax, tag in ((a, "a"), (b, "b")):
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.grid(axis="x", color=GRID, lw=0.5)
+        ax.set_axisbelow(True)
+        panel_tag(ax, tag)
+    save(fig, "fig_elements")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_forest()
@@ -526,3 +601,4 @@ if __name__ == "__main__":
     fig_validity()
     fig_reference()
     fig_concepts_radar()
+    fig_elements()
