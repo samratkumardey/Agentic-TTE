@@ -1,6 +1,6 @@
 """Merge the adjudicated gold annotation (SCORING item 42) into ``eval/gold/<NCT>.gold.json``.
 
-    uv run python eval/gold_adjudicate.py [--preview] [--a HR --b AQ]
+    uv run python eval/gold_adjudicate.py [--file <checked.xlsx>] [--preview] [--a HR --b AQ]
 
 Reads the two annotations, ``eval/gold/adjudication.xlsx`` (decision per disagreement and the
 investigator's check) and ``eval/gold/adjudication_llm.json`` (the edited versions). Every row
@@ -9,7 +9,8 @@ before the gold is written; ``--preview`` writes to ``eval/gold/preview/`` witho
 A "change" to a new edit, or "needs clinician", stops the merge and is listed.
 
 Items both annotators agree on are taken from annotator a. Synonyms: the union of both
-annotators' tables, without variants they map to different names (listed).
+annotators' tables; a variant they map to different names takes the checked workbook's
+"Synonym decisions" sheet, if it has one, else it is left out (listed).
 """
 
 from __future__ import annotations
@@ -34,7 +35,14 @@ def main(argv: list[str]) -> int:
     la = argv[argv.index("--a") + 1] if "--a" in argv else "HR"
     lb = argv[argv.index("--b") + 1] if "--b" in argv else "AQ"
     llm = json.loads((GOLD / "adjudication_llm.json").read_text("utf-8"))["decisions"]
-    ws = load_workbook(GOLD / "adjudication.xlsx", data_only=True)["Disagreements"]
+    xlsx = Path(argv[argv.index("--file") + 1]) if "--file" in argv else GOLD / "adjudication.xlsx"
+    wbk = load_workbook(xlsx, data_only=True)
+    ws = wbk["Disagreements"]
+    chosen = {}
+    if "Synonym decisions" in wbk.sheetnames:
+        for r in wbk["Synonym decisions"].iter_rows(min_row=2, values_only=True):
+            if r and r[0] and r[3]:
+                chosen[norm_text(r[0])] = norm_text(r[3])
     rows, stop = [], []
     for r in ws.iter_rows(min_row=2, values_only=True):
         if r[0] is None:
@@ -105,6 +113,9 @@ def main(argv: list[str]) -> int:
                 syn.setdefault(k, v)
     for k in clash:
         syn.pop(k)
+        if k in chosen:
+            syn[k] = chosen[k]
+    clash -= set(chosen)
     (out_dir / "synonyms.json").write_text(
         json.dumps(dict(sorted(syn.items())), indent=2, ensure_ascii=False) + "\n", "utf-8")
     print(f"{len(ncts)} gold files and {len(syn)} synonyms -> {out_dir}"

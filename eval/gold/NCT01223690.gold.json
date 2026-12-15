@@ -1,0 +1,451 @@
+{
+  "nct_id": "NCT01223690",
+  "record_sha256": "bf5db41308e23df431aab7cec0ded12abda28be70461e0dd8d259fbbe1c46d28",
+  "annotator": "HR+AQ adjudicated",
+  "notes": "I1 admits one infection episode per patient, whether community-acquired or nosocomial. I2 requires at least two of four groups: temperature, pulse, respiration or carbon dioxide, and leukocyte count or band forms. Multiple abnormalities within one group count once. E2 requires both the dose threshold and duration strictly greater than one month. Placebo is the reference arm despite the active-comparator label on clarithromycin.",
+  "criteria": [
+    {
+      "id": "I1",
+      "kind": "inclusion",
+      "text": "One or more of the following infections: a) primary or secondary bacteremia by Gram-negative bacteria, b) acute pyelonephritis, or c) intrabdominal infection. Only one episode of infection per patient will be enrolled. Both patients with community-acquired and nosocomial infections are eligible for the study.",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "gram-negative bacteremia",
+              "domain": "Condition"
+            },
+            {
+              "name": "acute pyelonephritis",
+              "domain": "Condition"
+            },
+            {
+              "name": "intra-abdominal infection",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "I2",
+      "kind": "inclusion",
+      "text": "The presence of at least two of the following criteria of sepsis according to ACCP/SCCM (8) a) body temperature >38 degreesC or <36 degreesC; b) pulse rate >90/min; c) breath rate >20/min or Pco2<32mmHg; and/or d) leukocytosis (white blood cell count >12,000/μl) or leukopenia (white blood cell count <4,000/μl) or >10% band forms",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "body temperature",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 38,
+            "upper": null,
+            "unit": "degreesC",
+            "text": ">38 degreesC"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "body temperature",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "<",
+            "value": 36,
+            "upper": null,
+            "unit": "degreesC",
+            "text": "<36 degreesC"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "pulse rate",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 90,
+            "upper": null,
+            "unit": "/min",
+            "text": ">90/min"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "respiratory rate",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 20,
+            "upper": null,
+            "unit": "/min",
+            "text": ">20/min"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "carbon dioxide partial pressure",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "<",
+            "value": 32,
+            "upper": null,
+            "unit": "mmHg",
+            "text": "<32mmHg"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "white blood cell count",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 12000,
+            "upper": null,
+            "unit": "/μl",
+            "text": ">12,000/μl"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "white blood cell count",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "<",
+            "value": 4000,
+            "upper": null,
+            "unit": "/μl",
+            "text": "<4,000/μl"
+          },
+          "temporal": null,
+          "negated": false
+        },
+        {
+          "concepts": [
+            {
+              "name": "band neutrophil percentage",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">",
+            "value": 10,
+            "upper": null,
+            "unit": "%",
+            "text": ">10% band forms"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "any",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "E1",
+      "kind": "exclusion",
+      "text": "Presence of HIV infection",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "human immunodeficiency virus infection",
+              "domain": "Condition"
+            }
+          ],
+          "concept_logic": "any",
+          "value": null,
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E2",
+      "kind": "exclusion",
+      "text": "Intake of corticosteroids at a dose more than or equal to 1mg/kg of equivalent prednisone for more than one month",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "corticosteroid",
+              "domain": "Drug"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": ">=",
+            "value": 1,
+            "upper": null,
+            "unit": "mg/kg",
+            "text": "more than or equal to 1mg/kg of equivalent prednisone"
+          },
+          "temporal": {
+            "relation": "cumulative_duration",
+            "window": {
+              "amount": 1,
+              "unit": "month"
+            },
+            "anchor": "time_zero"
+          },
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "complex",
+      "registry_error": null
+    },
+    {
+      "id": "E3",
+      "kind": "exclusion",
+      "text": "Neutropenia as <500 neutrophils/μl",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "neutrophil count",
+              "domain": "Measurement"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "<",
+            "value": 500,
+            "upper": null,
+            "unit": "/μl",
+            "text": "<500 neutrophils/μl"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    },
+    {
+      "id": "E4",
+      "kind": "exclusion",
+      "text": "Selection by the attending physician of a macrolide as empiric antimicrobial therapy for the infection making the patient eligible for the study",
+      "atoms": [
+        {
+          "concepts": [
+            {
+              "name": "macrolide",
+              "domain": "Drug"
+            }
+          ],
+          "concept_logic": "any",
+          "value": {
+            "comparator": "present",
+            "value": null,
+            "upper": null,
+            "unit": null,
+            "text": "empiric antimicrobial therapy"
+          },
+          "temporal": null,
+          "negated": false
+        }
+      ],
+      "atom_logic": "all",
+      "category": "clinical",
+      "complexity": "simple",
+      "registry_error": null
+    }
+  ],
+  "treatment_strategies": [
+    {
+      "label": "Placebo",
+      "arm_type": "PLACEBO_COMPARATOR",
+      "description": "250 ml of dextrose 5% administered intravenously within one hour of continuous infusion for four consecutive days",
+      "intervention_text": [
+        "Dextrose 5%: 1000 mg diluted into 250 ml of dextrose 5% administered intravenously within one hour of continuous infusion for four consecutive days"
+      ],
+      "is_comparator": true,
+      "components": [
+        {
+          "concept": {
+            "name": "dextrose 5%",
+            "domain": "Drug"
+          },
+          "dose": "250 mL",
+          "route": "intravenous",
+          "frequency": "infusion over one hour on each of four consecutive days",
+          "duration": {
+            "amount": 4,
+            "unit": "day"
+          },
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    },
+    {
+      "label": "Clarithromycin",
+      "arm_type": "ACTIVE_COMPARATOR",
+      "description": "1000 mg of clarithromycin diluted in 250 ml of dextrose 5% administered intravenously within one hour of continuous infusion for four consecutive days",
+      "intervention_text": [
+        "Clarithromycin: 1000 mg diluted into 250 ml of dextrose 5% administered intravenously within one hour of continuous infusion for four consecutive days"
+      ],
+      "is_comparator": false,
+      "components": [
+        {
+          "concept": {
+            "name": "clarithromycin",
+            "domain": "Drug"
+          },
+          "dose": "1000 mg in 250 mL of 5% dextrose",
+          "route": "intravenous",
+          "frequency": "infusion over one hour on each of four consecutive days",
+          "duration": {
+            "amount": 4,
+            "unit": "day"
+          },
+          "end_event": null,
+          "end_rule": null
+        }
+      ]
+    }
+  ],
+  "time_zero": {
+    "anchor_event": "randomization",
+    "acceptable_alternatives": [
+      "start of assigned infusion"
+    ],
+    "offset": null
+  },
+  "follow_up": {
+    "horizon": {
+      "amount": 28,
+      "unit": "day"
+    },
+    "end_event": null,
+    "end_rule": null
+  },
+  "primary_outcome": {
+    "name": "Effect of clarithromycin in mortality and risk for death by severe sepsis/shock and multiple organ dysfunction compared with placebo",
+    "time_frame": "28 days",
+    "horizon": {
+      "amount": 28,
+      "unit": "day"
+    },
+    "end_event": null
+  },
+  "causal_contrast": {
+    "value": "intention_to_treat",
+    "origin": "default",
+    "evidence": null
+  },
+  "detailed_description": "The idea for the application of intravenous clarithromycin as immunomodulatory therapy for the management of sepsis has been evolved on in vitro results showing that concentrations close to 10μg/ml may refrain biosynthesis of pro-inflammatory cytokines by inhibiting the activation of the translation factor NF-κB. Intravenously administered clarithromycin has been widely applied in experimental sepsis by one susceptible isolate of Escherichia coli, one multidrug-resistant isolate of Pseudomonas aeruginosa and one pan-resistant isolate of Klebsiella pneumoniae after induction of pyelonephritis by the test isolates. Results of these animal studies revealed that clarithromycin inhibited the evolution of the systemic inflammatory response syndrome (SIRS) acting at the cellular level of blood monocytes and that its effect was expressed when administered after induction of sepsis.\n\nBased on the latter experimental data, one double-blind randomized clinical trail was conducted over the period June 2004-December 2005 in the 4th Department of Internal Medicine, in the 1st Department of Critical Care and in the 2nd Department of Critical Care of the University of Athens. The study enrolled 200 subjects with ventilator-associated pneumonia (VAP) and sepsis, severe sepsis or septic shock; 100 received placebo and 100 clarithromycin. Statistical analysis of results revealed that clarithromycin effected earlier resolution of signs of sepsis and of VAP accompanied by a) prolongation of survival of the total of patients over the first 16 days of follow-up, b) prolongation of survival of patients with septic shock for 28 days of follow-up, and c) 2.75-fold reduction of the relative risk of death over the first 28 days of follow-up in patients with multiple organ failure.\n\nThe proposed clinical trial is based on the extremely beneficial results of clarithromycin in the septic population of patients with VAP creating the following needs: a) to generalize the application of intravenous clarithromycin in the total of admitted septic patients irrespective of the underlying cause of sepsis, and b) to expand the effect of clarithromycin over a greater time period than the first 19 days post start of administration.",
+  "_parser_hint_not_gold": {
+    "primary_time_frame": [
+      "amount=28.0 unit='day'",
+      "None",
+      "None"
+    ]
+  },
+  "adjudication": {
+    "scoring_item": 42,
+    "first_pass": "LLM (Claude Opus 5.5)",
+    "check": "investigator",
+    "items": [
+      {
+        "id": 16,
+        "element": "criterion",
+        "item": "I2",
+        "decision": "HR",
+        "check": "confirm"
+      },
+      {
+        "id": 17,
+        "element": "criterion",
+        "item": "E1",
+        "decision": "HR",
+        "check": "confirm"
+      },
+      {
+        "id": 18,
+        "element": "criterion",
+        "item": "E3",
+        "decision": "edit",
+        "check": "confirm"
+      },
+      {
+        "id": 19,
+        "element": "criterion",
+        "item": "E4",
+        "decision": "HR",
+        "check": "change"
+      },
+      {
+        "id": 20,
+        "element": "arm",
+        "item": "Clarithromycin",
+        "decision": "HR",
+        "check": "confirm"
+      },
+      {
+        "id": 21,
+        "element": "time zero",
+        "item": null,
+        "decision": "HR",
+        "check": "change"
+      }
+    ]
+  }
+}
