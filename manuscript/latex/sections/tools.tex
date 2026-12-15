@@ -49,6 +49,14 @@ On synthetic data the frame reproduces the generator's analysis query exactly.
 
 \textbf{Why it was built.} LLM-generated SQL fails in semantic and structural ways that are hard to see~\citep{emulatrx2026}. A compiler cannot invent a concept, look past time zero, or drop a criterion silently. Its cost is expressiveness: what it cannot express is reported as not compiled.
 
+Figure~\ref{fig:compile} follows one criterion from protocol text to SQL.
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/fig_compile_example.pdf}{\includegraphics[width=\textwidth]{figures/fig_compile_example}}{\IfFileExists{figures/fig_compile_example.png}{\includegraphics[width=\textwidth]{figures/fig_compile_example}}{\fbox{\parbox{0.9\textwidth}{\centering\pending{export figures/fig\_compile\_example.drawio to PDF or PNG}}}}}
+\caption{\textbf{From one eligibility criterion to SQL.} The Trialist parses the criterion into an atom (concept, value, time window). The Informatician maps the concept through the OMOP vocabulary: the source lab item maps to a standard concept, descendants come from the concept hierarchy, and name matches that are wrong (lactate dehydrogenase) are rejected at concept review. The compiler writes one true/false column whose time window ends at time zero (the time-zero guard), and attrition counts eligible persons criterion by criterion. A criterion that cannot be compiled is reported with its reason and turns the gate amber if it is an inclusion criterion. Illustrative criterion; the SQL is the compiler's output, shortened.}\label{fig:compile}
+\end{figure}
+
 \subsection{Protocol Auditor}\label{sec:auditor}
 
 The Auditor runs between compilation and the gate, with one check per known emulation fault (Table~\ref{tab:audit}). Each check reads the protocol and the compile specification. Where the question is about the data, it also reads aggregate shares computed on the data side.

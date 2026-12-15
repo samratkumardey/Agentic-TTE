@@ -106,3 +106,28 @@ Tongyoo et al.~\citep{trial_tongyoo} NCT01284452 & Sepsis-associated ARDS: hydro
 \end{longtable}
 }
 % eval/reference/replay_reference_values.json (values verified by the investigator, 2026-10-27)
+
+\subsubsection*{Each trial's target trial, as run}
+
+Table~\ref{tab:tte-trials} gives, for every trial, the design the run actually used: after repair and the reviews, read from the run's final state. Core trials are shown from the autonomous arm (the primary arm) and held-out trials from the crash-fixed confounding-adjusted pipeline (CA-fix). % eval/export_designs.py
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
+\caption{\textbf{Each trial's target trial as emulated,} element by element (Table~\ref{tab:tte-map}). Time zero gives its source in brackets (agent, rule, reviewer). Protocol text only; no patient data.}\label{tab:tte-trials}\\
+\toprule
+Trial & Strategies (treatment vs comparator) & Eligibility & Time zero & Grace & Outcome, horizon & Contrast; estimand; confounders \\
+\midrule
+\endfirsthead
+\toprule
+Trial & Strategies & Eligibility & Time zero & Grace & Outcome, horizon & Contrast; estimand \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{7}{l}{\textit{Core set, autonomous arm}} \\
+\inputrows{tables/designs_mimic-autonomous-2.tex}
+\midrule
+\multicolumn{7}{l}{\textit{Held-out set, CA-fix}} \\
+\inputrows{tables/designs_mimic-breadth-v2.1.tex}
+\end{longtable}
+}

@@ -69,6 +69,36 @@ We organize the notation into the object being emulated, the data, and the pipel
   \end{equation}
 \end{itemize}
 
+\subsection{How Each Element of the Target Trial Is Emulated}\label{sec:tte-map}
+
+Every trial passes through the same mapping from the target trial protocol~\citep{hernan2016,hernan2022} to the OMOP database (Table~\ref{tab:tte-map}). Each element has an agent that specifies it and a check that tests it before any estimate exists. Table~\ref{tab:tte-trials} (\S\ref{sec:eval-trials}) gives each trial's values.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
+\caption{\textbf{From the target trial protocol to the emulation,} element by element. Audit checks A-a to A-j are listed in Table~\ref{tab:audit}.}\label{tab:tte-map}\\
+\toprule
+Element & How it is emulated in OMOP & Specified by & Checked by \\
+\midrule
+\endfirsthead
+\toprule
+Element & How it is emulated in OMOP & Specified by & Checked by \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Eligibility & Criteria as atoms (concept, value, time window) $\rightarrow$ reviewed concept sets $\rightarrow$ one true/false column per criterion, using records up to time zero only & Trialist; Informatician (vocabulary, compiler, attrition) & Time-zero guard; A-b look-ahead; A-j reviewed concept sets; an uncompiled inclusion criterion turns the gate amber \\
+Treatment strategies & Arms with component concept sets; a strategy is started within the grace period; prior users excluded & Trialist; Repair & A-d treatment and comparator arms; A-f new users \\
+Assignment & Emulated randomization: adjustment for baseline confounders measured before time zero (weighting or matching) & Clinician (confounders, balance advice); Statistician & A-h confounders before treatment; balance (SMD) and positivity check \\
+Time zero & Eligibility met, strategy assigned and follow-up started at one anchor event; in the autonomous arm the anchor is set by a fixed rule & Trialist or rule; Repair & A-a immortal time; A-c time zero after treatment start \\
+Grace period & Clone--censor--weighting when the trial allows an initiation window & Trialist; Statistician & A-i grace period \\
+Follow-up & From time zero to the horizon, death, end of data or loss to follow-up; death is never censored for a mortality outcome & Informatician (compiler) & A-e outcome horizon; A-g death not censored \\
+Outcome & The primary outcome's concept set (or death) within the horizon & Trialist; Informatician & A-j; the gate's protocol-concept check \\
+Causal contrast and estimand & Observational analogue of intention to treat by default; the trial's own measure (HR, RR, OR or RD) & Trialist; Statistician & Pre-registered in SCORING.md \\
+Analysis plan & A fixed menu: weighting, matching, adjusted Cox; bootstrap intervals; pre-registered sensitivity analyses (weights, overlap, multiple imputation, positivity) & Statistician & Recovery on synthetic data; identical replicates \\
+Data support & Can this database emulate this protocol? Data quality, concepts, compiled criteria, feasibility, sample size (S8), missing values & Data Support Gate & Green, amber or red, decided before any estimate \\
+\end{longtable}
+}
+
 \subsection{Design Principles}\label{sec:principles}
 
 \textbf{LLMs only where the problem is language.} LLMs parse criteria, propose confounders and surrogates, and give result-blind balance advice. They never:

@@ -9,31 +9,27 @@ This section describes the components that reason or orchestrate:
 Table~\ref{tab:agents} summarizes every component of the framework, including the tools of Section~\ref{sec:tools}, with its role, what is done by an LLM, and why it was built.
 
 {\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
-\caption{\textbf{Agents and components of \sys.}}\label{tab:agents}\\
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
+\caption{\textbf{The eleven agents and components of \sys,} one row each. Only the Trialist and the Clinician call the language model (one local model, qwen3:32b); every other component is fixed rules or deterministic code.}\label{tab:agents}\\
 \toprule
-Component & Role & LLM vs deterministic & Why it was built \\
+Agent & Role(s) & LLM or deterministic & Why it was built \\
 \midrule
 \endfirsthead
 \toprule
-Component & Role & LLM vs deterministic & Why it was built \\
+Agent & Role(s) & LLM or deterministic & Why it was built \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
 Supervisor & Routes every step; records each route and its reason; enforces loop caps; stops with a reason & Deterministic policy & An LLM router is not reproducible and could skip checks \\
-Trialist & Registration $\rightarrow$ draft protocol: criteria as atoms, treatment components, time-zero proposal & LLM with a JSON schema; registry fields, normalization and grounding checks are deterministic & Protocols are free text; downstream steps need a typed object \\
-Clinician (confounders) & Protocol and literature $\rightarrow$ baseline confounders with cited passages & LLM, one call; retrieval and all checks deterministic & Drafts named almost no confounders \\
-Clinician (surrogates) & Stand-in for a concept the vocabulary cannot map, with its limitation & LLM names it; concept IDs only from the vocabulary & Unmappable concepts would otherwise narrow the design silently \\
-Clinician (balance advice) & Keep, drop or replace confounders that stay imbalanced or missing & LLM; sees SMDs, missing shares and positivity only & Improves the confounder set without access to outcomes \\
-Repair agent & Fixes recurring draft errors by recorded rules; flags what it cannot decide & Fixed rules; no LLM, no data & Hand fixes must become checkable rules before autonomy \\
-Concordance agent & Agreement with the published trial by pre-registered metrics & Deterministic & Agreement must never come from judgment after seeing a result \\
-Informatician (vocabulary) & Protocol term $\rightarrow$ standard concept candidates and proposed sets & Deterministic search & Concept identifiers recalled by an LLM can be wrong \\
-Informatician (compiler) & Protocol $\rightarrow$ cohort SQL and analysis frame & Deterministic & Removes the error modes of generated SQL; enforces the time-zero guard \\
-Informatician (attrition) & Persons $\rightarrow$ eligible, criterion by criterion; pooled events & Deterministic; small counts suppressed & Feasibility without splitting outcomes by arm \\
+Trialist & Registration $\rightarrow$ draft protocol: criteria as atoms, treatment components, time-zero proposal & LLM with a JSON schema; normalization and grounding checks deterministic & Protocols are free text; downstream steps need a typed object \\
+Clinician & Three roles: (1)~baseline confounders from the protocol and a result-blind literature, with cited passages; (2)~a stand-in (surrogate) for a concept the vocabulary cannot map, with its limitation; (3)~balance advice: keep, drop or replace confounders that stay imbalanced or missing & LLM; retrieval and checks deterministic; concept IDs only from the vocabulary; balance advice sees SMDs, missing shares and positivity only, never an outcome & Drafts named almost no confounders; unmappable concepts would otherwise narrow the design silently \\
+Repair & Fixes recurring draft errors by recorded rules; flags what it cannot decide & Fixed rules; no LLM, no data & Hand fixes must become checkable rules before autonomy \\
+Informatician & Three roles: (1)~vocabulary search: protocol term $\rightarrow$ standard concept candidates and proposed sets; (2)~compiler: protocol $\rightarrow$ cohort SQL and analysis frame, with the time-zero guard; (3)~attrition: persons $\rightarrow$ eligible, criterion by criterion, with pooled events & Deterministic; small counts suppressed & Concept identifiers recalled by an LLM can be wrong; removes the error modes of generated SQL; feasibility without splitting outcomes by arm \\
 Protocol Auditor & Ten design checks; a failure returns to design review & Deterministic & Catches the known emulation errors before an estimate exists \\
-Data Support Gate & Can this database support this protocol? & Deterministic; aggregates only & Decides feasibility before estimation, on any OMOP database \\
-Statistician & Analysis frame $\rightarrow$ estimates and diagnostics from a fixed menu & Deterministic & Identical numbers whatever the model; correct grace-period handling \\
+Data Support Gate & Can this database support this protocol? Green, amber or red & Deterministic; aggregates only & Decides feasibility before estimation, on any OMOP database \\
+Statistician & Analysis frame $\rightarrow$ balance check, estimates and pre-registered sensitivity analyses from a fixed menu & Deterministic & Identical numbers whatever the model; correct grace-period handling \\
+Concordance & Agreement with the published trial by pre-registered metrics, opened only at the end & Deterministic & Agreement must never come from judgment after seeing a result \\
 Rule books & Answer reviews by rule; flag items for a person & Fixed rules, versioned & Procedural skills that are inspectable and testable \\
 Reporter & Report of every decision, who made it, and the results & Deterministic & Traceability; no automatic review mistaken for a clinician's \\
 \end{longtable}
