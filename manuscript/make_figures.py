@@ -1,0 +1,486 @@
+"""Draw the manuscript's result figures from eval/results (no patient data).
+
+Run from the repository root:  .venv/Scripts/python.exe manuscript/make_figures.py
+Writes PDF (for LaTeX) and PNG (for a quick look) to manuscript/latex/figures/.
+
+Numbers come from the scored result files. Where a value exists only in a
+Markdown table (held-out set, SUP-ICU sensitivity, fault injection, kappa,
+reference agreement), it is copied here with the file it came from.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.ticker import NullFormatter  # noqa: E402
+
+from agentic_tte.agents.concordance import clopper_pearson  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "eval" / "results"
+OUT = ROOT / "manuscript" / "latex" / "figures"
+
+# Reference palette, fixed order (dataviz skill, references/palette.md).
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET = (
+    "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2")
+INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "font.size": 8,
+    "axes.edgecolor": INK2,
+    "axes.labelcolor": INK,
+    "axes.linewidth": 0.6,
+    "xtick.color": INK2,
+    "ytick.color": INK2,
+    "xtick.labelcolor": INK,
+    "ytick.labelcolor": INK,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "legend.frameon": False,
+    "pdf.fonttype": 42,
+})
+
+
+def save(fig, name):
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"{name}.{ext}", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", name)
+
+
+def panel_tag(ax, tag):
+    ax.text(-0.02, 1.04, tag, transform=ax.transAxes, fontsize=10,
+            fontweight="bold", ha="right", va="bottom", color=INK)
+
+
+# ---------------------------------------------------------------- agreement
+def core_rows():
+    """Scored core trials from both arms; shared estimates shown once."""
+    rows = {}
+    for arm, f in (("autonomous", "e5_agreement_mimic-autonomous-2.json"),
+                   ("rule book", "e5_agreement_mimic-secondary.json")):
+        d = json.loads((RES / f).read_text(encoding="utf-8"))
+        for t in d["Core set (primary agreement set)"]["trials"]:
+            if t["theta_e"] is None:
+                continue
+            key = (t["trial"], round(t["theta_e"], 6))
+            if key in rows:
+                rows[key]["arm"] = "both arms"
+                continue
+            ratio = t["kind"] != "RD"
+            f_ = math.exp if ratio else (lambda x: x)
+            ce = (f_(t["theta_e"]), f_(t["theta_e"] - 1.96 * t["se_e"]),
+                  f_(t["theta_e"] + 1.96 * t["se_e"]))
+            cr = (f_(t["theta_r"]), f_(t["theta_r"] - 1.96 * t["se_r"]),
+                  f_(t["theta_r"] + 1.96 * t["se_r"]))
+            rows[key] = dict(trial=t["trial"], kind=t["kind"], arm=arm,
+                             set="core", emu=ce, rct=cr,
+                             agree=t["standardized"])
+    return list(rows.values())
+
+
+# Held-out set: breadth_mimic-v1_vs_v2.md (RSI, BICARICU-2; the CA-fix rerun
+# gave the same estimates, eval/check_no_change.py) and
+# breadth_mimic-v1.1_v2.1_after-fixes.md (SUP-ICU); published values from
+# sections/trials.tex.
+HELD_OUT = [
+    dict(trial="RSI", kind="RD", arm="CA, CA-fix", set="held-out",
+         emu=(-2.19, -11.8, 7.45), rct=(-0.8, -4.5, 2.9), agree=True),
+    dict(trial="BICARICU-2", kind="RD", arm="CA, CA-fix", set="held-out",
+         emu=(23.6, -3.01, 50.1), rct=(0.4, -7.2, 8.0), agree=True),
+    dict(trial="SUP-ICU", kind="RR", arm="B-fix", set="held-out",
+         emu=(1.57, 0.88, 2.80), rct=(1.02, 0.91, 1.13), agree=True),
+    dict(trial="SUP-ICU", kind="RR", arm="CA-fix", set="held-out",
+         emu=(1.40, 1.25, 1.56), rct=(1.02, 0.91, 1.13), agree=False),
+]
+
+
+def fig_forest():
+    rows = core_rows() + HELD_OUT
+    ratio = [r for r in rows if r["kind"] != "RD"]
+    rd = [r for r in rows if r["kind"] == "RD"]
+    fig, axes = plt.subplots(
+        2, 1, figsize=(7.0, 4.6),
+        gridspec_kw={"height_ratios": [len(ratio), len(rd)], "hspace": 0.45})
+    for ax, group, log, tag, xlabel in (
+            (axes[0], ratio, True, "a", "Ratio (HR, RR or OR), log scale"),
+            (axes[1], rd, False, "b", "Risk difference (percentage points)")):
+        n = len(group)
+        for i, r in enumerate(group):
+            y = n - 1 - i
+            for (est, lo, hi), dy, color, mk in ((r["emu"], 0.15, BLUE, "o"),
+                                                 (r["rct"], -0.15, INK, "s")):
+                ax.plot([lo, hi], [y + dy, y + dy], color=color, lw=1.4,
+                        solid_capstyle="round")
+                ax.plot(est, y + dy, mk, color=color, ms=4.5, mec="white",
+                        mew=0.8, zorder=3)
+            label = f"{r['trial']} ({r['kind']})"
+            sub = f"{r['set']}, {r['arm']}"
+            ax.text(-0.02, y + 0.12, label, transform=ax.get_yaxis_transform(),
+                    ha="right", va="center", color=INK, fontsize=8)
+            ax.text(-0.02, y - 0.22, sub, transform=ax.get_yaxis_transform(),
+                    ha="right", va="center", color=INK2, fontsize=6.5)
+            ax.text(1.02, y, "agrees" if r["agree"] else "differs",
+                    transform=ax.get_yaxis_transform(), ha="left",
+                    va="center", fontsize=7.5,
+                    color=INK if r["agree"] else INK2,
+                    fontweight="bold" if r["agree"] else "normal")
+        ax.axvline(1 if log else 0, color=INK2, lw=0.6, ls=(0, (3, 3)))
+        if log:
+            ax.set_xscale("log")
+            ax.xaxis.set_minor_formatter(NullFormatter())
+            ax.set_xticks([0.25, 0.5, 1, 2, 4, 8])
+            ax.set_xticklabels(["0.25", "0.5", "1", "2", "4", "8"])
+            ax.set_xlim(0.2, 12)
+        ax.set_ylim(-0.6, n - 0.4)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.grid(axis="x", color=GRID, lw=0.5)
+        ax.set_axisbelow(True)
+        ax.set_xlabel(xlabel)
+        ax.text(1.02, n - 0.35, "Std. diff.", transform=ax.get_yaxis_transform(),
+                ha="left", va="bottom", fontsize=7, color=INK2)
+        panel_tag(ax, tag)
+    axes[0].legend(
+        handles=[plt.Line2D([], [], color=BLUE, marker="o", lw=1.4, ms=4.5,
+                            label="Emulation (95% CI)"),
+                 plt.Line2D([], [], color=INK, marker="s", lw=1.4, ms=4.5,
+                            label="Published RCT (95% CI)")],
+        loc="lower left", bbox_to_anchor=(0, 1.02), ncol=2, fontsize=7.5)
+    save(fig, "fig_forest")
+
+
+# ---------------------------------------------------------------- stage grid
+OUTCOME = {  # code: (label, colour)
+    "E": ("Estimate", BLUE),
+    "F": ("No analysis frame", ORANGE),
+    "S": ("Below S8", AQUA),
+    "R": ("Red gate", YELLOW),
+    "A": ("Stopped by audit", MAGENTA),
+    "V": ("Stopped at review", GREEN),
+    "C": ("Software crash", VIOLET),
+}
+CELL_TEXT = {"E": "Est.", "F": "No frame", "S": "S8", "R": "Red",
+             "A": "Audit", "V": "Review", "C": "Crash"}
+
+# Ledgers: ledger_mimic-autonomous-2, ledger_mimic-secondary (core);
+# breadth_mimic-v1_vs_v2.md and breadth_mimic-v1.1_v2.1_after-fixes.md.
+CORE = [  # trial, emulable label, autonomous, rule book
+    ("ACURASYS", False, "E", "V"), ("CRISTAL", False, "F", "E"),
+    ("APROCCHSS", None, "S", "S"), ("CHEST", False, "R", "R"),
+    ("ADRENAL", True, "E", "E"), ("HYDRAREA", False, "F", "F"),
+    ("BICAR-ICU", False, "F", "F"), ("CAPE COD", False, "E", "E"),
+    ("STARRT-AKI", False, "E", "E"), ("EvK", True, "E", "E"),
+    ("ECLS-SHOCK", False, "F", "S"), ("LOVIT", False, "F", "F"),
+]
+HELD = [  # trial, emulable label, B, CA, B-fix, CA-fix
+    ("SUP-ICU", False, "C", "C", "E", "E"),
+    ("RSI", True, "E", "E", "E*", "E"),
+    ("SOAP II", True, "A", "A", "A", "A"),
+    ("VIOLET", False, "F", "F", "F", "F"),
+    ("ROSE", None, "S", "S", "S", "S"),
+    ("BICARICU-2", False, "C", "E", "A", "E"),
+    ("NCT03872011", False, "A", "A", "A", "A"),
+    ("CATS", None, "S", "S", "S", "S"),
+    ("DESIRE", False, "A", "A", "A", "A"),
+    ("Tongyoo", False, "R", "R", "R", "R"),
+]
+
+
+def draw_grid(ax, rows, cols, tag, title):
+    n = len(rows)
+    for i, row in enumerate(rows):
+        y = n - 1 - i
+        name, label, *cells = row
+        lab = {True: "emulable", False: "not emulable", None: "below S8"}[label]
+        ax.text(-0.1, y, name, ha="right", va="center", fontsize=8, color=INK)
+        ax.text(len(cols) + 0.05, y, lab, ha="left", va="center", fontsize=7,
+                color=INK if label else INK2,
+                fontweight="bold" if label else "normal")
+        for j, c in enumerate(cells):
+            code = c.rstrip("*")
+            ax.add_patch(plt.Rectangle((j + 0.04, y - 0.44), 0.92, 0.88,
+                                       color=OUTCOME[code][1], lw=0))
+            txt = CELL_TEXT[code] + ("†" if c.endswith("*") else "")
+            ax.text(j + 0.5, y, txt, ha="center", va="center", fontsize=7,
+                    color="white" if code in "EVC" else INK,
+                    fontweight="bold" if code == "E" else "normal")
+    for j, c in enumerate(cols):
+        ax.text(j + 0.5, n - 0.3, c, ha="center", va="bottom", fontsize=7.5,
+                color=INK)
+    ax.text(len(cols) + 0.05, n - 0.3, "Clinician label", ha="left",
+            va="bottom", fontsize=7, color=INK2)
+    ax.set_xlim(-0.05, len(cols) + 1.6)
+    ax.set_ylim(-0.6, n + 1.3)
+    ax.axis("off")
+    ax.text(-0.1, n + 0.75, tag, ha="right", va="bottom", fontsize=10,
+            fontweight="bold", color=INK)
+    ax.text(0, n + 0.75, title, ha="left", va="bottom", fontsize=8.5,
+            color=INK)
+
+
+def fig_stages():
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.7),
+                               gridspec_kw={"width_ratios": [2.6, 3.8],
+                                            "wspace": 0.55})
+    draw_grid(a, CORE, ["Autonomous", "Rule book"], "a",
+              "Core set (development, 12 trials)")
+    draw_grid(b, HELD, ["B", "CA", "B-fix", "CA-fix"], "b",
+              "Held-out set (10 trials)")
+    fig.legend(handles=[Patch(color=c, label=l) for l, c in OUTCOME.values()],
+               loc="lower center", ncol=7, fontsize=7, handlelength=1.2,
+               bbox_to_anchor=(0.5, -0.04))
+    fig.text(0.5, -0.09, "† analysed, but no risk measure, so it counts "
+             "as a failure.", ha="center", fontsize=6.5, color=INK2)
+    save(fig, "fig_stages")
+
+
+# ---------------------------------------------------------------- decisions
+DECISIONS = [  # run, set, sensitivity (k, n), specificity (k, n)
+    ("B", "held-out", (1, 2), (6, 6)),
+    ("CA", "held-out", (1, 2), (5, 6)),
+    ("B-fix", "held-out", (1, 2), (5, 6)),
+    ("CA-fix", "held-out", (1, 2), (4, 6)),
+    ("Autonomous", "core", (2, 2), (6, 9)),
+    ("Rule book", "core", (2, 2), (5, 8)),
+]
+
+
+def fig_decisions():
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.5), sharey=True,
+                             gridspec_kw={"wspace": 0.12})
+    n = len(DECISIONS)
+    for ax, idx, title, tag in ((axes[0], 2, "Sensitivity: emulated when "
+                                 "emulable", "a"),
+                                (axes[1], 3, "Specificity: refused when not "
+                                 "emulable", "b")):
+        for i, row in enumerate(DECISIONS):
+            y = n - 1 - i
+            k, m = row[idx]
+            lo, hi = clopper_pearson(k, m)
+            color = BLUE if row[1] == "held-out" else ORANGE
+            ax.plot([lo * 100, hi * 100], [y, y], color=color, lw=1.6,
+                    solid_capstyle="round")
+            ax.plot(k / m * 100, y, "o", color=color, ms=5, mec="white",
+                    mew=0.8, zorder=3)
+            ax.text(103, y, f"{k}/{m}", va="center", fontsize=7.5, color=INK)
+        ax.set_xlim(0, 112)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.set_xlabel("% (exact 95% CI)")
+        ax.grid(axis="x", color=GRID, lw=0.5)
+        ax.set_axisbelow(True)
+        ax.set_title(title, loc="left", fontsize=8.5, color=INK)
+        panel_tag(ax, tag)
+    axes[0].set_yticks(range(n))
+    axes[0].set_yticklabels([r[0] for r in DECISIONS][::-1])
+    axes[0].tick_params(axis="y", length=0)
+    axes[0].spines["left"].set_visible(False)
+    axes[1].spines["left"].set_visible(False)
+    axes[1].tick_params(axis="y", length=0)
+    fig.legend(handles=[plt.Line2D([], [], color=BLUE, marker="o", lw=1.6,
+                                   label="Held-out set (test)"),
+                        plt.Line2D([], [], color=ORANGE, marker="o", lw=1.6,
+                                   label="Core set (development)")],
+               loc="lower center", ncol=2, fontsize=7.5,
+               bbox_to_anchor=(0.5, -0.2))
+    save(fig, "fig_decisions")
+
+
+# ---------------------------------------------------------------- SUP-ICU
+SUPICU = [  # analysis, (B-fix), (CA-fix); breadth_mimic-v1.1_v2.1_after-fixes
+    ("Primary", (1.57, 0.88, 2.80), (1.40, 1.25, 1.56)),
+    ("S-W untruncated", (1.26, 1.18, 1.34), (1.20, 1.13, 1.27)),
+    ("S-W per-arm truncation", (1.31, 1.24, 1.38), (1.26, 1.19, 1.33)),
+    ("S-W overlap weights", (1.25, 1.18, 1.32), (1.18, 1.13, 1.25)),
+    ("Multiple imputation", (2.10, 0.60, 7.29), (1.64, 0.62, 4.34)),
+]
+
+
+def fig_supicu():
+    fig, ax = plt.subplots(figsize=(5.2, 2.5))
+    n = len(SUPICU)
+    ax.axvspan(0.91, 1.13, color=GRID, lw=0)
+    ax.axvline(1.02, color=INK, lw=1.0)
+    ax.text(1.02, n - 0.25, "Published RCT: RR 1.02 (0.91–1.13)",
+            ha="center", va="bottom", fontsize=6.5, color=INK,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1))
+    for i, (name, b, ca) in enumerate(SUPICU):
+        y = n - 1 - i
+        for (est, lo, hi), dy, color in ((b, 0.14, BLUE), (ca, -0.14, ORANGE)):
+            ax.plot([lo, hi], [y + dy, y + dy], color=color, lw=1.4,
+                    solid_capstyle="round")
+            ax.plot(est, y + dy, "o", color=color, ms=4.5, mec="white",
+                    mew=0.8, zorder=3)
+    ax.set_xscale("log")
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xticks([0.5, 1, 2, 4, 8])
+    ax.set_xticklabels(["0.5", "1", "2", "4", "8"])
+    ax.set_xlim(0.45, 9)
+    ax.set_yticks(range(n))
+    ax.set_yticklabels([s[0] for s in SUPICU][::-1])
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(-0.6, n + 0.4)
+    ax.set_xlabel("Risk ratio, 90-day death (log scale)")
+    ax.legend(handles=[plt.Line2D([], [], color=BLUE, marker="o", lw=1.4,
+                                  label="B-fix"),
+                       plt.Line2D([], [], color=ORANGE, marker="o", lw=1.4,
+                                  label="CA-fix")],
+              loc="upper right", fontsize=7.5)
+    save(fig, "fig_supicu_sensitivity")
+
+
+# ---------------------------------------------------------------- validity
+def fig_validity():
+    rec = json.loads((RES / "phase1_recovery.json").read_text(encoding="utf-8"))
+    methods = [  # key, label, truth key
+        ("unadjusted", "Unadjusted", "true_marginal_hr"),
+        ("iptw", "IPTW", "true_marginal_hr"),
+        ("psm", "Matching", "true_marginal_hr_matched"),
+        ("adjusted_cox", "Adjusted Cox", "planted_conditional_hr"),
+    ]
+    fig = plt.figure(figsize=(7.2, 5.6))
+    outer = fig.add_gridspec(2, 1, height_ratios=[1, 1.1], hspace=0.6)
+    gs = outer[0].subgridspec(1, 4, wspace=0.35)
+    low = outer[1].subgridspec(1, 2, wspace=0.95, width_ratios=[1, 1])
+    for j, p in enumerate(rec["point"]):
+        ax = fig.add_subplot(gs[0, j])
+        m = len(methods)
+        for i, (key, label, tkey) in enumerate(methods):
+            y = m - 1 - i
+            e = p[key]
+            color = INK2 if key == "unadjusted" else BLUE
+            ax.plot([e["lower"], e["upper"]], [y, y], color=color, lw=1.4,
+                    solid_capstyle="round")
+            ax.plot(e["hr"], y, "o", color=color, ms=4, mec="white", mew=0.7,
+                    zorder=3)
+            ax.plot(p[tkey], y, "|", color=ORANGE, ms=11, mew=2, zorder=4)
+        ax.set_yticks(range(m))
+        ax.set_yticklabels([x[1] for x in methods][::-1] if j == 0 else [])
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.set_ylim(-0.6, m - 0.4)
+        ax.grid(axis="x", color=GRID, lw=0.5)
+        ax.set_axisbelow(True)
+        ax.set_title(f"Planted HR {p['planted_conditional_hr']:g}",
+                     fontsize=8, color=INK)
+        ax.tick_params(axis="x", labelsize=7)
+        if j == 0:
+            panel_tag(ax, "a")
+    fig.text(0.55, 0.535, "Estimated HR (95% CI); orange tick: the truth in "
+             "the population each method estimates", ha="center", fontsize=7,
+             color=INK2)
+
+    # b: kappa against mimic-code (e2a_mimic_code.md)
+    ax = fig.add_subplot(low[0, 0])
+    kappa = [("Age 65 or over", 0.976), ("Creatinine, threshold 2", 1.0),
+             ("Lactate, threshold 2", 0.82),
+             ("Invasive ventilation, day 1", 0.715),
+             ("Norepinephrine, day 1", 0.95)]
+    for i, (name, k) in enumerate(kappa):
+        y = len(kappa) - 1 - i
+        ax.barh(y, k, height=0.55, color=BLUE)
+        ax.text(k + 0.01, y, f"{k:.2f}", va="center", fontsize=7.5, color=INK)
+    ax.set_yticks(range(len(kappa)))
+    ax.set_yticklabels([k[0] for k in kappa][::-1])
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(0, 1.15)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xlabel("Cohen's κ vs mimic-code (about 65,000 patients)")
+    ax.grid(axis="x", color=GRID, lw=0.5)
+    ax.set_axisbelow(True)
+    panel_tag(ax, "b")
+
+    # c: fault injection (fault_injection_synthetic.md)
+    ax = fig.add_subplot(low[0, 1])
+    faults = [("Immortal time", -0.173), ("Look-ahead", 0.036),
+              ("Time zero late", None), ("Arms swapped", None),
+              ("Horizon changed", 0.036), ("Prevalent users", 0.036),
+              ("Death censored", 0.036), ("Treatment as confounder", 0.036),
+              ("Grace removed", -0.173), ("Wrong concept set", None)]
+    for i, (name, bias) in enumerate(faults):
+        y = len(faults) - 1 - i
+        if bias is None:
+            ax.text(0, y, "no estimate", ha="center", va="center",
+                    fontsize=6.5, color=INK2, style="italic", zorder=5,
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+        else:
+            ax.plot([0, bias], [y, y], color=BLUE, lw=1.4)
+            ax.plot(bias, y, "o", color=BLUE, ms=4, mec="white", mew=0.7)
+    ax.axvline(0, color=INK2, lw=0.6)
+    ax.set_yticks(range(len(faults)))
+    ax.set_yticklabels([f[0] for f in faults][::-1])
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(-0.25, 0.25)
+    ax.set_ylim(-0.8, len(faults) - 0.4)
+    ax.set_xlabel("Bias if not caught (log HR)")
+    ax.set_title("Caught by the audit: 10 of 10", loc="left", fontsize=8,
+                 color=INK)
+    panel_tag(ax, "c")
+    save(fig, "fig_validity")
+
+
+# ---------------------------------------------------------------- reference
+def fig_reference():
+    props = [  # e3_reference_agreement.md
+        ("Arms kept", 12, 12), ("Comparator", 12, 12),
+        ("Outcome horizon", 12, 12), ("Causal contrast", 12, 12),
+        ("Estimand", 12, 12), ("Outcome end event", 11, 12),
+        ("Grace period", 5, 12),
+        ("Criterion category\n(per criterion)", 183, 188),
+    ]
+    f1 = [("Treatment components, lenient", 82), ("Confounders, lenient", 71),
+          ("Concepts, lenient names", 67), ("Concepts, name + domain", 44),
+          ("Concepts, as compiled", 33), ("Concepts, strict", 2)]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.9),
+                               gridspec_kw={"wspace": 0.85})
+    for i, (name, k, n) in enumerate(props):
+        y = len(props) - 1 - i
+        lo, hi = clopper_pearson(k, n)
+        a.plot([lo * 100, hi * 100], [y, y], color=BLUE, lw=1.6,
+               solid_capstyle="round")
+        a.plot(k / n * 100, y, "o", color=BLUE, ms=5, mec="white", mew=0.8,
+               zorder=3)
+        a.text(104, y, f"{k}/{n}", va="center", fontsize=7.5, color=INK)
+    a.set_yticks(range(len(props)))
+    a.set_yticklabels([p[0] for p in props][::-1])
+    a.set_xlim(0, 115)
+    a.set_xlabel("Same as the reference protocol, % (exact 95% CI)")
+    a.set_title("Design elements, 12 core trials", loc="left", fontsize=8.5)
+    for i, (name, v) in enumerate(f1):
+        y = len(f1) - 1 - i
+        b.barh(y, v, height=0.55, color=BLUE)
+        b.text(v + 1.5, y, f"{v}%", va="center", fontsize=7.5, color=INK)
+    b.set_yticks(range(len(f1)))
+    b.set_yticklabels([x[0] for x in f1][::-1])
+    b.set_xlim(0, 100)
+    b.set_xlabel("F1 against the reference, %")
+    b.set_title("Matched items", loc="left", fontsize=8.5)
+    for ax, tag in ((a, "a"), (b, "b")):
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.grid(axis="x", color=GRID, lw=0.5)
+        ax.set_axisbelow(True)
+        panel_tag(ax, tag)
+    save(fig, "fig_reference")
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig_forest()
+    fig_stages()
+    fig_decisions()
+    fig_supicu()
+    fig_validity()
+    fig_reference()

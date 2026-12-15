@@ -126,7 +126,7 @@ We trace two held-out trials through the pipeline. Both ran under the same froze
 
 \textbf{An emulated trial.} RSI compared ketamine with etomidate for rapid-sequence intubation. The clinician labelled it emulable. % breadth_mimic-v1_vs_v2.md
 \begin{itemize}[nosep]
-  \item \textbf{Path:} under the confounding-adjusted pipeline the protocol compiled, passed the audit and the gate, and was analysed. \ledger{criteria compiled, gate checks}
+  \item \textbf{Path:} under the confounding-adjusted pipeline the protocol compiled, passed the audit and the gate, and was analysed. Two eligibility criteria compiled, nine did not and two were not emulable in MIMIC-IV. The gate was amber (data quality, protocol concepts, compiled criteria, feasibility), and each limitation is stated in the report. % ledger_mimic-breadth-v2.md
   \item \textbf{Result:} the risk difference was $-2.19$ points ($-11.8$ to $7.45$) against the trial's $-0.8$ ($-4.5$ to $2.9$). It agrees on all four measures, and again under multiple imputation.
   \item \textbf{Under the baseline pipeline:} the same trial was analysed but produced no risk measure, so it counts as a failure.
 \end{itemize}

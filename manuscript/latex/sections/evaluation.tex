@@ -104,6 +104,20 @@ Invasive ventilation within 24 h & 0.72 \\
   \item \textbf{Disclosure.} The Clinician was developed after the reference lists were seen.
 \end{itemize}
 
+Figure~\ref{fig:validity} shows the component checks and Figure~\ref{fig:reference} the drafted protocols against the reference protocols.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_validity}
+\caption{\textbf{Component checks with a known answer.} (a)~Synthetic recovery (6{,}000 patients): each adjusted method recovers the truth in the population it estimates (orange tick: marginal truth for IPTW and matching, the planted conditional HR for adjusted Cox); the unadjusted estimate shows the planted confounding. (b)~Compiled criteria against validated MIMIC-IV definitions (mimic-code). (c)~The ten injected design faults: all were caught by the Protocol Auditor; the bars show the bias each would have caused if missed. Three faults left no estimate at all.}\label{fig:validity}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_reference}
+\caption{\textbf{Drafted protocols against the reference protocols} (12 core trials). (a)~Design elements, with exact 95\% intervals; grace period is the weak element. (b)~F1 of matched items, from strict to lenient matching. Concept matching is the hardest step, which is why concepts go through review before compilation.}\label{fig:reference}
+\end{figure}
+
 \subsection{Holistic Utility}\label{sec:eval-utility}
 
 \textbf{Decision accuracy.} Of the 8 held-out trials that met S8, the clinician labelled 2 emulable and 6 not (Table~\ref{tab:cmp-versions}).
@@ -117,7 +131,17 @@ Invasive ventilation within 24 h & 0.72 \\
     \end{itemize}
   \item \textbf{Right by accident.} Two of the baseline pipeline's correct refusals were software crashes. They are counted, and fixed in the crash-fixed version (\S\ref{sec:eval-dynamics}).
 \end{itemize}
-\pending{decision scores on the 12 core trials (development, reported apart)}
+\textbf{Decision accuracy on the core trials (development set, reported apart).} The clinician labelled 2 of the 12 core trials emulable (ADRENAL, EvK). Trials below S8 are left out, as for the held-out set.
+\begin{itemize}[nosep]
+  \item \textbf{Sensitivity:} both arms emulated both emulable trials (2/2; 95\% CI 16--100\%).
+  \item \textbf{Specificity:} the autonomous arm refused 6/9 non-emulable trials (30--93\%), and the rule-book arm 5/8 (24--91\%).
+  \item \textbf{Wrong passes:} three in each arm.
+    \begin{itemize}[nosep]
+      \item Shared by both arms: CAPE COD and STARRT-AKI.
+      \item Arm-specific: ACURASYS (autonomous) and CRISTAL (rule book).
+    \end{itemize}
+\end{itemize}
+Each wrong pass reached an estimate that disagreed with the trial or agreed only through a wide interval. These rules were developed on this set, so these numbers are not a test of them. % ledger_mimic-autonomous-2.md, ledger_mimic-secondary.md
 
 \textbf{Agreement with published trials (secondary benchmark).} Agreement with an RCT is a benchmark, not truth: MIMIC-IV patients and practice differ from trial populations.
 \begin{itemize}[nosep]
@@ -140,9 +164,29 @@ Read together with the decisions, the agreement count mostly reflects which tria
 \end{itemize}
 With the fixes, agreement was 1/8 (B-fix) and 2/8 (CA-fix), and specificity 5/6 and 4/6, because both crashes had been correct refusals by accident. These numbers sit beside the primary results and do not replace them.
 
+Figure~\ref{fig:forest} shows every estimate against its trial, Figure~\ref{fig:supicu} the SUP-ICU sensitivity analyses, and Figure~\ref{fig:decisions} the decision accuracy for every run.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_forest}
+\caption{\textbf{Every emulated estimate against the published trial.} (a)~Ratio measures, log scale. (b)~Risk differences. Each pair is the emulation (circle) and the published RCT (square) with 95\% intervals; the right column gives standardized-difference agreement (SCORING R4). Estimates shared by both core arms are drawn once. Most estimates lean toward harm.}\label{fig:forest}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig_supicu_sensitivity}
+\caption{\textbf{SUP-ICU under the crash-fixed pipelines, primary and pre-registered sensitivity analyses.} The grey band is the trial's 95\% interval. Agreement under B-fix rests on a wide primary interval and is lost in three of four sensitivity analyses.}\label{fig:supicu}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_decisions}
+\caption{\textbf{Decision accuracy against the clinician labels,} with exact 95\% intervals. Held-out runs are the test; the core arms are development and are not a test of the rules. Trials below S8 are left out.}\label{fig:decisions}
+\end{figure}
+
 \subsection{Every Trial}\label{sec:eval-ledger}
 
-Tables~\ref{tab:core} and~\ref{tab:breadth} report every trial's path and why it stopped. \ledger{criteria compiled per trial, audit and gate details, review counts, Supervisor steps and LLM requests, from the trial ledger script}
+Tables~\ref{tab:core} and~\ref{tab:breadth} report every trial's path and why it stopped. The full ledgers give, for every run, the criteria compiled, not compiled and not emulable; the audit result; the gate's amber and red checks; and who decided each review. \pending{full ledgers as supplementary tables}
 
 \begin{table}[t]
 \centering\small
@@ -199,28 +243,37 @@ Table~\ref{tab:funnel} gives the stage each run reached.
 \begin{itemize}[nosep]
   \item \textbf{B and CA:} a crashed run (two under B, one under CA) left no result, so the ledger counts it at the design stage, wherever the crash happened.
   \item \textbf{B-fix and CA-fix:} every run was drafted, compiled and audited. The audit stopped four runs under B-fix and three under CA-fix. At the gate, three runs were blocked or excluded under S8, and one more passed with no analysis frame.
+  \item \textbf{Core, autonomous:} every run reached the gate. One was blocked (CHEST), one was below S8 (APROCCHSS) and five had no analysis frame, leaving 5 analysed.
+  \item \textbf{Core, rule book:} ACURASYS stopped at the concept review, before compilation. Of the other 11, five were analysed.
   \item \textbf{First core batch:} it is shown for completeness (\S\ref{sec:eval-dynamics}) and is in no count.
 \end{itemize}
-\ledger{both scored core arms}
 
 \begin{table}[t]
 \centering\small
-\caption{\textbf{Stage reached by each run} (trial ledger). Each number is the trials that reached at least that stage; the drop between rows is the trials that stopped there (Table~\ref{tab:breadth}). Held-out set: 10 trials per version. First core batch: 12 trials, blocked by the old missing-value rule and in no agreement or decision count.}\label{tab:funnel}
-\begin{tabular}{lccccc}
+\caption{\textbf{Stage reached by each run} (trial ledger). Each number is the trials that reached at least that stage; the drop between rows is the trials that stopped there (Table~\ref{tab:breadth}). Held-out set: 10 trials per version. Core set: 12 trials per arm, baseline pipeline. First core batch: blocked by the old missing-value rule and in no agreement or decision count.}\label{tab:funnel}
+\begin{tabular}{lccccccc}
 \toprule
- & \multicolumn{4}{c}{Held-out set} & First core batch \\
-\cmidrule(lr){2-5}
-Stage reached & B & CA & B-fix & CA-fix & (not scored) \\
+ & \multicolumn{4}{c}{Held-out set} & \multicolumn{2}{c}{Core set} & First core \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Stage reached & B & CA & B-fix & CA-fix & Auton. & Rule book & batch \\
 \midrule
-Design & 10 & 10 & 10 & 10 & 12 \\
-Compile & 8 & 9 & 10 & 10 & 12 \\
-Audit & 8 & 9 & 10 & 10 & 12 \\
-Gate & 5 & 6 & 6 & 7 & 12 \\
-Analysed & 1 & 2 & 2 & 3 & 0 \\
+Design & 10 & 10 & 10 & 10 & 12 & 12 & 12 \\
+Compile & 8 & 9 & 10 & 10 & 12 & 11 & 12 \\
+Audit & 8 & 9 & 10 & 10 & 12 & 11 & 12 \\
+Gate & 5 & 6 & 6 & 7 & 12 & 11 & 12 \\
+Analysed & 1 & 2 & 2 & 3 & 5 & 5 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 % ledger_mimic-breadth-v1/-v2/-v1.1/-v2.1.md, ledger_mimic-autonomous.md (runs/results on Hellbender)
+
+Figure~\ref{fig:stages} gives the same paths at a glance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_stages}
+\caption{\textbf{Where every trial stopped, in every run.} (a)~Core set, both review modes (development). (b)~Held-out set, four pipeline versions. Each cell is labelled, so colour is not needed to read it. The right column gives the clinician's label.}\label{fig:stages}
+\end{figure}
 
 \subsection{Why Each Trial Failed or Reached an Estimate}\label{sec:eval-why}
 
@@ -257,13 +310,21 @@ These trials leave the agreement set and are not counted as failures. The data a
 \end{itemize}
 The gate refused both before any cohort was built.
 
-\textbf{4. No analysis frame (expressibility).} The protocol compiled, but the compiler could not build the treatment or outcome:
+\textbf{4. No analysis frame.} The protocol compiled and passed the gate, but no analysis frame could be built. There are two kinds:
 \begin{itemize}[nosep]
-  \item HYDRAREA: a kidney-injury outcome with no concept in the data.
-  \item BICAR-ICU and LOVIT: composite outcomes, death or organ dysfunction, which the compiler cannot express.
-  \item VIOLET: vitamin D$_3$ has no approved concept set. It passed the gate, so the gate did not detect this.
-  \item CRISTAL and ECLS-SHOCK in the autonomous arm: \ledger{reasons from the core ledger}.
+  \item \textbf{A treatment with no approved concept set.} The fixed rule files these under expressibility.
+    \begin{itemize}[nosep]
+      \item VIOLET: vitamin D$_3$, in every version.
+      \item CRISTAL, autonomous arm: colloids. In the rule-book arm the investigator's flagged answer defined them, and the trial was analysed.
+      \item ECLS-SHOCK, autonomous arm: extracorporeal life support. In the rule-book arm it fell below S8.
+    \end{itemize}
+  \item \textbf{An outcome the data or the compiler cannot build.} The fixed rule files these under data limitation.
+    \begin{itemize}[nosep]
+      \item HYDRAREA: a contrast-associated kidney-injury outcome with no concept in the data.
+      \item BICAR-ICU and LOVIT: composite outcomes, death or organ dysfunction.
+    \end{itemize}
 \end{itemize}
+The gate passed all of these, so it did not detect them.
 These are the commonest refusals. They point to compiler extensions, not to model errors.
 
 \textbf{5. Stopped by the design audit.}
