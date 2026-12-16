@@ -90,6 +90,6 @@ The evaluation points to where the framework is weakest, and to open problems th
   \item MIMIC-IV is a single-centre ICU database with short follow-up, so many trial outcomes and comparators are not represented.
   \item The Trialist finds most concepts (relaxed F1 55\%) but often gets value and time details wrong (strict F1 27\% for qwen3:32b). Time and wording errors are absorbed by the compiler and concept search; wrong values and missed concepts are not (Table~\ref{tab:absorb}). The gold covers 10 trials and was adjudicated by an LLM first pass with an investigator check, not by a clinician. The two time-zero raters agreed poorly (weighted $\kappa$ 0.20) because the rating sheet allowed two readings of an acceptable alternative; the investigator settled the disagreements with one rule.
   \item The scored clinician labels come from one rater. A second clinician agreed on 13 of 22 trial verdicts ($\kappa$ 0.27), always judging more trials emulable, so whether a trial's population and time zero can be found in MIMIC-IV is itself a matter of judgment.
-  \item The reviews in the evaluated arms were automatic or rule-guided, not clinical; a clinician audit of a sample is pending.
+  \item The reviews in the evaluated arms were automatic or rule-guided, not clinical. The audit of a sample was AI-assisted, its two raters agreed poorly ($\kappa$ 0.14), and no clinician rated the decisions unaided.
   \item The Clinician agent was developed after its reference lists were seen.
 \end{enumerate}

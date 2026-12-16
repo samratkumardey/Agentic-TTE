@@ -1,0 +1,121 @@
+{
+  "auditors": [
+    {
+      "Name": "Hassan Raza",
+      "Role": "Dr.",
+      "Date": "2026-12-15"
+    },
+    {
+      "Name": "Dr. Adnan Qureshi",
+      "Role": "Clinical Trial & Target Trial Emulation Expert",
+      "Date": "2026-12-15"
+    }
+  ],
+  "by_sheet": {
+    "Design": {
+      "n": 66,
+      "auditor1": {
+        "appropriate": 38,
+        "questionable": 18,
+        "wrong": 10
+      },
+      "auditor2": {
+        "appropriate": 60,
+        "questionable": 6
+      },
+      "agree": 38,
+      "kappa": 0.06,
+      "combined": {
+        "appropriate": 36,
+        "questionable": 20,
+        "wrong": 10
+      }
+    },
+    "Criteria": {
+      "n": 108,
+      "auditor1": {
+        "wrong": 20,
+        "questionable": 46,
+        "appropriate": 42
+      },
+      "auditor2": {
+        "questionable": 20,
+        "appropriate": 86,
+        "wrong": 2
+      },
+      "agree": 52,
+      "kappa": 0.15,
+      "combined": {
+        "wrong": 20,
+        "questionable": 46,
+        "appropriate": 42
+      }
+    },
+    "Concepts": {
+      "n": 302,
+      "auditor1": {
+        "appropriate": 166,
+        "wrong": 30,
+        "questionable": 106
+      },
+      "auditor2": {
+        "appropriate": 276,
+        "questionable": 13,
+        "wrong": 13
+      },
+      "agree": 179,
+      "kappa": 0.15,
+      "combined": {
+        "appropriate": 166,
+        "wrong": 30,
+        "questionable": 106
+      }
+    },
+    "Flagged reviews": {
+      "n": 10,
+      "auditor1": {
+        "appropriate": 7,
+        "wrong": 2,
+        "questionable": 1
+      },
+      "auditor2": {
+        "appropriate": 10
+      },
+      "agree": 7,
+      "kappa": 0.0,
+      "combined": {
+        "appropriate": 7,
+        "wrong": 2,
+        "questionable": 1
+      }
+    }
+  },
+  "by_arm": {
+    "autonomous": {
+      "n": 238,
+      "combined": {
+        "appropriate": 121,
+        "questionable": 86,
+        "wrong": 31
+      }
+    },
+    "rule book": {
+      "n": 248,
+      "combined": {
+        "appropriate": 130,
+        "questionable": 87,
+        "wrong": 31
+      }
+    }
+  },
+  "all": {
+    "n": 486,
+    "agree": 276,
+    "kappa": 0.14,
+    "combined": {
+      "appropriate": 251,
+      "questionable": 173,
+      "wrong": 62
+    }
+  }
+}
