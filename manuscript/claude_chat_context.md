@@ -1,6 +1,6 @@
 # Agentic-TTE manuscript: context for a Claude chat
 
-*Upload this file together with `agentic-tte-overleaf.zip` (the full LaTeX project). Written 2026-12-15 from the repository at commit `52e81fe`.*
+*Upload this file together with `agentic-tte-overleaf.zip` (the full LaTeX project). Written 2026-12-15, updated 2026-12-16, from the repository at commit `fded55c`. The zip is 64 pages when compiled.*
 
 ---
 
@@ -70,6 +70,11 @@ You are helping Samrat Kumar Dey (SKD, University of Missouri) revise a research
 - Fig. 2 (`figures/fig2_structure.tex`, TikZ): the structure of the paper.
 - **Capabilities panel** (`figures/fig_capabilities.png/.pdf`, in Comparison, `fig:capabilities`): eight cards (gate, auditor, criteria to SQL, knowledge grounding, handling bias, feasibility and size, blinding and privacy, traceability), each with its evidence. The caption names what Agentic-TTE does not have (clinical notes, adverse events, subgroups, learning from human feedback), which EmulatRx covers.
 - **Concept map** (`figures/fig_concept_map.png/.pdf`, in Design Principles, `fig:conceptmap`): the typed protocol P at the centre, the LLM side (blue) and the data side (grey), the Supervisor and rule books above, and the outcomes (decision, estimate, trial ledger) below.
+- **Knowledge graph** (`figures/fig_knowledge_graph`, in Tools, `fig:kg`): the 10 gold-annotated trials linked to the concepts they share (criteria solid, arms dashed). **An illustration drawn from the gold annotation, not a component of the pipeline.** The pipeline uses the OMOP vocabulary graph ("Maps to", `concept_ancestor`); it does not build or reuse a graph across trials (named as future work). Never present a knowledge graph as a feature.
+- **Case-study figure** (`figures/fig_case_studies`, in Case Studies, `fig:cases`): three runs as columns of agent cards, condensed by hand from each run's report and the Supervisor's routes (not summarised by an LLM, unlike EmulatRx's Figure 5), with a risk-difference strip against the trial.
+- **Trial report** (`figures/fig_trial_report`, supplement, `fig:trialreport`): one-page graphical report for RSI under CA: specification, gate checks, attrition, balance check, ratio estimates, RD against the trial. Labelled auto-approved.
+- **Agent hand-offs** (`figures/fig_agent_flow`, supplement, `fig:agentflow`): Sankey diagrams of the Supervisor's recorded routes in the six scored runs (923 routes, none inferred). It compares pipeline versions and review modes on one model, not LLMs.
+- **Not added, by decision:** a clinical-notes figure like EmulatRx's Supplementary Figure 1. Notes are patient data, which never reach an LLM here, and the capability was never built; it is named as absent in the capabilities caption.
 
 ## 4. Names used in the paper
 
@@ -146,6 +151,14 @@ You are helping Samrat Kumar Dey (SKD, University of Missouri) revise a research
 - **Model choice** (Benchmark subsection, "Models"): qwen3:32b was fixed as the MIMIC-IV model in the pre-registration, before the gold existed and before any estimate, on completion and run time. It drafted 20/20 pilot protocols while gpt-oss:20b timed out on 9, and took 22 minutes against 92 in the final run. The gold later showed gpt-oss:20b extracts details better (strict F1 43% vs 27%). The model was not switched after seeing scores, because that would bias the comparison and the frozen results cannot be rerun. The Trialist is a configuration setting.
 - **Eligibility** (Evaluation notes, "Why eligibility scores low"): a trial counts as correct only if at least 90% of its criteria are fully right, and a criterion is fully right only if every concept matches on name, domain, value and time. The bar was fixed before scoring. It is strict because the compiler runs exactly what is written. Some misses do not change the cohort: an added "at time zero" compiles to the same query as no time. Wrong or missing values do change it. Never loosen the primary definition; a new measure could only be exploratory and labelled as added after the results.
 
+### The three case studies (Overview, `sec:examples`, Figure `fig:cases`)
+All held-out, automatic runs (no person reviewed them); every number is from the run's `report.md`.
+- **Case 1, RSI under CA: reaches the endpoint and agrees.** Ketamine vs etomidate. 4 of 15 criteria compiled; audit passed; gate amber (319 vs 150 patients, 105 pooled deaths); the balance loop sent the design back once. Statistician: IPTW (active comparator), multiple imputation, Crump trimming (362 of 469 analysed), largest weighted SMD 0.08; HR 0.95 (0.57–1.57), RR 0.92, OR 0.89, RD −2.2 points (−11.8 to 7.5) vs trial −0.8 (−4.5 to 2.9); E-value 1.24. Agrees on all four measures and under multiple imputation. Noted openly: PH test p = 0.03 (the HR is an average; agreement is scored on the RD); the pre-analysis balance check used complete cases (40 of 469); 200 bootstrap resamples per imputation (item 39's setting, disclosed). Under B the same trial gave no risk measure (a failure).
+- **Case 2, BICARICU-2 under B-fix: a correct refusal.** The Auditor failed A-c (6% had bicarbonate in the 7 days before time zero); the run stopped with no estimate. **Caveat found in the logs:** the name rule mapped "pH" to a phosphate measurement, and time zero waited for that criterion, which likely contributed to the failure. The refusal is correct but partly rests on a concept error.
+- **Case 3, BICARICU-2 under CA: a wrong pass.** pH unmapped, so 5 criteria compiled (pH, PaCO2, AKI stage, SOFA not applied). Clone-censor-weight (1-day grace), multiple imputation, trimming (548 of 1,024); residual imbalance flagged (SMD 0.104). HR 1.91 (1.10–3.31); RD +23.6 (−3.0 to 50.1) vs trial 0.4 (−7.2 to 8.0): agrees only through the wide interval; 3 of 4 sensitivity analyses lose it. Likely confounding by indication, since the severity criteria did not compile.
+
+**Why no PSM or doubly robust estimator** (paragraph before the cases): a fixed, frozen menu picks the method from the design: IPTW (stabilised weights) for an active comparator, clone-censor-weight for initiation vs none. PSM is in the menu but used only if the protocol asks (none did; it estimates the ATT and drops unmatched patients). A doubly robust estimator was planned but never built and validated before the freeze. Overlap weights (ATO) and truncated weights ran as pre-registered sensitivity analyses. Choosing a method after seeing agreement would be tuning on the answer. Never report PSM, doubly robust, RSF or other values for these trials: they were not run.
+
 ### The three trial sets (a common source of confusion)
 | Set | Trials | Used for |
 |---|---|---|
@@ -207,7 +220,7 @@ sections/
   introduction.tex
   background.tex       TTE; agentic AI for clinical research; adaptation of agentic systems
   overview.tex         notation, how each target-trial element is emulated, design principles,
-                       place in the adaptation taxonomy, illustrative examples
+                       place in the adaptation taxonomy, three case studies (sec:examples)
   agents.tex           Supervisor, Trialist, Clinician, Repair, Concordance
   tools.tex            Informatician (vocabulary, compiler), Protocol Auditor, Data Support Gate,
                        Statistician, memory, rule books and review modes
@@ -221,7 +234,8 @@ sections/
                        continual and safe adaptation, efficiency, limitations
   conclusion.tex
   availability.tex     data, code, ethics, contributions, competing interests
-  supplement.tex       full per-trial ledgers
+  supplement.tex       full per-trial ledgers; supplementary figures (agent hand-offs,
+                       RSI trial report)
 figures/               PNG/PDF figures from the analysis scripts; fig1/fig2 are TikZ (.tex);
                        .drawio sources
 tables/                generated rows (ledgers, designs, run cost) read with \inputrows
