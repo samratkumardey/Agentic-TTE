@@ -982,6 +982,685 @@ def fig_knowledge_graph():
     save(fig, "fig_knowledge_graph")
 
 
+AGENT_OF = {
+    "start": "Start",
+    "draft": "Trialist",
+    "repair": "Repair (rules)",
+    "clinician": "Clinician",
+    "balance_advice": "Clinician",
+    "design_review": "Review",
+    "concept_review": "Review",
+    "gate_review": "Review",
+    "signoff": "Review",
+    "propose_concepts": "Informatician",
+    "compile": "Informatician",
+    "audit": "Protocol Auditor",
+    "gate": "Data Support Gate",
+    "balance": "Statistician",
+    "analyze": "Statistician",
+    "report": "Report",
+    "end": "End",
+}
+AGENT_ORDER = [
+    "Start",
+    "Trialist",
+    "Repair (rules)",
+    "Clinician",
+    "Review",
+    "Informatician",
+    "Protocol Auditor",
+    "Data Support Gate",
+    "Statistician",
+    "Report",
+    "End",
+]
+AGENT_COLOUR = {
+    "Start": "#9a9a9a",
+    "Trialist": "#e8615a",
+    "Repair (rules)": "#b07cc6",
+    "Clinician": ORANGE,
+    "Review": "#8a8a8a",
+    "Informatician": "#7cb342",
+    "Protocol Auditor": VIOLET,
+    "Data Support Gate": AQUA,
+    "Statistician": "#2b2b2b",
+    "Report": BLUE,
+    "End": "#9a9a9a",
+}
+RUN_TITLE = {
+    "mimic-autonomous-2": "Core set, autonomous",
+    "mimic-secondary": "Core set, rule book",
+    "mimic-breadth-v1": "Held-out, B",
+    "mimic-breadth-v2": "Held-out, CA",
+    "mimic-breadth-v1.1": "Held-out, B-fix",
+    "mimic-breadth-v2.1": "Held-out, CA-fix",
+}
+
+
+def _sankey(ax, flows, title, n_trials, labels=True):
+    """Two-column Sankey: each band is one hand-off the Supervisor routed (agent before ->
+    agent after), its width proportional to the number of such routes."""
+    import numpy as np
+    from matplotlib.patches import PathPatch, Rectangle
+    from matplotlib.path import Path as MPath
+
+    total = sum(flows.values())
+    gap = 0.012
+    left = [a for a in AGENT_ORDER if any(k[0] == a for k in flows)]
+    right = [a for a in AGENT_ORDER if any(k[1] == a for k in flows)]
+    out_n = {a: sum(v for k, v in flows.items() if k[0] == a) for a in left}
+    in_n = {a: sum(v for k, v in flows.items() if k[1] == a) for a in right}
+    scale_l = (1 - gap * (len(left) - 1)) / total
+    scale_r = (1 - gap * (len(right) - 1)) / total
+    top_l, y = {}, 1.0
+    for a in left:
+        top_l[a] = y
+        y -= out_n[a] * scale_l + gap
+    top_r, y = {}, 1.0
+    for a in right:
+        top_r[a] = y
+        y -= in_n[a] * scale_r + gap
+    xl, xr, w = 0.0, 1.0, 0.035
+    cur_l, cur_r = dict(top_l), dict(top_r)
+    order = sorted(flows, key=lambda k: (AGENT_ORDER.index(k[0]), AGENT_ORDER.index(k[1])))
+    for k in order:
+        v = flows[k]
+        h_l, h_r = v * scale_l, v * scale_r
+        y0a, y0b = cur_l[k[0]], cur_l[k[0]] - h_l
+        y1a, y1b = cur_r[k[1]], cur_r[k[1]] - h_r
+        cur_l[k[0]] -= h_l
+        cur_r[k[1]] -= h_r
+        x0, x1 = xl + w, xr - w
+        xm = (x0 + x1) / 2
+        verts = [
+            (x0, y0a),
+            (xm, y0a),
+            (xm, y1a),
+            (x1, y1a),
+            (x1, y1b),
+            (xm, y1b),
+            (xm, y0b),
+            (x0, y0b),
+            (x0, y0a),
+        ]
+        codes = [
+            MPath.MOVETO,
+            MPath.CURVE4,
+            MPath.CURVE4,
+            MPath.CURVE4,
+            MPath.LINETO,
+            MPath.CURVE4,
+            MPath.CURVE4,
+            MPath.CURVE4,
+            MPath.CLOSEPOLY,
+        ]
+        ax.add_patch(
+            PathPatch(MPath(verts, codes), fc=AGENT_COLOUR[k[0]], ec="none", alpha=0.38, zorder=1)
+        )
+    for side, tops, n, scale, x, ha in (
+        ("l", top_l, out_n, scale_l, xl, "left"),
+        ("r", top_r, in_n, scale_r, xr - w, "right"),
+    ):
+        for a, t in tops.items():
+            h = n[a] * scale
+            ax.add_patch(
+                Rectangle((x, t - h), w, h, fc=AGENT_COLOUR[a], ec="white", lw=0.4, zorder=2)
+            )
+            if labels and h > 0.012:
+                tx = x + w + 0.012 if side == "l" else x - 0.012
+                ax.text(
+                    tx,
+                    t - h / 2,
+                    a,
+                    ha=ha,
+                    va="center",
+                    fontsize=5.3,
+                    color=INK,
+                    zorder=3,
+                    bbox={"fc": "white", "ec": "none", "alpha": 0.75, "pad": 0.6},
+                )
+    ax.set_xlim(-0.01, 1.01)
+    ax.set_ylim(-0.02, 1.02)
+    ax.axis("off")
+    ax.set_title(f"{title}\n{n_trials} trials, {total} routes", fontsize=7.2, color=INK, pad=3)
+    del np
+
+
+def fig_agent_flow():
+    """Supplementary figure: the Supervisor's routes in the six scored runs, as hand-offs
+    between agents (eval/results/flows_export.json, exported on Hellbender by
+    eval/export_flows.py). Every route is recorded with its reason; none is inferred."""
+    from collections import Counter
+
+    d = json.loads((RES / "flows_export.json").read_text("utf-8"))
+    fig, axes = plt.subplots(2, 3, figsize=(7.2, 6.4))
+    for ax, run in zip(axes.flat, RUN_TITLE, strict=True):
+        trials = d["runs"][run]
+        flows = Counter()
+        for t in trials.values():
+            for r in t["routes"]:
+                a, b = AGENT_OF[r["after"]], AGENT_OF[r["to"]]
+                flows[(a, b)] += 1
+        _sankey(ax, flows, RUN_TITLE[run], len(trials))
+    fig.subplots_adjust(wspace=0.12, hspace=0.18)
+    save(fig, "fig_agent_flow")
+
+
+CASES = [
+    (
+        "RSI, CA (pipeline v2)",
+        "Emulated; agrees with the trial",
+        GREEN,
+        [
+            (
+                "Trialist",
+                "Drafts the protocol from the registry: 3 inclusion and 10 exclusion "
+                "criteria; ketamine vs etomidate; 28-day in-hospital death.",
+            ),
+            (
+                "Repair (rules)",
+                "6 fixed-rule repairs: arms matched to the contrast, 24 h grace, "
+                "new-user exclusions for both drugs. Flags the active comparator.",
+            ),
+            ("Clinician", "Proposes 20 confounders from the result-blind literature (17 cited)."),
+            (
+                "Informatician",
+                "20 concepts approved, 18 unmappable ('critically ill', 'planned "
+                "operator'). 4 criteria compiled, 9 not, 2 not emulable.",
+            ),
+            ("Protocol Auditor", "All 10 checks pass."),
+            (
+                "Data Support Gate",
+                "Amber: concepts, criteria, data quality, feasibility. 319 vs 150 "
+                "patients, 105 events pooled. Accepted by rule.",
+            ),
+            (
+                "Clinician",
+                "Balance flags 15 confounders; advice: 2 changes, so design review, "
+                "recompile, audit and gate run again. Round 2: keep.",
+            ),
+            (
+                "Statistician",
+                "IPTW, multiple imputation, Crump trimming; max SMD 0.08 after "
+                "weighting. HR 0.95 (0.57 to 1.57).",
+            ),
+            (
+                "Concordance",
+                "RD \u22122.2 pts (\u221211.8 to 7.5) vs trial \u22120.8 "
+                "(\u22124.5 to 2.9): agrees on all four measures, and again under "
+                "multiple imputation.",
+            ),
+        ],
+    ),
+    (
+        "BICARICU-2, B-fix (v1.1)",
+        "Stopped at the audit; correct refusal",
+        BLUE,
+        [
+            (
+                "Trialist",
+                "Drafts the protocol: bicarbonate vs control in severe acidaemia with "
+                "kidney injury; 90-day death.",
+            ),
+            (
+                "Repair (rules)",
+                "3 repairs: 24 h grace; the KDIGO stage value removed (not "
+                "compilable); new-user exclusion for bicarbonate.",
+            ),
+            ("Clinician", "Proposes 20 confounders (10 cited)."),
+            (
+                "Informatician",
+                "21 concepts approved, 24 unmappable. The name rule maps 'pH' to a "
+                "phosphate measurement: a real error. 6 criteria compiled.",
+            ),
+            (
+                "Protocol Auditor",
+                "Fails A-c: 6% of indexed patients had bicarbonate in the 7 days "
+                "before time zero, so time zero falls after treatment start.",
+            ),
+            (
+                "Supervisor",
+                "A failed audit stops the autonomous run before the gate. No data "
+                "analysed, no estimate.",
+            ),
+            (
+                "Concordance",
+                "Labelled not emulable by the clinician: a correct refusal with a named reason.",
+            ),
+        ],
+    ),
+    (
+        "BICARICU-2, CA (pipeline v2)",
+        "Passed; agrees only by a wide interval",
+        ORANGE,
+        [
+            ("Trialist", "The same draft and the same 3 repairs."),
+            (
+                "Informatician",
+                "19 approved, 26 unmappable; 5 criteria compiled. pH, PaCO2, AKI "
+                "stage and SOFA are not applied, so the cohort is wider.",
+            ),
+            ("Protocol Auditor", "All 10 checks pass."),
+            (
+                "Data Support Gate",
+                "Amber: 1,024 eligible vs 640 enrolled; 168 vs 856 patients, "
+                "353 events pooled. Accepted by rule.",
+            ),
+            (
+                "Clinician",
+                "Balance flags 5 confounders; advice: keep all. A replacement for "
+                "systolic pressure (63% missing) is refused: no substitute named.",
+            ),
+            (
+                "Statistician",
+                "Clone-censor-weight, multiple imputation; residual imbalance (SMD "
+                "0.10). HR 1.91 (1.10 to 3.31).",
+            ),
+            (
+                "Concordance",
+                "RD +23.6 pts (\u22123.0 to 50.1) vs trial 0.4 (\u22127.2 to 8.0): "
+                "agrees only through the wide interval; 3 of 4 sensitivity analyses "
+                "lose it. A wrong pass.",
+            ),
+        ],
+    ),
+]
+
+
+def fig_case_studies():
+    """Showcase of three runs, as EmulatRx's Figure 5, but each card is condensed by hand
+    from the run's own report and Supervisor log (eval/results/flows_export.json), not
+    summarised by an LLM. The strip at the foot shows the risk difference against the
+    trial's (eval/results/breadth_mimic-v1_vs_v2.md)."""
+    import textwrap
+
+    from matplotlib.patches import FancyBboxPatch
+
+    colour = dict(AGENT_COLOUR, Supervisor="#8a8a8a", Concordance=GREEN)
+    rd = [((-2.19, -11.8, 7.45), (-0.8, -4.5, 2.9)), None, ((23.6, -3.01, 50.1), (0.4, -7.2, 8.0))]
+    wrap, pad, gap, strip = 43, 0.45, 0.9, 6.5
+    heights = [
+        sum(len(textwrap.wrap(t, wrap)) + 1 + 2 * pad for _, t in st) + gap * (len(st) - 1)
+        for _, _, _, st in CASES
+    ]
+    top = max(heights) + 4.0
+    total = top + strip
+    fig, ax = plt.subplots(figsize=(7.4, total * 0.118))
+    ax.set_xlim(0, 3)
+    ax.set_ylim(0, total)
+    ax.axis("off")
+    cw = 0.95
+    for i, (title, verdict, vc, steps) in enumerate(CASES):
+        x0 = i + 0.025
+        ax.add_patch(
+            FancyBboxPatch(
+                (x0, 0.0),
+                cw,
+                total - 0.1,
+                boxstyle="round,pad=0,rounding_size=0.03",
+                fc="white",
+                ec=INK,
+                lw=0.9,
+                mutation_aspect=total / 3,
+            )
+        )
+        ax.text(
+            x0 + cw / 2,
+            total - 0.9,
+            title,
+            ha="center",
+            va="top",
+            fontsize=7.4,
+            fontweight="bold",
+            color=INK,
+        )
+        ax.text(
+            x0 + cw / 2,
+            total - 2.4,
+            verdict,
+            ha="center",
+            va="top",
+            fontsize=6.2,
+            color=vc,
+            fontweight="bold",
+        )
+        y = total - 4.0
+        for k, (agent, text) in enumerate(steps):
+            lines = textwrap.wrap(text, wrap)
+            h = len(lines) + 1 + 2 * pad
+            c = colour[agent]
+            ax.add_patch(
+                FancyBboxPatch(
+                    (x0 + 0.035, y - h),
+                    cw - 0.07,
+                    h,
+                    boxstyle="square,pad=0",
+                    fc=c,
+                    ec="none",
+                    alpha=0.16,
+                )
+            )
+            ax.add_patch(
+                FancyBboxPatch(
+                    (x0 + 0.035, y - h), 0.016, h, boxstyle="square,pad=0", fc=c, ec="none"
+                )
+            )
+            ax.text(
+                x0 + 0.07,
+                y - pad,
+                agent,
+                ha="left",
+                va="top",
+                fontsize=6.3,
+                fontweight="bold",
+                color=INK,
+            )
+            ax.text(
+                x0 + 0.07,
+                y - pad - 1.05,
+                "\n".join(lines),
+                ha="left",
+                va="top",
+                fontsize=5.6,
+                color=INK,
+                linespacing=1.15,
+            )
+            y -= h
+            if k < len(steps) - 1:
+                ax.annotate(
+                    "",
+                    xy=(x0 + cw / 2, y - gap + 0.05),
+                    xytext=(x0 + cw / 2, y - 0.05),
+                    arrowprops={"arrowstyle": "-|>", "color": INK2, "lw": 0.7, "mutation_scale": 6},
+                )
+                y -= gap
+        # result strip: risk difference (points), emulation vs trial
+        lo, hi = -15.0, 55.0
+        sx0, sx1 = x0 + 0.2, x0 + cw - 0.06
+
+        def sx(v, sx0=sx0, sx1=sx1, lo=lo, hi=hi):
+            return sx0 + (v - lo) / (hi - lo) * (sx1 - sx0)
+
+        base = 1.4
+        ax.plot([sx0, sx1], [base, base], color=INK2, lw=0.6)
+        for v in (0, 25, 50):
+            ax.plot([sx(v)] * 2, [base, base - 0.4], color=INK2, lw=0.6)
+            ax.text(sx(v), base - 0.6, f"{v:g}", ha="center", va="top", fontsize=5.2, color=INK2)
+        ax.plot([sx(0)] * 2, [base, base + 4.6], color=GRID, lw=0.8, zorder=0)
+        ax.text(
+            x0 + cw / 2,
+            strip - 0.2,
+            "Risk difference, points",
+            ha="center",
+            va="top",
+            fontsize=5.8,
+            color=INK2,
+        )
+        if rd[i] is None:
+            ax.text(
+                x0 + cw / 2,
+                base + 2.2,
+                "No estimate: the run stopped at the audit",
+                ha="center",
+                va="center",
+                fontsize=6.0,
+                color=INK2,
+                style="italic",
+            )
+            continue
+        for (est, a, b), yy, lab, col in (
+            (rd[i][0], base + 3.3, "Emulation", vc),
+            (rd[i][1], base + 1.4, "Trial", INK),
+        ):
+            ax.plot([sx(a), sx(b)], [yy, yy], color=col, lw=1.6, solid_capstyle="round")
+            ax.scatter([sx(est)], [yy], s=16, color=col, ec="white", lw=0.6, zorder=3)
+            ax.text(sx0 - 0.015, yy, lab, ha="right", va="center", fontsize=5.4, color=INK)
+    used = [
+        "Trialist",
+        "Repair (rules)",
+        "Clinician",
+        "Informatician",
+        "Protocol Auditor",
+        "Data Support Gate",
+        "Statistician",
+        "Supervisor",
+        "Concordance",
+    ]
+    handles = [Patch(fc=colour[a], label=a) for a in used]
+    ax.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.0),
+        ncol=5,
+        fontsize=6.2,
+        handlelength=1.0,
+        columnspacing=1.0,
+    )
+    save(fig, "fig_case_studies")
+
+
+def fig_trial_report():
+    """One-page graphical report of an emulated trial (RSI under CA, pipeline v2). Every number
+    is read from the run's report.md (eval/results/flows_export.json); counts under 11 stay
+    suppressed. The balance panel is the pre-analysis check on complete cases."""
+    import re
+
+    from matplotlib.gridspec import GridSpec
+
+    d = json.loads((RES / "flows_export.json").read_text("utf-8"))
+    md = d["runs"]["mimic-breadth-v2"]["NCT05277896"]["report_md"]
+
+    def section(head):
+        i = md.index(head)
+        j = md.find("\n## ", i + 3)
+        return md[i : j if j > 0 else None]
+
+    gate = re.findall(
+        r"^\| ([A-Za-z -]+) \| \S+ (green|amber|red) \|", section("## Data Support Gate"), re.M
+    )
+    att = re.findall(r"^\| ([^|]+?) \| (\d+) \| ([^|]+) \|", section("## Attrition"), re.M)
+    bal = re.findall(
+        r"^\| ([a-z_]+) \| (\d+)% \| ([\d.]+) \| ([\d.]+) \|", section("## Covariate balance"), re.M
+    )
+    status = re.findall(
+        r"^\| (?:I|E|NU)\d+ \([a-z]+\)[^|]*\| (compiled|not_compiled|not_emulable) \|",
+        section("## Compiled cohort"),
+        re.M,
+    )
+
+    fig = plt.figure(figsize=(7.4, 9.4))
+    gs = GridSpec(4, 2, figure=fig, height_ratios=[0.32, 2.3, 2.2, 1.7], hspace=0.62, wspace=0.32)
+    # header
+    ax = fig.add_subplot(gs[0, :])
+    ax.axis("off")
+    ax.add_patch(plt.Rectangle((0, 0), 1, 1, transform=ax.transAxes, fc="#eef4fc", ec="none"))
+    ax.text(
+        0.015,
+        0.68,
+        "Target trial emulation: RSI (NCT05277896), ketamine vs etomidate for emergency intubation",
+        fontsize=8.6,
+        fontweight="bold",
+        color=INK,
+        transform=ax.transAxes,
+        va="center",
+    )
+    ax.text(
+        0.015,
+        0.27,
+        "MIMIC-IV 3.1, OMOP CDM 5.4  \u00b7  pipeline v2 (CA)  \u00b7  "
+        "AUTO-APPROVED BENCHMARK RUN: no person reviewed; not for clinical use",
+        fontsize=6.4,
+        color=INK2,
+        transform=ax.transAxes,
+        va="center",
+    )
+
+    # (a) specification
+    ax = fig.add_subplot(gs[1, 0])
+    ax.axis("off")
+    panel_tag(ax, "a")
+    ax.set_title("Target trial specification", fontsize=7.6, loc="left", color=INK)
+    rows = [
+        (
+            "Eligibility",
+            f"{len(status)} criteria: {status.count('compiled')} compiled, "
+            f"{status.count('not_compiled')} not compiled, "
+            f"{status.count('not_emulable')} not emulable; new users only",
+        ),
+        ("Strategies", "ketamine vs etomidate (active comparator), started within 24 h"),
+        ("Time zero", "ICU admission (rule tz-v1); follow-up from the first drug"),
+        ("Outcome", "all-cause in-hospital death, 28 days"),
+        ("Design", "new users, active comparator; each patient follows the drug started first"),
+        (
+            "Confounders",
+            "20 proposed by the Clinician; 14 adjusted for, including 4 "
+            "standard severity covariates",
+        ),
+        ("Analysis", "IPTW with multiple imputation (20 sets), Crump trimming, bootstrap CIs"),
+    ]
+    import textwrap
+
+    y = 0.96
+    for k, v in rows:
+        lines = textwrap.wrap(v, 44)
+        ax.text(
+            0.0, y, k, fontsize=6.3, fontweight="bold", color=INK, va="top", transform=ax.transAxes
+        )
+        ax.text(
+            0.27,
+            y,
+            "\n".join(lines),
+            fontsize=6.1,
+            color=INK,
+            va="top",
+            transform=ax.transAxes,
+            linespacing=1.15,
+        )
+        y -= 0.062 * len(lines) + 0.045
+        ax.plot([0, 1], [y + 0.02, y + 0.02], color=GRID, lw=0.6, transform=ax.transAxes)
+
+    # (b) gate
+    ax = fig.add_subplot(gs[1, 1])
+    ax.axis("off")
+    panel_tag(ax, "b")
+    ax.set_title("Data Support Gate: amber", fontsize=7.6, loc="left", color=INK)
+    col = {"green": GREEN, "amber": YELLOW, "red": "#d03b3b"}
+    for i, (name, st) in enumerate(gate):
+        yy = 0.94 - i * (0.9 / max(len(gate) - 1, 1))
+        ax.scatter([0.04], [yy], s=42, color=col[st], transform=ax.transAxes, ec="white")
+        ax.text(0.1, yy, name, fontsize=6.4, va="center", color=INK, transform=ax.transAxes)
+        ax.text(
+            0.98, yy, st, fontsize=6.0, va="center", ha="right", color=INK2, transform=ax.transAxes
+        )
+
+    # (c) attrition
+    ax = fig.add_subplot(gs[2, 0])
+    panel_tag(ax, "c")
+    ax.set_title("Attrition (counts under 11 suppressed)", fontsize=7.6, loc="left", color=INK)
+    labels = [re.sub(r" \(exclusion, does not meet\)", "", a[0]).split(":")[0] for a in att]
+    labels = [
+        lab.replace("Persons in the database", "In the database")
+        .replace("With the index (time-zero) event", "ICU admission (time zero)")
+        .replace("Index inside an observation period, alive at time zero", "Observed, alive")
+        for lab in labels
+    ]
+    vals = [int(a[1]) for a in att] + [319 + 150, 362]
+    labels += ["Started either drug", "Analysed (after trimming)"]
+    yy = range(len(vals))[::-1]
+    ax.barh(list(yy), vals, color=[BLUE] * (len(vals) - 2) + [AQUA, GREEN], height=0.62)
+    ax.set_xscale("log")
+    ax.set_yticks(list(yy))
+    ax.set_yticklabels(labels, fontsize=5.9)
+    for y_, v in zip(yy, vals, strict=True):
+        ax.text(v * 1.12, y_, f"{v:,}", va="center", fontsize=5.6, color=INK)
+    ax.set_xlim(100, 2e6)
+    ax.tick_params(axis="x", labelsize=5.8)
+    ax.set_xlabel("Patients (log scale)", fontsize=6.2)
+
+    # (d) balance
+    ax = fig.add_subplot(gs[2, 1])
+    panel_tag(ax, "d")
+    ax.set_title("Balance check before the analysis", fontsize=7.6, loc="left", color=INK)
+    names = [
+        b[0].replace("_", " ").replace("acute respiratory distress syndrome ards", "ARDS")
+        for b in bal
+    ]
+    yy = list(range(len(bal)))[::-1]
+    for y_, b in zip(yy, bal, strict=True):
+        ax.plot([float(b[2]), float(b[3])], [y_, y_], color=GRID, lw=1.2, zorder=1)
+    ax.scatter([float(b[2]) for b in bal], yy, s=14, color=INK2, label="unweighted", zorder=2)
+    ax.scatter([float(b[3]) for b in bal], yy, s=14, color=ORANGE, label="weighted", zorder=3)
+    ax.axvline(0.1, color=INK2, lw=0.6, ls=(0, (3, 2)))
+    ax.set_yticks(yy)
+    ax.set_yticklabels(names, fontsize=5.7)
+    ax.tick_params(axis="x", labelsize=5.8)
+    ax.set_xlabel("Standardised mean difference", fontsize=6.2)
+    ax.legend(fontsize=5.6, loc="lower right")
+    ax.text(
+        0.0,
+        -0.22,
+        "Complete cases only (40 of 469), before imputation. In the primary "
+        "analysis\n(imputed) the largest weighted SMD was 0.08.",
+        fontsize=5.6,
+        color=INK2,
+        transform=ax.transAxes,
+        va="top",
+    )
+
+    # (e) estimates
+    ax = fig.add_subplot(gs[3, 0])
+    panel_tag(ax, "e")
+    ax.set_title("Ratio estimates (28 days)", fontsize=7.6, loc="left", color=INK)
+    est = [
+        ("HR (primary)", 0.946, 0.570, 1.571),
+        ("RR", 0.917, 0.622, 1.353),
+        ("OR", 0.891, 0.531, 1.493),
+    ]
+    for i, (_k, e, lo, hi) in enumerate(est):
+        y_ = len(est) - 1 - i
+        ax.plot([lo, hi], [y_, y_], color=GREEN, lw=1.6, solid_capstyle="round")
+        ax.scatter([e], [y_], s=18, color=GREEN, ec="white", zorder=3)
+        ax.text(1.75, y_, f"{e:.2f} ({lo:.2f} to {hi:.2f})", fontsize=5.8, va="center", color=INK)
+    ax.axvline(1, color=INK2, lw=0.6)
+    ax.set_xscale("log")
+    ax.set_xlim(0.4, 3.4)
+    ax.set_xticks([0.5, 1, 1.5])
+    ax.set_xticklabels(["0.5", "1", "1.5"], fontsize=5.8)
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_yticks(range(len(est)))
+    ax.set_yticklabels([e[0] for e in est][::-1], fontsize=6.0)
+    ax.set_xlabel("Ketamine vs etomidate", fontsize=6.2)
+    ax.set_ylim(-0.6, len(est) - 0.4)
+
+    # (f) agreement
+    ax = fig.add_subplot(gs[3, 1])
+    panel_tag(ax, "f")
+    ax.set_title("Against the trial: risk difference", fontsize=7.6, loc="left", color=INK)
+    for y_, (_k, e, lo, hi, c) in enumerate(
+        [("Trial", -0.8, -4.5, 2.9, INK), ("Emulation", -2.19, -11.8, 7.45, GREEN)]
+    ):
+        ax.plot([lo, hi], [y_, y_], color=c, lw=1.6, solid_capstyle="round")
+        ax.scatter([e], [y_], s=18, color=c, ec="white", zorder=3)
+    ax.axvline(0, color=INK2, lw=0.6)
+    ax.set_yticks([0, 1])
+    ax.set_yticklabels(["Trial", "Emulation"], fontsize=6.0)
+    ax.set_ylim(-0.6, 1.6)
+    ax.set_xlim(-15, 12)
+    ax.tick_params(axis="x", labelsize=5.8)
+    ax.set_xlabel("Points (risk 24.3% vs 26.5%)", fontsize=6.2)
+    ax.text(
+        0.0,
+        -0.3,
+        "Agrees on all four pre-registered measures, and again under\n"
+        "multiple imputation (sensitivity analysis).",
+        fontsize=5.6,
+        color=INK2,
+        transform=ax.transAxes,
+        va="top",
+    )
+    save(fig, "fig_trial_report")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_forest()
@@ -995,3 +1674,6 @@ if __name__ == "__main__":
     fig_concept_map()
     fig_capabilities()
     fig_knowledge_graph()
+    fig_agent_flow()
+    fig_case_studies()
+    fig_trial_report()

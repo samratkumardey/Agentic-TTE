@@ -122,3 +122,17 @@ Trial & Label & Outcome (reached) & Criteria & Audit & Gate & Reviews & Steps / 
 \inputrows{tables/ledger_mimic-breadth-v2.1.tex}
 \end{longtable}
 }
+
+\section{Supplementary Figures}\label{sec:supp-figures}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_agent_flow}
+\caption{\textbf{Hand-offs between agents, by run.} Each band is one route the Supervisor recorded (the agent that ran, left, to the next, right), its width proportional to the number of such routes over all trials in the run. Reviews (design, concepts, gate, sign-off) are grouped as ``Review''; in these runs they were automatic or rule-guided. Routes are read from the runs' checkpoints (\texttt{eval/export\_flows.py}); none is inferred. Unlike a comparison across language models, the panels compare pipeline versions and review modes on the same model.}\label{fig:agentflow}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_trial_report}
+\caption{\textbf{A graphical report of one emulation: RSI under CA.} (a) The target trial as emulated. (b) The Data Support Gate's checks. (c) Attrition from the database to the analysed cohort; counts under 11 stay suppressed. (d) The balance check before any outcome model, on complete cases (40 of 469); the primary analysis used multiple imputation, where the largest weighted SMD was 0.08. (e) Ratio estimates. (f) The risk difference against the trial's. All numbers are read from the run's \texttt{report.md}. An auto-approved benchmark run: no person reviewed it.}\label{fig:trialreport}
+\end{figure}

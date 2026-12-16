@@ -160,7 +160,7 @@ Protocol object, checkpointer & memory & T2-like & Hash, version and replay \\
 
 \subsection{Illustrative Examples}\label{sec:examples}
 
-We trace two held-out trials through the pipeline. Both ran under the same frozen versions, and they show the two outcomes the framework is built for: an emulation, and a refusal that changed with the pipeline's version.
+We trace two held-out trials through the pipeline. Both ran under the same frozen versions, and they show the two outcomes the framework is built for: an emulation, and a refusal that changed with the pipeline's version. Figure~\ref{fig:cases} shows the three runs step by step. Each card is condensed by hand from the run's own report and the Supervisor's recorded routes, not summarised by a language model. Figure~\ref{fig:trialreport} (supplement) gives RSI's one-page graphical report, and Figure~\ref{fig:agentflow} gives the hand-offs between agents in all six scored runs.
 
 \textbf{An emulated trial.} RSI compared ketamine with etomidate for rapid-sequence intubation. The clinician labelled it emulable. % breadth_mimic-v1_vs_v2.md
 \begin{itemize}[nosep]
@@ -177,3 +177,9 @@ We trace two held-out trials through the pipeline. Both ran under the same froze
 \end{itemize}
 
 \textbf{Contrast.} In RSI the gate, audit and analysis worked as intended, and the agreement is robust. In BICARICU-2 the gate alone could not tell that the design was not emulable. The refusal depended on the audit, and a version that passed the audit produced an agreement that rested on imprecision. Agreement counts alone would have scored the confounding-adjusted BICARICU-2 run as a success. The decision accuracy and the per-trial ledger (\S\ref{sec:evaluation}) show it as a wrong pass.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_case_studies}
+\caption{\textbf{Three runs, step by step.} RSI under the confounding-adjusted pipeline (CA, v2), and BICARICU-2 under the crash-fixed baseline (B-fix, v1.1) and under CA. Each card names the agent and what it did, condensed by hand from the run's \texttt{report.md} and the Supervisor's routes; numbers are the run's own. The strip at the foot compares the risk difference with the trial's. All three runs were automatic: no person reviewed them. In the B-fix run, the name rule mapped ``pH'' to a phosphate measurement, a concept error the run reports; the audit stopped the run for another reason.}\label{fig:cases}
+\end{figure}
