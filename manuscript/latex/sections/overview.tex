@@ -101,6 +101,14 @@ Data support & Can this database emulate this protocol? Data quality, concepts, 
 
 \subsection{Design Principles}\label{sec:principles}
 
+Figure~\ref{fig:conceptmap} shows how the principles below fit together: the typed protocol at the centre, language on one side, data on the other, and every path ending in a recorded decision.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_concept_map}
+\caption{\textbf{Concept map of \sys.} LLM agents (blue) work on language only and write into the typed protocol $P$. Deterministic components (grey) turn $P$ into SQL, check the design, decide feasibility and estimate effects, on the data side, where patient rows stay. The Supervisor routes every step by versioned rules and records why. Every path ends in a decision $\delta$: an estimate, or a refusal with its reason (shown here at the gate; a criterion that cannot be compiled or a failed audit also stops a run). Every trial's path goes into the ledger, and the estimate is compared with the published trial only after unblinding. Dashed arrows: routing and the audit's return to design review.}\label{fig:conceptmap}
+\end{figure}
+
 \textbf{LLMs only where the problem is language.} LLMs parse criteria, propose confounders and surrogates, and give result-blind balance advice. They never:
 \begin{itemize}[nosep]
   \item write SQL;

@@ -592,6 +592,100 @@ def fig_elements():
     save(fig, "fig_elements")
 
 
+def fig_concept_map():
+    """Concept map of the framework: what each part does and how the parts connect
+    (no data; drawn from the paper's own description, Sections 3-5)."""
+    from matplotlib.patches import FancyBboxPatch
+
+    LBLUE, LGREY, LAQUA = "#dcebfb", "#f2f2f2", "#d4f3ec"
+    fig, ax = plt.subplots(figsize=(7.2, 4.9))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(-1, 66)
+    ax.axis("off")
+    box = {}
+
+    def region(x0, y0, x1, y1, color, title, note):
+        ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0,
+                                    boxstyle="round,pad=0,rounding_size=1.5", fc="none",
+                                    ec=color, lw=0.9, ls=(0, (4, 2))))
+        ax.text(x0 + 1.2, y1 - 1.2, title, ha="left", va="top", fontsize=7.2, color=color,
+                fontweight="bold")
+        ax.text(x0 + 1.2, y0 + 1.0, note, ha="left", va="bottom", fontsize=6.2, color=INK2,
+                style="italic", linespacing=1.15)
+
+    def node(key, x, y, w, h, title, sub, fc, ec, bold=False):
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h,
+                                    boxstyle="round,pad=0,rounding_size=1.0",
+                                    fc=fc, ec=ec, lw=1.6 if bold else 0.8, zorder=3))
+        ax.text(x, y + (1.3 if sub else 0), title, ha="center", va="center", fontsize=7.4,
+                fontweight="bold", color=INK, zorder=4)
+        if sub:
+            ax.text(x, y - 1.5, sub, ha="center", va="center", fontsize=6.3, color=INK,
+                    zorder=4, linespacing=1.1)
+        box[key] = (x, y, w, h)
+
+    def side(key, where):
+        x, y, w, h = box[key]
+        return {"l": (x - w / 2, y), "r": (x + w / 2, y), "t": (x, y + h / 2),
+                "b": (x, y - h / 2)}[where]
+
+    def edge(a, b, label="", dashed=False, lx=0.0, ly=0.0, rad=0.0, ha="center"):
+        ax.annotate("", xy=b, xytext=a, zorder=2,
+                    arrowprops={"arrowstyle": "-|>", "color": INK2, "lw": 0.8,
+                                "ls": (0, (3, 2)) if dashed else "-", "mutation_scale": 7,
+                                "shrinkA": 1, "shrinkB": 1,
+                                "connectionstyle": f"arc3,rad={rad}"})
+        if label:
+            ax.text((a[0] + b[0]) / 2 + lx, (a[1] + b[1]) / 2 + ly, label, ha=ha, va="center",
+                    fontsize=6.1, color=INK2, zorder=5,
+                    bbox={"fc": "white", "ec": "none", "pad": 0.6})
+
+    region(1, 20, 30, 51, BLUE, "LLM side: language only",
+           "never writes SQL, gives a concept ID,\ncomputes a number or routes the work")
+    region(63, 3, 99, 58, INK2, "Data side: patient rows stay here",
+           "only suppressed counts leave")
+    node("rules", 15.5, 60, 27, 7, "Rule books (skills)", "versioned, frozen by git tag",
+         LGREY, INK2)
+    node("sup", 46, 60, 27, 7, "Supervisor", "routes every step, records why", LGREY, INK2)
+    node("tri", 15.5, 42, 25, 8, "Trialist", "drafts P from the trial's\nregistry record",
+         LBLUE, BLUE)
+    node("cli", 15.5, 29.5, 25, 8, "Clinician",
+         "confounders and surrogates\nfrom result-blind literature", LBLUE, BLUE)
+    node("P", 46, 37, 26, 9, "Target-trial protocol P", "8 typed elements,\nversioned and hashed",
+         "white", INK, bold=True)
+    node("mem", 46, 24.5, 22, 6.5, "Memory", "checkpoints of every version", LGREY, INK2)
+    node("inf", 81, 50.5, 32, 7, "Informatician", "vocabulary concepts; criteria to SQL",
+         LGREY, INK2)
+    node("aud", 81, 40.5, 32, 7, "Protocol Auditor", "deterministic design checks", LGREY, INK2)
+    node("gate", 81, 30, 32, 8, "Data Support Gate", "green / amber / red;\nno outcome by arm (S8)",
+         LGREY, INK2)
+    node("stat", 81, 19.5, 32, 7, "Statistician", "balance, estimate, sensitivity", LGREY, INK2)
+    node("db", 81, 9.5, 32, 7, "OMOP CDM database", "MIMIC-IV 3.1", LGREY, INK2)
+    node("dec", 40, 12.5, 27, 7.5, "Decision \u03b4", "emulate, or refuse with a reason",
+         LAQUA, AQUA)
+    node("est", 46, 2.5, 26, 6.5, "Estimate", "RCT compared only after unblinding", LAQUA, AQUA)
+    node("led", 14, 2.5, 24, 6.5, "Trial ledger", "every trial's path and reason", LAQUA, AQUA)
+
+    edge(side("rules", "r"), side("sup", "l"), "rules")
+    edge(side("sup", "b"), side("P", "t"), "routes", dashed=True, lx=3.5, ly=4.5)
+    edge(side("tri", "r"), (33, 39), "drafts", ly=1.6)
+    edge(side("cli", "r"), (33, 35), "proposes", ly=-1.8)
+    edge(side("P", "b"), side("mem", "t"), "")
+    edge((59, 39), side("inf", "l"), "criteria, arms, outcomes", lx=1.5, ly=3.2, ha="right")
+    edge(side("inf", "b"), side("aud", "t"), "compiled cohort", lx=8)
+    edge(side("aud", "l"), (59, 36), "fails: redesign or stop", dashed=True, lx=-2.4, ly=-3.0,
+         ha="left")
+    edge(side("aud", "b"), side("gate", "t"), "passes", lx=5)
+    edge(side("gate", "b"), side("stat", "t"), "green or amber", lx=8)
+    edge(side("db", "t"), side("stat", "b"), "rows", lx=4)
+    edge(side("gate", "l"), (53.5, 15), "red: refuse", lx=0.3, ly=2.2, ha="left")
+    edge(side("stat", "l"), (59, 4.5), "estimate", lx=-3.2)
+    edge(side("dec", "b"), (43, 5.75), "emulate", lx=-4.5)
+    edge(side("dec", "l"), (19, 5.75), "reason recorded", lx=-4, ly=1.2)
+    edge(side("est", "l"), side("led", "r"), "")
+    save(fig, "fig_concept_map")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_forest()
@@ -602,3 +696,4 @@ if __name__ == "__main__":
     fig_reference()
     fig_concepts_radar()
     fig_elements()
+    fig_concept_map()
