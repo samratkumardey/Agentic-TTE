@@ -57,6 +57,14 @@ Figure~\ref{fig:compile} follows one criterion from protocol text to SQL.
 \caption{\textbf{From one eligibility criterion to SQL.} The Trialist parses the criterion into an atom (concept, value, time window). The Informatician maps the concept through the OMOP vocabulary: the source lab item maps to a standard concept, descendants come from the concept hierarchy, and name matches that are wrong (lactate dehydrogenase) are rejected at concept review. The compiler writes one true/false column whose time window ends at time zero (the time-zero guard), and attrition counts eligible persons criterion by criterion. A criterion that cannot be compiled is reported with its reason and turns the gate amber if it is an inclusion criterion. Illustrative criterion; the SQL is the compiler's output, shortened.}\label{fig:compile}
 \end{figure}
 
+\textbf{A graph, used and drawn.} The Informatician works on a knowledge graph that already exists: the OMOP vocabulary, whose ``Maps to'' links take a source code to a standard concept and whose concept hierarchy (\texttt{concept\_ancestor}) supplies the descendants. \sys{} does not build a graph across trials; each run resolves its own protocol's concepts. Figure~\ref{fig:kg} draws such a graph for the 10 gold-annotated trials, to show how much the trials share: concepts such as septic shock, hydrocortisone and vitamin C recur across trials, so a concept set reviewed once is relevant to others. Reusing reviewed concept sets across trials is future work (\S\ref{sec:opp-continual}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_knowledge_graph}
+\caption{\textbf{A knowledge graph of the 10 gold-annotated trials.} Each trial (left) is linked to the concepts in its eligibility criteria (solid) and treatment arms (dashed). Only concepts shared by two or more trials are drawn, coloured by OMOP domain and sized by the number of trials; each trial's other concepts are counted under its name. Drawn from the gold annotation (\S\ref{sec:eval-exec}); it illustrates the protocols and is not a component of the pipeline.}\label{fig:kg}
+\end{figure}
+
 \subsection{Protocol Auditor}\label{sec:auditor}
 
 The Auditor runs between compilation and the gate, with one check per known emulation fault (Table~\ref{tab:audit}). Each check reads the protocol and the compile specification. Where the question is about the data, it also reads aggregate shares computed on the data side.

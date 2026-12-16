@@ -903,6 +903,85 @@ def fig_capabilities():
     save(fig, "fig_capabilities")
 
 
+def fig_knowledge_graph():
+    """A knowledge graph of the 10 gold-annotated trials (eval/gold/<NCT>.gold.json): each trial
+    linked to the concepts in its criteria and arms. Only concepts shared by two or more trials
+    are drawn; each trial's own concepts are counted in its label. An illustration drawn from the
+    annotation, not a component of the pipeline."""
+    from collections import defaultdict
+
+    short = {"NCT00475852": "ASCEND-HF", "NCT00953303": "COPE-ADHF",
+             "NCT01223690": "Clarithromycin, sepsis", "NCT01560650": "CRRT, cardiac surgery",
+             "NCT02856698": "MIMO", "NCT03258684": "HYVCTTSSS",
+             "NCT03592693": "Athens HAT", "NCT03872011": "Lyu et al. (HAT)",
+             "NCT04134403": "STASIS", "NCT06091982": "CSA-AKI cohort"}
+    links: dict[str, dict[str, str]] = {}
+    domain: dict[str, str] = {}
+    for f in sorted((ROOT / "eval" / "gold").glob("NCT*.gold.json")):
+        g = json.loads(f.read_text("utf-8"))
+        own: dict[str, str] = {}
+        for cr in g["criteria"]:
+            for a in cr.get("atoms") or []:
+                for k in a.get("concepts") or []:
+                    n = k["name"].lower()
+                    own.setdefault(n, "criterion")
+                    domain[n] = k["domain"]
+        for arm in g["treatment_strategies"]:
+            for comp in arm.get("components") or []:
+                if comp.get("concept"):
+                    n = comp["concept"]["name"].lower()
+                    own[n] = "arm"
+                    domain[n] = comp["concept"].get("domain") or "Drug"
+        links[g["nct_id"]] = own
+    count = defaultdict(int)
+    for own in links.values():
+        for n in own:
+            count[n] += 1
+    shared = [n for n in count if count[n] > 1]
+    order = ["Demographic", "Condition", "Drug", "Procedure", "Visit", "Observation", "Measurement"]
+    shared.sort(key=lambda n: (order.index(domain[n]) if domain[n] in order else 9, -count[n], n))
+    colour = {"Demographic": INK2, "Condition": ORANGE, "Drug": BLUE, "Procedure": AQUA,
+              "Visit": VIOLET, "Observation": MAGENTA, "Measurement": YELLOW}
+    trials = sorted(links, key=lambda t: short[t])
+    fig, ax = plt.subplots(figsize=(7.2, 5.6))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(-2, 102)
+    ax.axis("off")
+    ty = {t: 96 - i * (92 / (len(trials) - 1)) for i, t in enumerate(trials)}
+    cy = {n: 98 - i * (96 / (len(shared) - 1)) for i, n in enumerate(shared)}
+    xt, xc = 30, 68
+    for t in trials:
+        for n, role in links[t].items():
+            if n in cy:
+                ax.annotate("", xy=(xc - 1.2, cy[n]), xytext=(xt + 1.2, ty[t]),
+                            arrowprops={"arrowstyle": "-", "color": colour.get(domain[n], INK2),
+                                        "lw": 0.9, "alpha": 0.55,
+                                        "ls": "-" if role == "criterion" else (0, (3, 2)),
+                                        "connectionstyle": "arc3,rad=0.0"})
+    for t in trials:
+        ax.scatter([xt], [ty[t]], s=70, color="#2a9d4a", ec="white", lw=1, zorder=3)
+        n_own = sum(1 for n in links[t] if n not in cy)
+        ax.text(xt - 2.2, ty[t] + 0.9, short[t], ha="right", va="center", fontsize=7, color=INK,
+                fontweight="bold")
+        ax.text(xt - 2.2, ty[t] - 2.0, f"{t}  \u00b7  +{n_own} own concepts", ha="right",
+                va="center", fontsize=5.6, color=INK2)
+    for n in shared:
+        ax.scatter([xc], [cy[n]], s=20 + 22 * count[n], color=colour.get(domain[n], INK2),
+                   ec="white", lw=0.8, zorder=3)
+        ax.text(xc + 2.2, cy[n], f"{n}  ({count[n]})", ha="left", va="center", fontsize=6.4,
+                color=INK)
+    ax.text(xt, 101.5, "Trials", ha="center", fontsize=7.5, fontweight="bold", color=INK)
+    ax.text(xc, 101.5, "Shared concepts (trials)", ha="left", fontsize=7.5, fontweight="bold",
+            color=INK)
+    used = [d for d in order if any(domain[n] == d for n in shared)]
+    handles = [plt.Line2D([], [], marker="o", ls="", color=colour[d], label=d) for d in used]
+    handles += [plt.Line2D([], [], color=INK2, lw=1, label="in a criterion"),
+                plt.Line2D([], [], color=INK2, lw=1, ls=(0, (3, 2)), label="in a treatment arm")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=4,
+              fontsize=6.3, handletextpad=0.4, columnspacing=1.2)
+    save(fig, "fig_knowledge_graph")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_forest()
@@ -915,3 +994,4 @@ if __name__ == "__main__":
     fig_elements()
     fig_concept_map()
     fig_capabilities()
+    fig_knowledge_graph()
