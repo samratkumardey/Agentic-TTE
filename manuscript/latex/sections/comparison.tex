@@ -39,6 +39,14 @@ Multi-site or second database & \xmark & \cmark & \pending{planned} \\
 \end{tabularx}
 \end{table}
 
+\textbf{Capabilities.} Figure~\ref{fig:capabilities} summarizes what \sys{} can do, each capability with its evidence from Section~\ref{sec:evaluation}. EmulatRx covers capabilities that \sys{} does not: clinical notes, adverse-event modelling, subgroup analyses and learning from human feedback. \sys{} instead adds checks that decide, before any estimate, whether a trial should be emulated at all.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_capabilities}
+\caption{\textbf{Capabilities of \sys{}.} Blue: deterministic checks that decide whether and how a trial is emulated. Orange: the causal design. Green: the guarantees that let a reader check the run. Each card gives the evidence from Section~\ref{sec:evaluation}; the drawings are schematic. Not shown, because \sys{} does not have them: clinical notes, adverse-event modelling, subgroup analyses and learning from human feedback.}\label{fig:capabilities}
+\end{figure}
+
 \textbf{Trade-off.} EmulatRx gains coverage and flexibility from LLM-generated SQL and LLM routing: it can attempt any trial the model can describe. \sys{} gives up that coverage for verifiability. What its compiler cannot express is refused with a reason, and every number it produces comes from a tool that can be checked against execution signals. This mirrors the survey's contrast between agent-centric and tool-centric adaptation: tool-centric systems trade the agent's reach for modularity and generalization.
 
 \subsection{Autonomy Levels}\label{sec:cmp-autonomy}

@@ -1,6 +1,6 @@
 # Agentic-TTE manuscript: context for a Claude chat
 
-*Upload this file together with `agentic-tte-overleaf.zip` (the full LaTeX project). Written 2026-12-15 from the repository at commit `7008233`.*
+*Upload this file together with `agentic-tte-overleaf.zip` (the full LaTeX project). Written 2026-12-15 from the repository at commit `52e81fe`.*
 
 ---
 
@@ -63,6 +63,13 @@ You are helping Samrat Kumar Dey (SKD, University of Missouri) revise a research
 
 - **Models:** open-weight, served locally on the university HPC (Ollama on Hellbender). Primary: qwen3:32b. Compared: medgemma:27b, gpt-oss:20b. No patient data ever reach an LLM.
 - **Organizing idea:** the framework follows the taxonomy of agentic adaptation (Jiang et al. 2026): the models are frozen, and adaptation happens in tools and skills.
+- **Is it "multi-agent"?** Yes, with a caveat the paper should state openly: only the Trialist and the Clinician call an LLM. The other agents are deterministic (code and rules), coordinated by the Supervisor through a shared, checkpointed state. Describe it as "a multi-agent framework in which LLM agents handle language and deterministic agents handle data and decisions", never as autonomous LLM agents negotiating.
+
+**Figures that show the architecture:**
+- Fig. 1 (`figures/fig1_framework.tex`, TikZ): the workflow, agents, review points and Supervisor.
+- Fig. 2 (`figures/fig2_structure.tex`, TikZ): the structure of the paper.
+- **Capabilities panel** (`figures/fig_capabilities.png/.pdf`, in Comparison, `fig:capabilities`): eight cards (gate, auditor, criteria to SQL, knowledge grounding, handling bias, feasibility and size, blinding and privacy, traceability), each with its evidence. The caption names what Agentic-TTE does not have (clinical notes, adverse events, subgroups, learning from human feedback), which EmulatRx covers.
+- **Concept map** (`figures/fig_concept_map.png/.pdf`, in Design Principles, `fig:conceptmap`): the typed protocol P at the centre, the LLM side (blue) and the data side (grey), the Supervisor and rule books above, and the outcomes (decision, estimate, trial ledger) below.
 
 ## 4. Names used in the paper
 
@@ -134,6 +141,35 @@ You are helping Samrat Kumar Dey (SKD, University of Missouri) revise a research
 - **Always describe it as AI-assisted.** The returned workbooks first named the AI tools as raters.
 
 **Cost:** qwen3:32b drafted 10 trials in 22 minutes of GPU time with 101 LLM calls.
+
+### Why qwen3:32b, and why eligibility scores low (both now explained in the paper)
+- **Model choice** (Benchmark subsection, "Models"): qwen3:32b was fixed as the MIMIC-IV model in the pre-registration, before the gold existed and before any estimate, on completion and run time. It drafted 20/20 pilot protocols while gpt-oss:20b timed out on 9, and took 22 minutes against 92 in the final run. The gold later showed gpt-oss:20b extracts details better (strict F1 43% vs 27%). The model was not switched after seeing scores, because that would bias the comparison and the frozen results cannot be rerun. The Trialist is a configuration setting.
+- **Eligibility** (Evaluation notes, "Why eligibility scores low"): a trial counts as correct only if at least 90% of its criteria are fully right, and a criterion is fully right only if every concept matches on name, domain, value and time. The bar was fixed before scoring. It is strict because the compiler runs exactly what is written. Some misses do not change the cohort: an added "at time zero" compiles to the same query as no time. Wrong or missing values do change it. Never loosen the primary definition; a new measure could only be exploratory and labelled as added after the results.
+
+### The three trial sets (a common source of confusion)
+| Set | Trials | Used for |
+|---|---|---|
+| Phase 0 (EmulatRx's 10 MIMIC trials) | 10 | Drafting only: the Trialist against the gold annotation, three models |
+| Core | 12 | Development: rules built here; both review modes (autonomous and rule-book) |
+| Held-out (breadth) | 10 | The test, after freezing: B, CA, B-fix, CA-fix |
+
+Only Lyu et al. (NCT03872011) is in both Phase 0 and the 22 MIMIC trials.
+
+### How "success from data to estimate" is measured
+1. **Ran end to end** (the "Analysed" row of `tab:funnel`): core 5/12 in each arm; held-out 1, 2, 2 and 3 of 10 for B, CA, B-fix, CA-fix; synthetic 3/3, every interval covering the planted truth.
+2. **The right decision:** compared with the clinician labels (correct pass, correct refusal, wrong pass, wrong refusal).
+3. **A believable estimate:** truth on synthetic data; four sensitivity analyses and the RCT benchmark on MIMIC-IV.
+
+Reaching an estimate is not success by itself: a trial the data cannot support should stop.
+
+### Novelty (how to state it)
+The building blocks are not new (OMOP, clone-censor-weight, LangGraph, LLM extraction). What is new is the combination and its evaluation:
+- a feasibility decision before any estimate, scored against clinician labels;
+- no LLM writes SQL, gives a concept ID or routes the workflow;
+- blinding by construction;
+- a pre-registered, frozen, held-out evaluation that reports every trial.
+
+The comparison covers only EmulatRx and Criteria2Query 3.0. Before claiming "not available in the literature", a search of 2025–2026 work on LLM-based trial emulation is still needed.
 
 ## 6. Writing rules for this paper
 

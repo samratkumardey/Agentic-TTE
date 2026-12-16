@@ -686,6 +686,223 @@ def fig_concept_map():
     save(fig, "fig_concept_map")
 
 
+def fig_capabilities():
+    """Eight capabilities of the framework, each with its evidence from the paper.
+    Drawings are schematic; the numbers are the scored results cited in Section 7."""
+    from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+
+    tints = {BLUE: "#dcebfb", ORANGE: "#fde3d5", AQUA: "#d4f3ec", VIOLET: "#e4defa"}
+    cards = [
+        ("Data Support Gate", BLUE, "gate", "Refused 6/6 non-emulable\nheld-out trials (baseline)"),
+        (
+            "Protocol Auditor",
+            BLUE,
+            "audit",
+            "Deterministic design checks:\n10/10 planted faults caught",
+        ),
+        (
+            "Criteria to SQL",
+            BLUE,
+            "sql",
+            "No LLM writes SQL; agrees with\nvalidated definitions (\u03ba \u2265 0.72)",
+        ),
+        (
+            "Knowledge Grounding",
+            ORANGE,
+            "lit",
+            "Confounders from literature\npublished before the trial ended",
+        ),
+        (
+            "Handling Bias",
+            ORANGE,
+            "bias",
+            "Clone-censor-weight recovers\n1.03 for a true HR of 1.00",
+        ),
+        (
+            "Feasibility and Size",
+            ORANGE,
+            "size",
+            "Events needed (Schoenfeld) vs\navailable; S8 minimum",
+        ),
+        (
+            "Blinding and Privacy",
+            AQUA,
+            "wall",
+            "Patient rows never reach an LLM;\noutcomes hidden until analysis",
+        ),
+        (
+            "Traceability",
+            AQUA,
+            "ledger",
+            "Frozen versions, identical\nreplicates, every trial reported",
+        ),
+    ]
+    fig, ax = plt.subplots(figsize=(7.2, 4.0))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 56)
+    ax.axis("off")
+    W, H = 23, 25
+
+    def draw(kind, cx, cy, col):
+        g = INK2
+        if kind == "gate":
+            ax.add_patch(
+                FancyBboxPatch(
+                    (cx - 3, cy - 7),
+                    6,
+                    14,
+                    boxstyle="round,pad=0,rounding_size=1",
+                    fc="white",
+                    ec=g,
+                    lw=0.8,
+                )
+            )
+            for k, c in enumerate(("#d93025", "#f2a600", "#008a17")):
+                ax.add_patch(Circle((cx, cy + 4.3 - 4.3 * k), 1.6, fc=c, ec="none"))
+        elif kind == "audit":
+            for k in range(3):
+                y = cy + 4 - 4 * k
+                ax.add_patch(Rectangle((cx - 7, y - 1.2), 2.4, 2.4, fc="white", ec=g, lw=0.8))
+                ax.plot(
+                    [cx - 6.5, cx - 5.9, cx - 4.7], [y, y - 0.9, y + 1.0], color="#008a17", lw=1.2
+                )
+                ax.plot([cx - 3, cx + 7], [y, y], color=g, lw=1.4)
+        elif kind == "sql":
+            for k, t in enumerate(("text", "atoms", "SQL")):
+                x = cx - 8 + 8 * k
+                ax.add_patch(
+                    FancyBboxPatch(
+                        (x - 3, cy - 2),
+                        6,
+                        4,
+                        boxstyle="round,pad=0,rounding_size=0.8",
+                        fc="white",
+                        ec=col if k == 2 else g,
+                        lw=0.8,
+                    )
+                )
+                ax.text(x, cy, t, ha="center", va="center", fontsize=5.8, color=INK)
+                if k < 2:
+                    ax.annotate(
+                        "",
+                        xy=(x + 4.9, cy),
+                        xytext=(x + 3.1, cy),
+                        arrowprops={
+                            "arrowstyle": "-|>",
+                            "color": g,
+                            "lw": 0.7,
+                            "mutation_scale": 8,
+                            "shrinkA": 0,
+                            "shrinkB": 0,
+                        },
+                    )
+        elif kind == "lit":
+            for k in range(3):
+                x = cx - 7 + 4.5 * k
+                ax.add_patch(Rectangle((x, cy - 4), 3.4, 8, fc="white", ec=g, lw=0.8))
+                for j in range(3):
+                    ax.plot([x + 0.6, x + 2.8], [cy + 2 - 2 * j] * 2, color=GRID, lw=1)
+            ax.plot([cx + 6.3, cx + 6.3], [cy - 6, cy + 6], color=col, lw=1.2, ls=(0, (2, 1.5)))
+            ax.text(cx + 7, cy + 5, "cut-off", fontsize=5.4, color=INK2, va="center")
+        elif kind == "bias":
+            ax.plot([cx - 9, cx + 9], [cy, cy], color=g, lw=1)
+            ax.plot([cx - 5, cx - 5], [cy - 2.2, cy + 2.2], color=INK, lw=1.2)
+            ax.text(cx - 5, cy + 3.4, "time zero", ha="center", fontsize=5.4, color=INK)
+            ax.add_patch(Rectangle((cx - 5, cy - 1), 5, 2, fc=tints[col], ec=col, lw=0.6))
+            ax.text(cx - 2.5, cy - 3.2, "grace", ha="center", fontsize=5.4, color=INK)
+            ax.plot([cx + 3, cx + 8], [cy + 3, cy + 3], color=BLUE, lw=1.3)
+            ax.plot([cx + 3, cx + 6], [cy - 3, cy - 3], color=ORANGE, lw=1.3)
+            ax.text(cx + 6.4, cy - 3, "\u00d7", fontsize=7, color=ORANGE, va="center")
+            ax.plot([cx, cx + 3], [cy, cy + 3], color=BLUE, lw=0.8)
+            ax.plot([cx, cx + 3], [cy, cy - 3], color=ORANGE, lw=0.8)
+        elif kind == "size":
+            ax.add_patch(Rectangle((cx - 6, cy - 5), 4, 9, fc=tints[col], ec=col, lw=0.8))
+            ax.add_patch(Rectangle((cx + 1, cy - 5), 4, 6, fc="white", ec=g, lw=0.8))
+            ax.plot([cx - 8, cx + 8], [cy + 2, cy + 2], color=INK, lw=0.9, ls=(0, (3, 1.5)))
+            ax.text(cx - 4, cy - 6.6, "needed", ha="center", fontsize=5.4, color=INK)
+            ax.text(cx + 3, cy - 6.6, "available", ha="center", fontsize=5.4, color=INK)
+        elif kind == "wall":
+            ax.add_patch(
+                FancyBboxPatch(
+                    (cx - 9, cy - 3),
+                    6.5,
+                    6,
+                    boxstyle="round,pad=0,rounding_size=0.8",
+                    fc="#dcebfb",
+                    ec=BLUE,
+                    lw=0.8,
+                )
+            )
+            ax.text(cx - 5.75, cy, "LLM", ha="center", va="center", fontsize=5.8, color=INK)
+            ax.add_patch(Rectangle((cx - 1, cy - 5), 2, 10, fc=INK2, ec="none"))
+            ax.add_patch(
+                FancyBboxPatch(
+                    (cx + 2.5, cy - 3),
+                    6.5,
+                    6,
+                    boxstyle="round,pad=0,rounding_size=0.8",
+                    fc=LIGHT,
+                    ec=g,
+                    lw=0.8,
+                )
+            )
+            ax.text(cx + 5.75, cy, "data", ha="center", va="center", fontsize=5.8, color=INK)
+        elif kind == "ledger":
+            for k in range(4):
+                y = cy + 4.5 - 3 * k
+                ax.plot([cx - 8, cx + 2], [y, y], color=g, lw=1.2)
+                c = ("#008a17", "#d93025", "#f2a600", "#008a17")[k]
+                ax.add_patch(Circle((cx + 5, y), 1.0, fc=c, ec="none"))
+
+    LIGHT = "#f2f2f2"
+    for i, (title, col, kind, text) in enumerate(cards):
+        r, c = divmod(i, 4)
+        x0, y0 = 1.5 + c * 24.8, 29.5 - r * 28.5
+        ax.add_patch(
+            FancyBboxPatch(
+                (x0, y0),
+                W,
+                H,
+                boxstyle="round,pad=0,rounding_size=1.2",
+                fc="white",
+                ec=INK2,
+                lw=0.8,
+            )
+        )
+        ax.add_patch(
+            FancyBboxPatch(
+                (x0 + 1.5, y0 + H - 5),
+                W - 3,
+                3.8,
+                boxstyle="round,pad=0,rounding_size=0.8",
+                fc=tints[col],
+                ec="none",
+            )
+        )
+        ax.text(
+            x0 + W / 2,
+            y0 + H - 3.1,
+            title,
+            ha="center",
+            va="center",
+            fontsize=6.9,
+            fontweight="bold",
+            color=INK,
+        )
+        draw(kind, x0 + W / 2, y0 + 12.5, col)
+        ax.text(
+            x0 + W / 2,
+            y0 + 3.4,
+            text,
+            ha="center",
+            va="center",
+            fontsize=5.7,
+            color=INK,
+            linespacing=1.15,
+        )
+    save(fig, "fig_capabilities")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_forest()
@@ -697,3 +914,4 @@ if __name__ == "__main__":
     fig_concepts_radar()
     fig_elements()
     fig_concept_map()
+    fig_capabilities()
