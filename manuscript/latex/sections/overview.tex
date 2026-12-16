@@ -158,28 +158,66 @@ Protocol object, checkpointer & memory & T2-like & Hash, version and replay \\
 
 \textbf{Why this placement matters.} The survey's central risk for output-signalled adaptation is reward hacking. For TTE, the holistic signal is agreement with the published trial, and adapting to it would teach the system to fit known answers. Keeping the models frozen, and adapting rules only on a development set under blinding, removes that path.
 
-\subsection{Illustrative Examples}\label{sec:examples}
+\subsection{Case Studies}\label{sec:examples}
 
-We trace two held-out trials through the pipeline. Both ran under the same frozen versions, and they show the two outcomes the framework is built for: an emulation, and a refusal that changed with the pipeline's version. Figure~\ref{fig:cases} shows the three runs step by step. Each card is condensed by hand from the run's own report and the Supervisor's recorded routes, not summarised by a language model. Figure~\ref{fig:trialreport} (supplement) gives RSI's one-page graphical report, and Figure~\ref{fig:agentflow} gives the hand-offs between agents in all six scored runs.
-
-\textbf{An emulated trial.} RSI compared ketamine with etomidate for rapid-sequence intubation. The clinician labelled it emulable. % breadth_mimic-v1_vs_v2.md
-\begin{itemize}[nosep]
-  \item \textbf{Path:} under the confounding-adjusted pipeline the protocol compiled, passed the audit and the gate, and was analysed. Two eligibility criteria compiled, nine did not and two were not emulable in MIMIC-IV. The gate was amber (data quality, protocol concepts, compiled criteria, feasibility), and each limitation is stated in the report. % ledger_mimic-breadth-v2.md
-  \item \textbf{Result:} the risk difference was $-2.19$ points ($-11.8$ to $7.45$) against the trial's $-0.8$ ($-4.5$ to $2.9$). It agrees on all four measures, and again under multiple imputation.
-  \item \textbf{Under the baseline pipeline:} the same trial was analysed but produced no risk measure, so it counts as a failure.
-\end{itemize}
-
-\textbf{A trial whose outcome changed across versions.} BICARICU-2 was labelled not emulable.
-\begin{itemize}[nosep]
-  \item \textbf{Baseline:} it crashed on a value range with a missing bound.
-  \item \textbf{Baseline, crash-fixed} (crash fixes only): the audit stopped it at the audit (A-c, time zero after treatment start): a correct refusal with a reason.
-  \item \textbf{Confounding-adjusted:} it passed and produced an estimate 23 points from the trial's. It agreed only through a wide interval, and three of four sensitivity analyses lose the agreement.
-\end{itemize}
-
-\textbf{Contrast.} In RSI the gate, audit and analysis worked as intended, and the agreement is robust. In BICARICU-2 the gate alone could not tell that the design was not emulable. The refusal depended on the audit, and a version that passed the audit produced an agreement that rested on imprecision. Agreement counts alone would have scored the confounding-adjusted BICARICU-2 run as a success. The decision accuracy and the per-trial ledger (\S\ref{sec:evaluation}) show it as a wrong pass.
+We follow three runs from the registry text to the comparison with the trial (Figure~\ref{fig:cases}). They are three scenarios the framework has to handle: an emulation that reaches its endpoint and agrees, a refusal, and a run that passes when it should not have. All three are held-out trials and automatic runs: no person reviewed them, and every number below is read from the run's own \texttt{report.md} and the Supervisor's recorded routes. Figure~\ref{fig:trialreport} (supplement) gives the first run's graphical report, and Figure~\ref{fig:agentflow} the hand-offs between agents in all six scored runs.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_case_studies}
-\caption{\textbf{Three runs, step by step.} RSI under the confounding-adjusted pipeline (CA, v2), and BICARICU-2 under the crash-fixed baseline (B-fix, v1.1) and under CA. Each card names the agent and what it did, condensed by hand from the run's \texttt{report.md} and the Supervisor's routes; numbers are the run's own. The strip at the foot compares the risk difference with the trial's. All three runs were automatic: no person reviewed them. In the B-fix run, the name rule mapped ``pH'' to a phosphate measurement, a concept error the run reports; the audit stopped the run for another reason.}\label{fig:cases}
+\caption{\textbf{Three runs, step by step.} RSI under the confounding-adjusted pipeline (CA, v2), and BICARICU-2 under the crash-fixed baseline (B-fix, v1.1) and under CA. Each card names the agent and what it did, condensed by hand from the run's \texttt{report.md} and the Supervisor's routes; numbers are the run's own. The strip at the foot compares the risk difference with the trial's. All three runs were automatic: no person reviewed them. In the B-fix run, the name rule mapped ``pH'' to a phosphate measurement, a concept error the run reports; time zero also waited for that criterion, which likely contributed to the audit failure.}\label{fig:cases}
 \end{figure}
+
+\textbf{Which estimators the Statistician uses, and why not others.} The Statistician does not choose a method freely. A fixed menu, frozen before the held-out trials ran (statistician-v2, SCORING item 39), picks it from the design:
+\begin{itemize}[nosep]
+  \item \textbf{Active comparator} (drug A vs drug B, each patient followed from the drug started first): inverse probability of treatment weighting (IPTW) with stabilised weights and a weighted Cox model. There is no time between time zero and treatment to handle.
+  \item \textbf{Initiation vs no initiation} within a grace period: clone-censor-weight, which clones each patient into both strategies and censors a clone when it deviates. This removes the immortal time that a naive comparison would create.
+  \item \textbf{Always:} multiple imputation for missing confounders (20 sets), Crump trimming of propensity scores outside 0.1--0.9, the crude Cox model, balance before and after weighting, the proportional-hazards test, the E-value, and weighted risks with the RR, OR and RD.
+\end{itemize}
+Propensity-score matching (PSM) is in the menu, but the rule uses it only when the protocol's analysis plan asks for it, and none of these did. Matching also estimates the effect in the treated (ATT) and discards unmatched patients, so in small treated groups it loses precision. A doubly robust estimator is planned but was not built and validated before the freeze; an estimator that has not passed the recovery tests on synthetic data is never run on MIMIC. Overlap weights (the ATO) and truncated weights did run, but as pre-registered sensitivity analyses (SCORING item 37), not as the primary. Choosing among PSM, IPTW or a doubly robust estimator after seeing which one agrees with the trial would be tuning on the answer, which the pre-registration forbids.
+
+\subsubsection{Case 1: an emulation that reaches its endpoint (RSI, CA)}
+
+RSI compared ketamine with etomidate for emergency intubation of critically ill adults; its primary outcome was in-hospital death by day 28. The clinician labelled it emulable.
+
+\textbf{Reading the protocol.} The Trialist (qwen3:32b) drafted the protocol from the registry: 3 inclusion and 10 exclusion criteria, the two drug arms and the outcome. The Repair agent's fixed rules (repair-v4, no language model) made 6 changes: it matched the arms to the published contrast, set a 24-hour grace period, removed a qualitative value it could not compile, and added new-user exclusions for both drugs. It flagged that the comparator is itself an active drug.
+
+\textbf{Confounders and concepts.} The Clinician proposed 20 confounders from a literature search that excludes the trial's own papers and anything after its completion (159 abstracts; 17 proposals cited). The Informatician's data rules approved 20 concepts and marked 18 unmappable, such as ``critically ill'' and ``planned operator''. Of 15 criteria, 4 compiled (age, intubation before time zero, and the two new-user exclusions), 9 did not, and 2 (prisoner, opt-out) are not emulable. Time zero was the ICU admission (rule tz-v1), because no inclusion criterion had a time-stamped event.
+
+\textbf{Audit and gate.} The Protocol Auditor passed all 10 checks. The Data Support Gate was amber: 8 checks green, and data quality, protocol concepts, compiled criteria and feasibility amber. Of 223,452 people, 65,366 had the index admission and 61,820 remained after the compiled criteria; 319 started ketamine and 150 etomidate. The gate showed only pooled outcomes: 105 deaths. The rule accepted the amber gate.
+
+\textbf{The balance loop.} Before any outcome model, the balance check flagged 15 confounders, using only treatment and confounders. The Clinician saw the balance figures (never an outcome) and advised 2 changes. The Supervisor sent the design back to review, and the protocol was recompiled, re-audited and re-gated. In the second round the Clinician advised keeping the confounders, and the run went on to the analysis.
+
+\textbf{The Statistician.} The design is an active comparator, so the rule chose IPTW, with 14 confounders (10 from the Clinician and 4 standard severity covariates). Serum lactate (45\% missing), respiratory rate (80\%) and creatinine (30\%) were imputed. Crump trimming removed 102 ketamine and fewer than 11 etomidate patients, leaving 362 of 469; the estimand is the effect among patients with propensity scores from 0.1 to 0.9. After weighting, the largest standardised difference was 0.08 (0.57 before). The hazard ratio was 0.95 (0.57 to 1.57). The weighted 28-day risks were 24.3\% with ketamine and 26.5\% with etomidate: RR 0.92 (0.62 to 1.35), OR 0.89 (0.53 to 1.49), RD $-2.2$ points ($-11.8$ to $7.5$). The E-value was 1.24.
+
+\textbf{Checking the Statistician's work.} The analysis followed its rules, and three diagnostics deserve note.
+\begin{itemize}[nosep]
+  \item The proportional-hazards test gave $p = 0.03$. The hazard ratio is therefore an average over 28 days, and the agreement is scored on the risk difference, which does not assume proportional hazards.
+  \item The balance check before the analysis used complete cases only (40 of 469); the analysis itself used all 469 through imputation, where balance was reached.
+  \item Each imputed set had 200 bootstrap resamples, as item 39 pre-registered; the scorer's note that this is not the 500 of the baseline pipeline is disclosed. The truncated and overlap-weighted sensitivity analyses could not be estimated for RSI.
+\end{itemize}
+
+\textbf{Why it reached the endpoint.} The trial's RD was $-0.8$ points ($-4.5$ to $2.9$). The emulation agrees on all four pre-registered measures, and again under the multiple-imputation sensitivity analysis ($-1.95$, $-11.1$ to $7.2$). It succeeded because the two drugs are recorded with exact times, the active-comparator design avoids immortal time, and death is complete in MIMIC-IV. The cohort is still wider than the trial's, since 9 criteria did not compile, and the interval is more than twice as wide as the trial's. Under the baseline pipeline the same trial was analysed but produced no risk measure, so it counts as a failure there.
+
+\subsubsection{Case 2: a refusal (BICARICU-2, B-fix)}
+
+BICARICU-2 compared sodium bicarbonate with no bicarbonate in severe metabolic acidaemia with moderate or severe acute kidney injury; its outcome was death by day 90. The clinician labelled it not emulable.
+
+\textbf{Path.} The Trialist drafted the protocol, and the Repair agent made 3 changes: a 24-hour grace period, the removal of the KDIGO stage value (not compilable), and a new-user exclusion for bicarbonate. The Clinician proposed 20 confounders (10 cited). The data rules (data-v2) approved 21 concepts and marked 24 unmappable. One approval was wrong: the name rule matched ``pH'' to a phosphate measurement. Time zero started at ICU admission and, by rule, waited until the pH and bicarbonate criteria were met. Six criteria compiled.
+
+\textbf{Why it failed.} The Protocol Auditor failed check A-c: 6\% of indexed patients had bicarbonate in the 7 days before time zero, so time zero fell after treatment started. In the autonomous arm a failed audit stops the run, so the Supervisor routed it to the report without touching the outcome data. No estimate exists.
+
+\textbf{What the refusal rests on.} The refusal matches the clinician's label, and its reason is a real design flaw: treatment before time zero. But the time zero in this run also waited for the wrongly mapped pH criterion, which likely moved it later. The refusal is correct, with a reason, but part of its cause is a concept error that the run reports and no person caught.
+
+\subsubsection{Case 3: a pass that should have been a refusal (BICARICU-2, CA)}
+
+\textbf{Path.} The same draft and repairs. The newer data rules (data-v3) approved 19 concepts and left pH unmapped, so time zero waited only for bicarbonate. Five criteria compiled; pH, PaCO$_2$, the kidney-injury stage and SOFA were not applied, so the cohort was wider than the trial's. The Auditor passed all 10 checks, and the gate was amber: 1,024 eligible against 640 enrolled in the trial; 168 started bicarbonate and 856 did not; 353 deaths pooled. The balance check flagged 5 confounders; the Clinician advised keeping all, and its suggested replacement for systolic pressure (63\% missing) was refused because it named no substitute concept.
+
+\textbf{The Statistician.} The design is initiation vs no initiation, so the rule chose clone-censor-weight with a 1-day grace period, sequential weights, and a censoring model updated during the grace period by vasopressors, ventilation, lactate and creatinine. Crump trimming removed 24 treated and 452 untreated patients, leaving 548 of 1,024. The hazard ratio was 1.91 (1.10 to 3.31). The weighted 90-day risks were 66.3\% with bicarbonate and 42.8\% without: RR 1.55 (0.99 to 2.44), RD $+23.6$ points ($-3.0$ to $50.1$). The proportional-hazards test gave $p = 0.94$, and the E-value was 2.49.
+
+\textbf{Checking the Statistician's work.} The analysis followed its rules and reported its own warning: the largest weighted standardised difference was 0.104, above the 0.1 threshold, so the report labels it RESIDUAL IMBALANCE. Trimming removed most of the untreated patients, so the estimand is a much narrower population than the trial's.
+
+\textbf{Why it is a failure despite agreeing.} The trial's RD was 0.4 points ($-7.2$ to $8.0$). The emulation agrees on the standardised-difference measure only because its interval is very wide; its point estimate is 23 points from the trial's. Under three of the four sensitivity analyses the interval narrows and excludes zero (for example, overlap weights 19.0, 4.3 to 33.7), and the agreement is lost. The likely cause is confounding by indication: bicarbonate is given to the sickest patients, and the criteria that define severity (pH, PaCO$_2$, kidney-injury stage, SOFA) did not compile, so they were neither applied nor adjusted for. The decision accuracy scores this run as a wrong pass, because the trial is labelled not emulable.
+
+\textbf{What the three cases show.} When the data record the drugs, their times and the outcome, the pipeline reaches an estimate that agrees with the trial and survives its sensitivity analyses (Case 1). When the design is flawed, the Auditor can stop it before any outcome is seen (Case 2), but a refusal can rest partly on a concept error. When a version fixes the error, the same trial can pass and give an estimate that agrees only through imprecision (Case 3). Counting agreements alone would score Cases 1 and 3 as two successes. The per-trial reasons, the decision accuracy and the sensitivity analyses are what separate them.
+
